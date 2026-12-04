@@ -112,7 +112,9 @@ ipwplot(weights = temp_tm$ipw.weights, timevar = haartdat$fuptime,
 R package for weighting, and for many analyses it is the better
 choice. The two packages overlap for simple cases (a binary point
 treatment with a logistic model gives the same weights in both) and are
-complementary otherwise.
+complementary otherwise. The article
+[How ipw and WeightIt work](https://tranhung93.github.io/ipw/articles/how-ipw-and-weightit-work.html)
+explains briefly how each package works and how they differ.
 
 **Use WeightIt** for point treatments when you want machine-learning or
 balancing methods (generalized boosted models, SuperLearner, BART, CBPS,

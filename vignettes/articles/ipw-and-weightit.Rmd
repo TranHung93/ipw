@@ -64,6 +64,10 @@ where ipw and WeightIt work differently. WeightIt and PSweight are used only
 through their exported functions. This page was built with ipw
 `r packageVersion("ipw")``r if (has_weightit) paste0(", WeightIt ", packageVersion("WeightIt"))``r if (has_psweight) paste0(" and PSweight ", packageVersion("PSweight"))`.
 
+For a short, conceptual explanation of how ipw and WeightIt work and how
+they differ, without the numbers, see
+[How ipw and WeightIt work](how-ipw-and-weightit-work.html).
+
 **What PSweight offers.** PSweight is designed for point treatments, binary
 or with several levels. It offers inverse probability, ATT, overlap,
 matching and entropy weights, propensity score trimming, and augmented
