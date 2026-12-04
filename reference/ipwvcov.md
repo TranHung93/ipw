@@ -57,7 +57,7 @@ example, to `lmtest::coeftest(msm, vcov. = ...)`.
 
 Robust (sandwich) standard errors of a weighted model, such as those
 from [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) or
-[`sandwich::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html),
+[`sandwich::vcovHC()`](https://rdrr.io/pkg/sandwich/man/vcovHC.html),
 treat the weights as known. Here the estimating equations of the
 denominator (and numerator) model are stacked under those of the
 marginal structural model. With \\\theta = (\beta, \alpha, \gamma)\\ the
