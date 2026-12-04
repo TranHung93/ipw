@@ -641,10 +641,11 @@ different estimand.
 * **ipw** for exposures that change over time in long (counting-process)
   data with each person's own visit times; Cox models for the time to the
   first switch or to censoring (`ipwtm(family = "survival")`); exposures
-  that switch back and forth or recur (`type = "all"`); skewed continuous
-  exposures with a log-normal model (Poisson, negative binomial and gamma
-  models are also in WeightIt from version 2.2.0); and analyses with few
-  dependencies. With pooled logistic exposure models,
+  that switch back and forth or recur (`type = "all"`); and analyses with
+  few dependencies. Poisson, negative binomial, gamma and log-normal
+  exposure models are available in both packages (log-normal in WeightIt
+  by modelling log(dose) as the treatment with the default normal model;
+  the 1/dose Jacobian cancels in the weights). With pooled logistic exposure models,
   `ipwvcov()` (experimental) gives M-estimation standard errors on the long data.
 * **PSweight** for point treatments when you want overlap, matching or
   entropy weights with built-in sandwich standard errors, augmented

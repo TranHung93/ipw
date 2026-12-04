@@ -156,10 +156,6 @@ augmented (doubly robust) estimators, and survey or clustered data.
   censoring (`ipwtm(family = "survival")`);
 - exposures that **switch back and forth or recur** (`type = "all"`,
   including Cox models for recurrent exposure events);
-- **skewed continuous** exposures with a log-normal model
-  (`ipwpoint(family = "lognormal")`); Poisson, negative binomial and
-  gamma models are available in both packages (in WeightIt from version
-  2.2.0, through `family` with `method = "glm"`);
 - analyses with **few dependencies**.
 
 A WeightIt analysis of a point treatment, with entropy balancing and an
@@ -194,7 +190,7 @@ summary(msm.cox)$conf.int
 
 |  | ipw | WeightIt |
 |----|----|----|
-| Treatment types | binary, multinomial, ordinal, count (Poisson, negative binomial), continuous (normal, gamma, log-normal) | binary, multi-category (incl. ordinal), continuous; with `method = "glm"`, `family` sets the model for a continuous or count treatment: normal (`"gaussian"`, or `"gaussian_ls"` with a variance that depends on the covariates; other residual densities or kernel density estimation through `density`), Poisson, negative binomial or Gamma (new in 2.2.0) |
+| Treatment types | binary, multinomial, ordinal, count (Poisson, negative binomial), continuous (normal, gamma, log-normal) | binary, multi-category (incl. ordinal), continuous. For a continuous or count treatment, `method = "glm"` has `family` (new in 2.2.0): `"gaussian"` (default) or `"gaussian_ls"` (variance depends on the covariates), where `density` sets the residual density (normal by default, e.g. `"dt_2"`) or `"kernel"` uses kernel density estimation; `"poisson"`, `"negbin"` or `"Gamma"`. Log-normal: `"gaussian"` with the log of the treatment as the treatment |
 | Methods | parametric models: `glm()`, `multinom()`, `polr()`, `glm.nb()`, GAMs (mgcv), Cox models; your own probabilities (`ipwprobtm()`) | propensity score models (GLM, GBM, SuperLearner, BART, CBPS, …) and balancing methods (entropy, energy, stable balancing weights, …); user-defined methods |
 | Estimands | ATE (stabilized or not); ATT, ATC, ATO for a binary, ATT and ATO for a categorical point treatment | ATE, ATT, ATC, ATO, ATM, ATOS (binary); ATE, ATT, ATC, ATO, ATM (multi-category) |
 | Longitudinal data | long data, one row per person and interval; individual (irregular) visit times; one model pooled over time (pooled logistic, Cox, multinomial, ordinal, GEE) | `weightitMSM()`: wide data, one row per person, one model per time point (the same time points for everyone); weights multiplied over time points |

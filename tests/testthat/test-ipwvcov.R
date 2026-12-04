@@ -151,6 +151,30 @@ test_that("a log-link MSM (risk ratio) agrees with WeightIt::glm_weightit(vcov =
   }
 })
 
+test_that("a coxph() MSM agrees with WeightIt::coxph_weightit(vcov = 'asympt')", {
+  # WeightIt 2.2.0 fixed how the risk sets depend on the weights in its Cox
+  # M-estimation; earlier versions differ slightly (mainly for ATT and ATC).
+  skip_on_cran()
+  skip_if_not_installed("WeightIt", minimum_version = "2.2.0")
+  d <- vc_data(300, seed = 11)
+  set.seed(12)
+  t_ev <- stats::rexp(nrow(d), 0.2 * exp(-0.5 * d$a + 0.5 * d$l + 0.3 * d$v))
+  d$status <- as.numeric(t_ev < 5)
+  d$time <- pmin(t_ev, 5)
+  # continuous times: no tied event times
+  expect_false(anyDuplicated(d$time[d$status == 1]) > 0)
+  for (est in c("ATE", "ATT", "ATC", "ATO")) {
+    w <- ipwpoint(a, "binomial", "logit", denominator = ~ l + v, data = d, estimand = est)
+    W <- WeightIt::weightit(a ~ l + v, data = d, method = "glm", estimand = est)
+    msm <- survival::coxph(survival::Surv(time, status) ~ a, data = d,
+                           weights = w$ipw.weights, ties = "breslow")
+    fit_w <- WeightIt::coxph_weightit(survival::Surv(time, status) ~ a, data = d,
+                                      weightit = W, vcov = "asympt")
+    expect_equal(sqrt(ipwvcov(w, msm)[1, 1]), sqrt(stats::vcov(fit_w)[1, 1]),
+                 tolerance = 1e-6, label = paste(est, "Cox SE"))
+  }
+})
+
 test_that("ipwvcov gives clear errors for unsupported input", {
   d <- vc_data(300)
   d$m <- factor(sample(c("x", "y", "z"), 300, replace = TRUE))
