@@ -35,9 +35,10 @@ has_cobalt <- requireNamespace("cobalt", quietly = TRUE)
   balancing or machine-learning methods, balance checks and outcome
   models in one package, and for treatments measured at the same time
   points for everyone. ipw for long data with each person's own visit
-  times, Cox models for the time to a switch or to censoring, exposures
-  that switch back and forth or recur, or an analysis with few
-  dependencies.
+  times, Cox models for the time to a switch or to censoring, one exposure
+  model pooled over many visits, and exposure events that recur. Section 5
+  gives an example of each case that ipw handles and WeightIt does not
+  directly.
 
 This article describes ipw `r packageVersion("ipw")` and WeightIt 2.2.0.
 It explains the ideas only. The numerical comparison on the same data is
@@ -57,7 +58,7 @@ in [ipw, WeightIt and PSweight side by side](ipw-and-weightit.html).
 | Stabilization | `numerator`: a formula for the numerator model, `~ 1` or with (baseline) covariates; needed for continuous exposures; not allowed with ATT, ATC or ATO. | `stabilize = TRUE` or a formula (ATE and continuous treatments only). A continuous treatment's weights already have the marginal density in the numerator. In `weightitMSM()`, `stabilize = TRUE` fits a model saturated in the earlier treatments, and `num.formula` adds covariates. |
 | Outcome model | Fitted by you, with any function that accepts weights. | Any function that accepts weights, or WeightIt's own `glm_weightit()` (and `lm_weightit()`), `coxph_weightit()`, `ordinal_weightit()` and `multinom_weightit()`. Since 2.2.0 these also accept fixed weights through a `weights` argument instead of a `weightit` object. |
 | Diagnostics | `ipwplot()`: the distribution of the weights, over follow-up time for `ipwtm()`. `ipwdiag()` (experimental): overlap, weighted propensity score balance, the distribution and share of the weights, effective sample size, tail of the weights, sensitivity of the estimate to truncation. Covariate balance with cobalt, giving it the weights as a vector. | `summary()` (weight ranges, largest weights, effective sample size) and `plot(summary())`; balance with cobalt (`bal.tab()`, `love.plot()`), which takes `weightit` objects directly. |
-| Dependencies and interface | Imports MASS, nnet, survival and geepack; mgcv only for smooth terms. R ≥ 3.2. The exposure is named separately from the right-hand sides of the `numerator` and `denominator` formulas; the result is a list with the weights and the fitted models. Base graphics. | Imports cobalt, ggplot2, cli, rlang, sandwich, generics and arg; several methods need a further package (gbm, SuperLearner, ...). R ≥ 4.1. One formula, `treatment ~ covariates`, and a `method`; the result is a `weightit` object with `summary()`, `plot()` and other methods. |
+| Dependencies and interface | Imports MASS, nnet, survival and geepack (which itself brings in broom, dplyr, tidyr and others); mgcv only for smooth terms. R ≥ 3.2. The exposure is named separately from the right-hand sides of the `numerator` and `denominator` formulas; the result is a list with the weights and the fitted models. Base graphics. | Imports cobalt, ggplot2, cli, rlang, sandwich, generics and arg; several methods need a further package (gbm, SuperLearner, ...). R ≥ 4.1. One formula, `treatment ~ covariates`, and a `method`; the result is a `weightit` object with `summary()`, `plot()` and other methods. |
 
 # 2. How ipw works
 
@@ -230,7 +231,186 @@ article.
   you can estimate the probabilities yourself and pass them to
   `ipwprobtm()`.
 
-# 5. Which to use
+# 5. What ipw can do and WeightIt cannot (directly)
+
+ipw's own ground is exposures that change over time, in long data. For
+point treatments there is little left that ipw can do and WeightIt
+cannot. Each case below has a small simulated example. "Cannot" mostly
+means "not directly": the WeightIt workaround is given for each.
+
+## 5.1 Each person has their own visit times
+
+*Example:* patients in a routine-care cohort are seen when they come to
+clinic, so the number and timing of visits differ between people.
+`ipwtm()` takes the long data as they are. Here the probability of
+starting treatment in an interval depends on its length, which a
+complementary log-log model with an `offset()` for the log of the
+interval length handles (a constant hazard within each interval):
+
+```{r case-visits}
+set.seed(11)
+visits <- do.call(rbind, lapply(1:300, function(i) {
+  t <- cumsum(rexp(40, rate = 4))            # about 4 visits a year
+  data.frame(id = i, time = c(t[t < 5], 5))  # follow-up ends at 5 years
+}))
+visits$tstart <- ave(visits$time, visits$id, FUN = function(x) c(0, head(x, -1)))
+visits$l <- rnorm(nrow(visits))              # confounder measured at each visit
+haz <- 0.3 * exp(0.7 * visits$l)             # hazard of starting treatment
+visits$a <- ave(runif(nrow(visits)) < 1 - exp(-haz * (visits$time - visits$tstart)),
+                visits$id, FUN = function(x) as.numeric(cumsum(x) > 0))
+
+length(unique(visits$time))                  # distinct visit times
+range(table(visits$id))                      # visits per person
+
+w_visits <- ipwtm(exposure = a, family = "binomial", link = "cloglog",
+                  numerator = ~ offset(log(time - tstart)),
+                  denominator = ~ l + offset(log(time - tstart)),
+                  id = id, tstart = tstart, timevar = time,
+                  type = "first", data = visits)
+summary(w_visits$ipw.weights)
+```
+
+*WeightIt:* `weightitMSM()` needs one row per person and the same time
+points for everyone, so these thousands of visit times would first have to
+be put on a common grid (say every three months), choosing which
+measurement stands for each grid point. See
+[what the grid means for such data](ipw-and-weightit.html#what-the-grid-means-for-such-data).
+
+## 5.2 A Cox model for the time to starting treatment or to censoring
+
+*Example:* in `haartdat`, the time to starting HAART and the time to
+dropping out of the study are both modelled with Cox models. The treatment
+weights `w_start` come from section 2; the censoring weights are computed
+the same way and multiplied by them:
+
+```{r case-cox}
+w_cens <- ipwtm(exposure = dropout, family = "survival",
+                numerator = ~ sex + age, denominator = ~ sex + age + cd4.sqrt,
+                id = patient, tstart = tstart, timevar = fuptime,
+                type = "cens", data = haartdat)
+w_both <- w_start$ipw.weights * w_cens$ipw.weights
+msm_both <- coxph(Surv(tstart, fuptime, event) ~ haartind + sex + age + cluster(patient),
+                  data = haartdat, weights = w_both)
+exp(coef(msm_both))["haartind"]
+```
+
+*WeightIt:* it has no Cox treatment or censoring model. Its censoring
+weights (`.cens()` in `weightitMSM()`) come from a model at each time
+point. The nearest workaround is discrete time: split follow-up into short
+intervals on a common grid and use logistic models, which approximate the
+Cox model when the intervals are short.
+
+## 5.3 One exposure model pooled over many visits
+
+*Example:* 200 people with 40 monthly visits, where few people start
+treatment at any one visit. A model at each visit would rest on a
+handful of starts; a pooled model fitted to all visits shares information
+over time, here with a smooth term for time (fitted with mgcv):
+
+```{r case-pooled}
+set.seed(3)
+monthly <- data.frame(id = rep(1:200, each = 40), time = rep(1:40, 200))
+monthly$l <- rnorm(nrow(monthly))
+p_start <- plogis(-4.5 + 0.02 * monthly$time + 0.8 * monthly$l)
+monthly$a <- ave(runif(nrow(monthly)) < p_start, monthly$id,
+                 FUN = function(x) as.numeric(cumsum(x) > 0))
+
+# number of people starting treatment at each visit
+new_start <- with(monthly, ave(a, id, FUN = function(x) diff(c(0, x))))
+table(tapply(new_start, monthly$time, sum))
+
+w_pooled <- ipwtm(exposure = a, family = "binomial", link = "logit",
+                  numerator = ~ s(time), denominator = ~ s(time) + l,
+                  id = id, timevar = time, type = "first", data = monthly)
+summary(w_pooled$ipw.weights)
+```
+
+*WeightIt:* `weightitMSM()` fits one model per time point (40 here), each
+resting on the few starts at that visit (none to six in the table above),
+with formulas that grow with the treatment history. Workaround: fit the pooled model yourself, compute
+the weights by hand (or with `ipwprobtm()`, section 5.6) and give them to
+WeightIt's outcome models through their `weights` argument.
+
+## 5.4 Exposure events that recur
+
+*Example:* the exposure is an event that can happen again and again (for
+example a hospital admission or a course of treatment), recorded at each
+person's own visit times. With `family = "survival"` and `type = "all"`,
+`ipwtm()` fits an Andersen-Gill Cox model for the recurrent exposure
+events (Graffeo et al. 2018). The long data from section 5.1 are used:
+
+```{r case-recurrent}
+set.seed(4)
+gap <- visits$time - visits$tstart
+visits$ev <- rbinom(nrow(visits), 1, 1 - exp(-0.4 * exp(0.6 * visits$l) * gap))
+table(tapply(visits$ev, visits$id, sum) >= 2)   # people with 2 or more events
+
+w_recurrent <- ipwtm(exposure = ev, family = "survival",
+                     numerator = ~ 1, denominator = ~ l,
+                     id = id, tstart = tstart, timevar = time,
+                     type = "all", data = visits)
+summary(w_recurrent$ipw.weights)
+```
+
+*WeightIt:* a treatment that is switched on and off can be modelled on a
+common grid, one time point at a time, but there is no model for
+recurrent exposure events in continuous time.
+
+## 5.5 A continuous exposure over time, with a GEE model
+
+*Example:* a dose measured at six visits, with one GEE model for all visits
+and an AR(1) working correlation within each person:
+
+```{r case-gee}
+set.seed(5)
+doses <- data.frame(id = rep(1:300, each = 6), time = rep(1:6, 300))
+doses$l <- rnorm(nrow(doses))
+doses$dose <- 10 + doses$l + rnorm(nrow(doses), sd = 2)
+w_dose <- ipwtm(exposure = dose, family = "gaussian",
+                numerator = ~ 1, denominator = ~ l,
+                id = id, timevar = time, type = "all", corstr = "ar1",
+                data = doses)
+summary(w_dose$ipw.weights)
+```
+
+*WeightIt:* continuous treatments in `weightitMSM()` get a separate model
+at each time point, on wide data; there is no GEE model across time points.
+
+## 5.6 Probabilities estimated elsewhere, multiplied over time
+
+*Example:* you estimated each visit's probability of the observed exposure
+with another model (machine learning, or here a spline model fitted by
+hand) and need each person's cumulative weight on the long data. For
+`type = "first"`, the rows after the start get probability 1:
+
+```{r case-ipwprobtm}
+at_risk <- with(monthly, ave(a, id, FUN = function(x) c(0, head(cumsum(x), -1)) == 0))
+fit_den <- glm(a ~ splines::ns(time, 4) * l, family = binomial,
+               data = monthly, subset = at_risk == 1)
+fit_num <- glm(a ~ splines::ns(time, 4), family = binomial,
+               data = monthly, subset = at_risk == 1)
+p_obs <- function(fit) {
+  p <- predict(fit, newdata = monthly, type = "response")
+  ifelse(at_risk == 1, ifelse(monthly$a == 1, p, 1 - p), 1)
+}
+w_own <- ipwprobtm(den = p_obs(fit_den), num = p_obs(fit_num),
+                   id = monthly$id, timevar = monthly$time)
+summary(w_own$ipw.weights)
+```
+
+*WeightIt:* it takes propensity scores you estimated yourself for a point
+treatment (`ps` argument, see `?method_ps`), but has no function for
+multiplying them over the rows of long data; that takes a few lines of
+`ave(..., FUN = cumprod)` by hand.
+
+**What is not on this list.** Binary, categorical, ordinal, count and
+continuous point treatments with the usual estimands: WeightIt does all
+of these, with many methods ipw does not have. Nor is a smaller set of
+dependencies: ipw imports fewer packages directly, but geepack brings in
+broom, dplyr, tidyr and others, so the full set of packages installed with
+ipw is about as large as WeightIt's.
+
+# 6. Which to use
 
 * **WeightIt** for point treatments when you want machine-learning or
   balancing methods, a wide choice of estimands, balance diagnostics
@@ -242,7 +422,8 @@ article.
   data where each person has their own visit times; for Cox models for the
   time to the first switch of treatment or to censoring
   (`ipwtm(family = "survival")`); for exposures that switch back and forth
-  or recur (`type = "all"`); and for analyses with few dependencies.
+  or recur (`type = "all"`); and for one exposure model pooled over many
+  visits.
 * For a binary or categorical point treatment with a logistic model the
   two give the same weights, so the choice there is about the rest of the
   workflow.
@@ -255,6 +436,9 @@ give the same advice, the README with a comparison table.
 
 * Greifer N. WeightIt: Weighting for Covariate Balance in Observational
   Studies. R package, <https://ngreifer.github.io/WeightIt/>.
+* Graffeo N, Latouche A, Geskus RB, Chevret S (2018). Modeling
+  time-varying exposure using inverse probability of treatment weights.
+  *Biometrical Journal* 60(2), 323–332.
 * Van der Wal WM, Geskus RB (2011). ipw: An R Package for Inverse
   Probability Weighting. *Journal of Statistical Software* 43(13), 1–23.
   <https://doi.org/10.18637/jss.v043.i13>.
