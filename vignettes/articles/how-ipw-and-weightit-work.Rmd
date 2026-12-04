@@ -38,7 +38,7 @@ has_cobalt <- requireNamespace("cobalt", quietly = TRUE)
   times, Cox models for the time to a switch or to censoring, one exposure
   model pooled over many visits, and exposure events that recur. Section 5
   gives an example of each case that ipw handles and WeightIt does not
-  directly.
+  directly, and section 6 the reverse.
 
 This article describes ipw `r packageVersion("ipw")` and WeightIt 2.2.0.
 It explains the ideas only. The numerical comparison on the same data is
@@ -410,7 +410,223 @@ dependencies: ipw imports fewer packages directly, but geepack brings in
 broom, dplyr, tidyr and others, so the full set of packages installed with
 ipw is about as large as WeightIt's.
 
-# 6. Which to use
+# 6. What WeightIt can do and ipw cannot
+
+For point treatments WeightIt reaches much further than ipw. Part of the
+difference is ipw's narrower scope by design: ipw estimates weights from
+exposure models and leaves the rest to you. Each case below has a small
+example with WeightIt; the last line of each says what an ipw user can do
+instead. The examples share these data: a binary treatment `a`, a
+continuous confounder `l`, a binary `x` and `age`.
+
+```{r case-wit-data, eval = has_weightit}
+library(WeightIt)
+set.seed(6)
+p <- data.frame(l = rnorm(500), x = rbinom(500, 1, 0.4),
+                age = round(rnorm(500, 50, 10)))
+p$a <- rbinom(500, 1, plogis(-0.2 + 0.8 * p$l + 0.4 * p$x + 0.02 * (p$age - 50)))
+p$y <- 1 + 2 * p$a + p$l + 0.5 * p$x + rnorm(500)
+```
+
+## 6.1 Methods that target balance directly
+
+*Example:* entropy balancing finds the weights closest to uniform that
+make the weighted covariate means equal in the two groups, without a
+treatment model:
+
+```{r case-wit-ebal, eval = has_weightit}
+W_ebal <- weightit(a ~ l + x + age, data = p, method = "ebal", estimand = "ATE")
+# standardized mean differences after weighting: zero up to rounding
+round(cobalt::col_w_smd(p[c("l", "x", "age")], p$a, weights = W_ebal$weights), 6)
+```
+
+Other such methods: `"cbps"`, `"npcbps"`, `"ipt"`, `"optweight"`,
+`"energy"` and `"cfd"`. *ipw:* none; it estimates weights only from
+fitted exposure models.
+
+## 6.2 Machine-learning propensity scores
+
+*Example:* generalized boosted models, with the number of trees chosen to
+minimize the largest standardized mean difference (needs the gbm package):
+
+```{r case-wit-gbm, eval = has_weightit && requireNamespace("gbm", quietly = TRUE)}
+W_gbm <- weightit(a ~ l + x + age, data = p, method = "gbm",
+                  estimand = "ATE", criterion = "smd.max")
+summary(W_gbm)$effective.sample.size
+```
+
+`"super"` (SuperLearner) and `"bart"` work the same way. *ipw:* fit such a
+model yourself and use the predicted probabilities: `num / den` for a point
+treatment, `ipwprobtm()` for long data (section 5.6).
+
+## 6.3 More flexible models for a continuous treatment
+
+*Example:* a dose whose spread depends on the confounder. A Gaussian
+location-scale model (`family = "gaussian_ls"`, new in 2.2.0) models the
+variance as well as the mean; the ordinary normal model, as in ipw, has a
+constant variance and leaves the dose correlated with `l` after
+weighting:
+
+```{r case-wit-ls, eval = has_weightit, warning = FALSE}
+set.seed(7)
+cd <- data.frame(l = rnorm(500))
+cd$dose <- 5 + cd$l + rnorm(500, sd = exp(0.5 * cd$l))
+W_normal <- weightit(dose ~ l, data = cd, method = "glm")
+W_ls <- weightit(dose ~ l, data = cd, method = "glm", family = "gaussian_ls")
+# weighted correlation between l and the dose (0 is the aim)
+c(normal = cobalt::col_w_corr(cd["l"], cd$dose, weights = W_normal$weights),
+  location.scale = cobalt::col_w_corr(cd["l"], cd$dose, weights = W_ls$weights))
+```
+
+Other residual densities (`density`, e.g. a t distribution) and kernel
+density estimation are available too. *ipw:* normal (constant variance),
+gamma and log-normal models in `ipwpoint()`.
+
+## 6.4 Missing covariate values
+
+*Example:* 60 people have no value of `l`; with `missing = "ind"`, missing
+values are replaced and an indicator of missingness is added to the
+model:
+
+```{r case-wit-missing, eval = has_weightit}
+pm <- p
+pm$l[sample(500, 60)] <- NA
+W_missing <- weightit(a ~ l + x + age, data = pm, method = "glm", missing = "ind")
+summary(W_missing$weights)
+```
+
+The tree-based methods handle missing values inside the trees
+(`missing = "mia"`). *ipw:* the variables in the models must be complete;
+impute them first, or make the indicator yourself.
+
+## 6.5 Sampling or survey weights
+
+*Example:* each person carries a sampling weight `sw`; it enters the
+estimation of the weights, the final weights and the outcome model:
+
+```{r case-wit-sweights, eval = has_weightit}
+p$sw <- runif(500, 0.5, 2)
+W_sw <- weightit(a ~ l + x + age, data = p, method = "glm", s.weights = "sw")
+coef(glm_weightit(y ~ a, data = p, weightit = W_sw))
+```
+
+*ipw:* `ipwpoint()` and `ipwtm()` have no argument for sampling weights;
+combine them by hand, and fit the MSM with a survey design (`svyglm()`).
+
+## 6.6 Weights within subgroups
+
+*Example:* the weights estimated separately within each level of `x`
+(`by`), so that balance holds within each subgroup:
+
+```{r case-wit-by, eval = has_weightit}
+W_by <- weightit(a ~ l + age, data = p, method = "ebal", by = ~ x)
+sapply(c(x0 = 0, x1 = 1), function(g) round(cobalt::col_w_smd(p[p$x == g, c("l", "age")], p$a[p$x == g],
+                                                weights = W_by$weights[p$x == g]), 6))
+```
+
+*ipw:* add interactions with the subgroup variable to the exposure
+model, or call `ipwpoint()` on each subgroup and join the weights.
+
+## 6.7 More estimands
+
+*Example:* matching weights (ATM) and the optimal subset (ATOS), which
+drops people with extreme propensity scores:
+
+```{r case-wit-estimands, eval = has_weightit}
+sapply(c(ATM = "ATM", ATOS = "ATOS"), function(e) {
+  W <- weightit(a ~ l + x + age, data = p, method = "glm", estimand = e)
+  c(effect = unname(coef(glm_weightit(y ~ a, data = p, weightit = W))["a"]),
+    people.kept = sum(W$weights > 0))
+})
+```
+
+*ipw:* ATE, ATT, ATC and ATO. For a categorical treatment WeightIt also
+gives ATC directly; in ipw, use ATT with `focal` set to the control level.
+
+## 6.8 Outcome models with standard errors
+
+*Example:* a three-level treatment and a binary outcome. `glm_weightit()`
+fits the MSM and, with `vcov = "asympt"`, gives standard errors that
+account for the estimation of the weights (M-estimation):
+
+```{r case-wit-outcome, eval = has_weightit}
+set.seed(8)
+cat_d <- data.frame(l = rnorm(600))
+cat_d$m <- factor(sapply(cat_d$l, function(z)
+  sample(c("A", "B", "C"), 1, prob = exp(c(0, 0.6 * z, -0.6 * z)))))
+cat_d$y <- rbinom(600, 1, plogis(-0.5 + 0.5 * (cat_d$m == "B") + 0.5 * cat_d$l))
+W_cat <- weightit(m ~ l, data = cat_d, method = "glm", estimand = "ATE")
+fit_cat <- glm_weightit(y ~ m, data = cat_d, weightit = W_cat,
+                        family = binomial, vcov = "asympt")
+round(summary(fit_cat)$coefficients, 3)
+```
+
+`coxph_weightit()`, `ordinal_weightit()` and `multinom_weightit()` do the
+same for other outcomes; the bootstrap, the fractional weighted bootstrap,
+cluster-robust standard errors and bias-reduced (Firth) fits are options.
+*ipw:* by design, ipw fits no outcome model. Fit it yourself and use the
+bootstrap or the model's robust standard error; `ipwvcov()`
+(experimental) covers binary exposures with logistic models only.
+
+## 6.9 Balance on every covariate
+
+*Example:* cobalt takes a `weightit` object directly and reports balance
+on each covariate, before and after weighting:
+
+```{r case-wit-balance, eval = has_weightit}
+W_glm <- weightit(a ~ l + x + age, data = p, method = "glm", estimand = "ATE")
+cobalt::bal.tab(W_glm, un = TRUE, thresholds = c(m = 0.1))
+```
+
+*ipw:* give cobalt the weights as a vector, e.g. for the `ipwpoint()`
+example in section 2,
+`cobalt::bal.tab(a ~ l, data = d, weights = w$ipw.weights, s.d.denom = "pooled")`.
+`ipwdiag()` (experimental) shows balance on the propensity score, not on
+each covariate.
+
+## 6.10 Machine learning at each time point
+
+*Example:* the longitudinal data from section 3 with a boosted model at
+each time point, and balance across the time points:
+
+```{r case-wit-msm, eval = has_weightit && requireNamespace("gbm", quietly = TRUE)}
+Wm_gbm <- weightitMSM(
+  list(A_1 ~ X1_0 + X2_0,
+       A_2 ~ X1_1 + X2_1 + A_1 + X1_0 + X2_0,
+       A_3 ~ X1_2 + X2_2 + A_2 + X1_1 + X2_1 + A_1 + X1_0 + X2_0),
+  data = msmdata, method = "gbm", criterion = "smd.max", n.trees = 500,
+  stabilize = TRUE)
+cobalt::bal.tab(Wm_gbm, stats = "m", un = TRUE)$Balance.Across.Times
+```
+
+Machine learning does not guarantee balance: here some covariates still
+differ by more than 0.1 after weighting (and `A_1` and `A_2` slightly more
+than before), so the balance check is part of the method. CBPS and IPT can
+also be used in `weightitMSM()`. *ipw:* `ipwtm()` fits
+parametric models only; estimate the probabilities with any model and
+give them to `ipwprobtm()` (section 5.6).
+
+## 6.11 Other tools
+
+*Example:* calibrating the propensity scores (Platt scaling) before the
+weights are computed:
+
+```{r case-wit-calibrate, eval = has_weightit}
+W_cal <- calibrate(W_glm, method = "platt")
+summary(W_cal$weights)
+```
+
+WeightIt also balances higher moments, interactions and quantiles of the
+covariates (`moments`, `int`, `quantile`), offers subgroup balancing
+propensity scores (`sbps()`) and trims weights after estimation
+(`trim()`). *ipw:* truncation at percentiles (`trunc`); the rest is not
+offered.
+
+**What is not on this list.** Binary, categorical and ordinal treatments
+with logistic models: there the two packages give the same weights
+(section 4).
+
+# 7. Which to use
 
 * **WeightIt** for point treatments when you want machine-learning or
   balancing methods, a wide choice of estimands, balance diagnostics
