@@ -19,11 +19,12 @@
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
     <li><a class="dropdown-item" href="../articles/ipw-and-weightit.html">ipw, WeightIt and PSweight side by side</a></li>
     <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features: formulas, code and rationale</a></li>
     <li><a class="dropdown-item" href="../articles/simulations.html">Simulation study: do the weights recover known effects?</a></li>
     <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid: a caution for ipw 1.3.2 and earlier</a></li>
+    <li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -100,6 +101,8 @@ Other cases (other families or links, truncated weights, smooth terms) give an e
 <li>New “ipw or WeightIt?” section in the README and the vignette.</li>
 <li>The simulation summaries judge standard errors on the variance scale (Morris, White &amp; Crowther 2019): the mean estimated variance against the empirical variance of the estimates, their ratio, and the relative error in the model-based standard error with its Monte Carlo standard error. The simulation scripts now save the results of every data set. The methods article explains how the simulations judge a standard error.</li>
 <li>New articles on the package website (<a href="https://tranhung93.github.io/ipw/" class="uri">https://tranhung93.github.io/ipw/</a>): “Methods” (formulas and code for the new features), “Simulation study”, “Bugs fixed after ipw 1.3.2”, “Survival weights and the time grid” and “ipw, WeightIt and PSweight side by side”.</li>
+<li>New article “How ipw and WeightIt work”: a short, conceptual description of both packages and how they differ.</li>
+<li>The comparison with WeightIt is updated for WeightIt 2.2.0 (README, <code><a href="../reference/ipwvcov.html">?ipwvcov</a></code> and the articles): <code>WeightIt::coxph_weightit(vcov = "asympt")</code> now agrees with <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> for Cox models (earlier WeightIt versions differed slightly because of a bug fixed in 2.2.0); WeightIt now also has Poisson, negative binomial and Gamma models for continuous and count treatments, and its fitting functions accept fixed weights through a <code>weights</code> argument.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="tests-1-4-0">Tests<a class="anchor" aria-label="anchor" href="#tests-1-4-0"></a></h3>

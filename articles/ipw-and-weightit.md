@@ -16,7 +16,11 @@ binary and a categorical point treatment, where all three apply and
 should give the same answer, and longitudinal data with individual visit
 times, where ipw and WeightIt work differently. WeightIt and PSweight
 are used only through their exported functions. This page was built with
-ipw 1.4.0, WeightIt 2.1.0 and PSweight 2.1.2.
+ipw 1.4.0, WeightIt 2.2.0 and PSweight 2.1.2.
+
+For a short, conceptual explanation of how ipw and WeightIt work and how
+they differ, without the numbers, see [How ipw and WeightIt
+work](https://tranhung93.github.io/ipw/articles/how-ipw-and-weightit-work.md).
 
 **What PSweight offers.** PSweight is designed for point treatments,
 binary or with several levels. It offers inverse probability, ATT,
@@ -178,9 +182,9 @@ cox_table <- t(sapply(estimands, function(est) {
 }))
 round(cox_table, 4)
 #>      log.hr ipwvcov coxph_weightit.asympt robust.coxph
-#> ATE -0.4718  0.0833                0.0835       0.0941
-#> ATT -0.4120  0.0826                0.0832       0.0884
-#> ATC -0.5458  0.1058                0.1105       0.1145
+#> ATE -0.4718  0.0833                0.0833       0.0941
+#> ATT -0.4120  0.0826                0.0826       0.0884
+#> ATC -0.5458  0.1058                0.1058       0.1145
 #> ATO -0.4637  0.0844                0.0844       0.0896
 ```
 
@@ -189,15 +193,11 @@ uses the weighted partial likelihood score as the estimating equation
 and accounts for the weights in both each person’s own term and the
 risk-set sums; the package tests check it against central finite
 differences of the stacked estimating equations (agreement about 1e-7).
-WeightIt’s values are close but not identical: its `vcov = "HC0"` equals
-[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html)’s robust
-variance exactly, so the difference lies in how the estimated weights
-enter. In our checks the relative difference was below 0.1% for ATE and
-overlap weights and shrank with the sample size; for ATT and ATC weights
-WeightIt’s standard error was 1 to 4% larger and the difference did not
-shrink (ATC in the table above).
-[`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
-equals the finite-difference reference on these data too. The [methods
+From WeightIt 2.2.0 on, `coxph_weightit(vcov = "asympt")` agrees with
+[`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) for
+all four estimands; earlier WeightIt versions gave slightly different
+Cox standard errors (larger for ATT and ATC weights) because of a bug
+fixed in 2.2.0 (see WeightIt’s NEWS). The [methods
 article](https://tranhung93.github.io/ipw/articles/methods.md) gives
 details.
 
@@ -738,10 +738,12 @@ weight model or a different estimand.
 - **ipw** for exposures that change over time in long (counting-process)
   data with each person’s own visit times; Cox models for the time to
   the first switch or to censoring (`ipwtm(family = "survival")`);
-  exposures that switch back and forth or recur (`type = "all"`); count
-  and skewed continuous exposures (Poisson, negative binomial, gamma,
-  log-normal); and analyses with few dependencies. With pooled logistic
-  exposure models,
+  exposures that switch back and forth or recur (`type = "all"`); and
+  analyses with few dependencies. Poisson, negative binomial, gamma and
+  log-normal exposure models are available in both packages (log-normal
+  in WeightIt by modelling log(dose) as the treatment with the default
+  normal model; the 1/dose Jacobian cancels in the weights). With pooled
+  logistic exposure models,
   [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
   (experimental) gives M-estimation standard errors on the long data.
 - **PSweight** for point treatments when you want overlap, matching or

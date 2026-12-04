@@ -47,11 +47,12 @@ structural model is returned."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
     <li><a class="dropdown-item" href="../articles/ipw-and-weightit.html">ipw, WeightIt and PSweight side by side</a></li>
     <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features: formulas, code and rationale</a></li>
     <li><a class="dropdown-item" href="../articles/simulations.html">Simulation study: do the weights recover known effects?</a></li>
     <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid: a caution for ipw 1.3.2 and earlier</a></li>
+    <li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -235,12 +236,11 @@ for long data, the cluster bootstrap that resamples subjects).</p>
 <code><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">WeightIt::glm_weightit()</a></code>; in the package tests the two agree for
 binary treatments. For Cox models, <code>ipwvcov()</code> agrees with a
 numerical Jacobian of the stacked estimating equations to about
-\(10^{-7}\). <code>WeightIt::coxph_weightit(vcov = "asympt")</code> gives
-slightly different values: for the ATE and overlap weights the relative
-difference was below 0.1% and shrank with the sample size; for ATT and
-ATC weights its standard error was 1 to 4% larger and the difference did
-not shrink. Its <code>vcov = "HC0"</code> equals <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code>'s robust
-variance exactly.</p>
+\(10^{-7}\). From WeightIt 2.2.0 on,
+<code>WeightIt::coxph_weightit(vcov = "asympt")</code> agrees with
+<code>ipwvcov()</code> for all four estimands; earlier WeightIt versions gave
+slightly different Cox standard errors (larger for ATT and ATC weights)
+because of a bug fixed in WeightIt 2.2.0 (see its NEWS).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

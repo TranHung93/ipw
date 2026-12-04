@@ -37,11 +37,12 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
+<li><a class="dropdown-item" href="articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
     <li><a class="dropdown-item" href="articles/ipw-and-weightit.html">ipw, WeightIt and PSweight side by side</a></li>
     <li><a class="dropdown-item" href="articles/methods.html">Methods behind the new features: formulas, code and rationale</a></li>
     <li><a class="dropdown-item" href="articles/simulations.html">Simulation study: do the weights recover known effects?</a></li>
     <li><a class="dropdown-item" href="articles/survival-weights-time-grid.html">Survival weights and the time grid: a caution for ipw 1.3.2 and earlier</a></li>
+    <li><a class="dropdown-item" href="articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -172,7 +173,7 @@
 <div class="section level2">
 <h2 id="ipw-or-weightit">ipw or WeightIt?<a class="anchor" aria-label="anchor" href="#ipw-or-weightit"></a>
 </h2>
-<p><a href="https://ngreifer.github.io/WeightIt/" class="external-link">WeightIt</a> (Greifer) is a comprehensive R package for weighting, and for many analyses it is the better choice. The two packages overlap for simple cases (a binary point treatment with a logistic model gives the same weights in both) and are complementary otherwise.</p>
+<p><a href="https://ngreifer.github.io/WeightIt/" class="external-link">WeightIt</a> (Greifer) is a comprehensive R package for weighting, and for many analyses it is the better choice. The two packages overlap for simple cases (a binary point treatment with a logistic model gives the same weights in both) and are complementary otherwise. The article <a href="https://tranhung93.github.io/ipw/articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a> explains briefly how each package works and how they differ.</p>
 <p><strong>Use WeightIt</strong> for point treatments when you want machine-learning or balancing methods (generalized boosted models, SuperLearner, BART, CBPS, entropy balancing, energy balancing, and more), a wide choice of estimands, balance diagnostics through cobalt, and outcome models whose standard errors account for the estimation of the weights (<code>glm_weightit()</code>, <code>coxph_weightit()</code>, also for ordinal and multinomial outcomes).</p>
 <p><a href="https://CRAN.R-project.org/package=PSweight" class="external-link">PSweight</a> is another option for point treatments, binary or with several levels: especially for overlap (and matching or entropy) weights with built-in sandwich standard errors that account for the estimated propensity score, augmented (doubly robust) estimators, and survey or clustered data.</p>
 <p><strong>Use <a href="https://tranhung93.github.io/ipw/">ipw</a></strong> for</p>
@@ -181,8 +182,6 @@
 <li>
 <strong>Cox models</strong> for the time to the first switch of treatment or to censoring (<code>ipwtm(family = "survival")</code>);</li>
 <li>exposures that <strong>switch back and forth or recur</strong> (<code>type = "all"</code>, including Cox models for recurrent exposure events);</li>
-<li>
-<strong>count and skewed continuous</strong> exposures with built-in models (Poisson, negative binomial, gamma, log-normal);</li>
 <li>analyses with <strong>few dependencies</strong>.</li>
 </ul>
 <p>A WeightIt analysis of a point treatment, with entropy balancing and an outcome model whose standard errors account for the estimated weights:</p>
@@ -221,7 +220,7 @@
 <tr>
 <td>Treatment types</td>
 <td>binary, multinomial, ordinal, count (Poisson, negative binomial), continuous (normal, gamma, log-normal)</td>
-<td>binary, multi-category (incl. ordinal), continuous (normal or other conditional density, or kernel density)</td>
+<td>binary, multi-category (incl. ordinal), continuous. For a continuous or count treatment, <code>method = "glm"</code> has <code>family</code> (new in 2.2.0): <code>"gaussian"</code> (default) or <code>"gaussian_ls"</code> (variance depends on the covariates), where <code>density</code> sets the residual density (normal by default, e.g. <code>"dt_2"</code>) or <code>"kernel"</code> uses kernel density estimation; <code>"poisson"</code>, <code>"negbin"</code> or <code>"Gamma"</code>. Log-normal: <code>"gaussian"</code> with the log of the treatment as the treatment</td>
 </tr>
 <tr>
 <td>Methods</td>
@@ -249,7 +248,7 @@
 <td>Outcome models and standard errors</td>
 <td>fit with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code>, <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm()</a></code> etc.; <code><a href="reference/ipwvcov.html">ipwvcov()</a></code> (experimental) for M-estimation standard errors with binary exposures and logistic models: <code><a href="reference/ipwpoint.html">ipwpoint()</a></code> weights with an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> MSM, and <code><a href="reference/ipwtm.html">ipwtm()</a></code> weights with an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or counting-process <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> MSM on the long data; otherwise the bootstrap</td>
 <td>
-<code>glm_weightit()</code>, <code>ordinal_weightit()</code>, <code>multinom_weightit()</code>, <code>coxph_weightit()</code>: M-estimation, robust, bootstrap, fractional weighted bootstrap and cluster-robust standard errors</td>
+<code>glm_weightit()</code>, <code>ordinal_weightit()</code>, <code>multinom_weightit()</code>, <code>coxph_weightit()</code>: M-estimation, robust, bootstrap, fractional weighted bootstrap and cluster-robust standard errors; since 2.2.0 they also accept fixed weights through <code>weights</code> (for example weights from ipw), which are then treated as known: robust (HC0) standard errors by default, and a bootstrap that keeps the weights fixed instead of re-estimating them</td>
 </tr>
 <tr>
 <td>Trimming</td>

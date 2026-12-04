@@ -203,14 +203,11 @@ This is the same kind of standard error as `vcov = "asympt"` in
 [`WeightIt::glm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html);
 in the package tests the two agree for binary treatments. For Cox
 models, `ipwvcov()` agrees with a numerical Jacobian of the stacked
-estimating equations to about \\10^{-7}\\.
-`WeightIt::coxph_weightit(vcov = "asympt")` gives slightly different
-values: for the ATE and overlap weights the relative difference was
-below 0.1% and shrank with the sample size; for ATT and ATC weights its
-standard error was 1 to 4% larger and the difference did not shrink. Its
-`vcov = "HC0"` equals
-[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html)'s robust
-variance exactly.
+estimating equations to about \\10^{-7}\\. From WeightIt 2.2.0 on,
+`WeightIt::coxph_weightit(vcov = "asympt")` agrees with `ipwvcov()` for
+all four estimands; earlier WeightIt versions gave slightly different
+Cox standard errors (larger for ATT and ATC weights) because of a bug
+fixed in WeightIt 2.2.0 (see its NEWS).
 
 ## References
 

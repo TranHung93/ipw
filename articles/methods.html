@@ -33,11 +33,12 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
+<li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
     <li><a class="dropdown-item" href="../articles/ipw-and-weightit.html">ipw, WeightIt and PSweight side by side</a></li>
     <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features: formulas, code and rationale</a></li>
     <li><a class="dropdown-item" href="../articles/simulations.html">Simulation study: do the weights recover known effects?</a></li>
     <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid: a caution for ipw 1.3.2 and earlier</a></li>
+    <li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -825,17 +826,12 @@ the information in a way that ipw does not reproduce, so
 <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> requires <code>ties = "breslow"</code> when event
 times are tied. Without tied event times all tie methods give the same
 partial likelihood, and any <code>ties</code> is accepted.</p>
-<p><code>WeightIt::coxph_weightit(vcov = "asympt")</code> gives slightly
-different values. Its <code>vcov = "HC0"</code> equals
-<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code>’s robust variance exactly, and the weights agree to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>14</mn></mrow></msup><annotation encoding="application/x-tex">10^{-14}</annotation></semantics></math>,
-so the difference lies in how the dependence of the Cox score on the
-propensity-model coefficients enters. In our checks the relative
-difference was below 0.1% for ATE and overlap weights and shrank with
-the sample size; for ATT and ATC weights WeightIt’s standard error was 1
-to 4% larger and the difference did not shrink (n from 600 to 38 400).
-<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> matches the numerical Jacobian of the exact
-stacked equations in all cases.</p>
+<p>From WeightIt 2.2.0 on,
+<code>WeightIt::coxph_weightit(vcov = "asympt")</code> agrees with
+<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> for ATE, ATT, ATC and overlap weights. Earlier
+WeightIt versions gave slightly different Cox standard errors (larger
+for ATT and ATC weights) because of a bug, fixed in 2.2.0, in how the
+risk sets depend on the weights (see WeightIt’s NEWS).</p>
 <p><strong>Time-varying weights from <code><a href="../reference/ipwtm.html">ipwtm()</a></code>.</strong> For
 <code>family = "binomial"</code> with logistic models, each model
 (denominator, numerator; treatment, censoring) is a parameter block, and

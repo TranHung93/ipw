@@ -133,7 +133,9 @@ ipwplot(weights = temp_tm$ipw.weights, timevar = haartdat$fuptime,
 comprehensive R package for weighting, and for many analyses it is the
 better choice. The two packages overlap for simple cases (a binary point
 treatment with a logistic model gives the same weights in both) and are
-complementary otherwise.
+complementary otherwise. The article [How ipw and WeightIt
+work](https://tranhung93.github.io/ipw/articles/how-ipw-and-weightit-work.html)
+explains briefly how each package works and how they differ.
 
 **Use WeightIt** for point treatments when you want machine-learning or
 balancing methods (generalized boosted models, SuperLearner, BART, CBPS,
@@ -159,8 +161,6 @@ augmented (doubly robust) estimators, and survey or clustered data.
   censoring (`ipwtm(family = "survival")`);
 - exposures that **switch back and forth or recur** (`type = "all"`,
   including Cox models for recurrent exposure events);
-- **count and skewed continuous** exposures with built-in models
-  (Poisson, negative binomial, gamma, log-normal);
 - analyses with **few dependencies**.
 
 A WeightIt analysis of a point treatment, with entropy balancing and an
@@ -197,12 +197,12 @@ summary(msm.cox)$conf.int
 
 |  | ipw | WeightIt |
 |----|----|----|
-| Treatment types | binary, multinomial, ordinal, count (Poisson, negative binomial), continuous (normal, gamma, log-normal) | binary, multi-category (incl. ordinal), continuous (normal or other conditional density, or kernel density) |
+| Treatment types | binary, multinomial, ordinal, count (Poisson, negative binomial), continuous (normal, gamma, log-normal) | binary, multi-category (incl. ordinal), continuous. For a continuous or count treatment, `method = "glm"` has `family` (new in 2.2.0): `"gaussian"` (default) or `"gaussian_ls"` (variance depends on the covariates), where `density` sets the residual density (normal by default, e.g. `"dt_2"`) or `"kernel"` uses kernel density estimation; `"poisson"`, `"negbin"` or `"Gamma"`. Log-normal: `"gaussian"` with the log of the treatment as the treatment |
 | Methods | parametric models: [`glm()`](https://rdrr.io/r/stats/glm.html), `multinom()`, `polr()`, `glm.nb()`, GAMs (mgcv), Cox models; your own probabilities ([`ipwprobtm()`](https://tranhung93.github.io/ipw/reference/ipwprobtm.md)) | propensity score models (GLM, GBM, SuperLearner, BART, CBPS, …) and balancing methods (entropy, energy, stable balancing weights, …); user-defined methods |
 | Estimands | ATE (stabilized or not); ATT, ATC, ATO for a binary, ATT and ATO for a categorical point treatment | ATE, ATT, ATC, ATO, ATM, ATOS (binary); ATE, ATT, ATC, ATO, ATM (multi-category) |
 | Longitudinal data | long data, one row per person and interval; individual (irregular) visit times; one model pooled over time (pooled logistic, Cox, multinomial, ordinal, GEE) | `weightitMSM()`: wide data, one row per person, one model per time point (the same time points for everyone); weights multiplied over time points |
 | Censoring | censoring weights with the same models, including Cox models (`type = "cens"`) | censoring weights with `.cens()` in `weightit()` and `weightitMSM()` |
-| Outcome models and standard errors | fit with [`lm()`](https://rdrr.io/r/stats/lm.html), [`glm()`](https://rdrr.io/r/stats/glm.html), [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html), [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) etc.; [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) (experimental) for M-estimation standard errors with binary exposures and logistic models: [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md) weights with an [`lm()`](https://rdrr.io/r/stats/lm.html), [`glm()`](https://rdrr.io/r/stats/glm.html) or [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) MSM, and [`ipwtm()`](https://tranhung93.github.io/ipw/reference/ipwtm.md) weights with an [`lm()`](https://rdrr.io/r/stats/lm.html), [`glm()`](https://rdrr.io/r/stats/glm.html) or counting-process [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) MSM on the long data; otherwise the bootstrap | `glm_weightit()`, `ordinal_weightit()`, `multinom_weightit()`, `coxph_weightit()`: M-estimation, robust, bootstrap, fractional weighted bootstrap and cluster-robust standard errors |
+| Outcome models and standard errors | fit with [`lm()`](https://rdrr.io/r/stats/lm.html), [`glm()`](https://rdrr.io/r/stats/glm.html), [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html), [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) etc.; [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) (experimental) for M-estimation standard errors with binary exposures and logistic models: [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md) weights with an [`lm()`](https://rdrr.io/r/stats/lm.html), [`glm()`](https://rdrr.io/r/stats/glm.html) or [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) MSM, and [`ipwtm()`](https://tranhung93.github.io/ipw/reference/ipwtm.md) weights with an [`lm()`](https://rdrr.io/r/stats/lm.html), [`glm()`](https://rdrr.io/r/stats/glm.html) or counting-process [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) MSM on the long data; otherwise the bootstrap | `glm_weightit()`, `ordinal_weightit()`, `multinom_weightit()`, `coxph_weightit()`: M-estimation, robust, bootstrap, fractional weighted bootstrap and cluster-robust standard errors; since 2.2.0 they also accept fixed weights through `weights` (for example weights from ipw), which are then treated as known: robust (HC0) standard errors by default, and a bootstrap that keeps the weights fixed instead of re-estimating them |
 | Trimming | truncation at percentiles (`trunc`) | `trim()` (trimming or truncation) |
 | Diagnostics | [`ipwplot()`](https://tranhung93.github.io/ipw/reference/ipwplot.md); [`ipwdiag()`](https://tranhung93.github.io/ipw/reference/ipwdiag.md) (experimental): overlap, weight share and effective sample size, tail index, truncation sensitivity; balance with cobalt (weights passed as a vector) | [`summary()`](https://rdrr.io/r/base/summary.html) (weight ranges, effective sample size, …); full cobalt integration |
 | Dependencies | MASS, nnet, survival, geepack | cobalt, ggplot2, cli, rlang, sandwich, generics, arg, plus optional packages for many methods |
