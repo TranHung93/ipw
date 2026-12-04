@@ -53,5 +53,16 @@ reference:
   - timedat
   - healthdat
 
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - articles/how-ipw-and-weightit-work
+  - articles/ipw-and-weightit
+  - articles/methods
+  - articles/simulations
+  - articles/survival-weights-time-grid
+  - articles/bug-fixes
+
 news:
   cran_dates: true

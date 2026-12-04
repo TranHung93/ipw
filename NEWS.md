@@ -135,6 +135,15 @@ in future versions, and the methods are still being evaluated.
   "Methods" (formulas and code for the new features), "Simulation study",
   "Bugs fixed after ipw 1.3.2", "Survival weights and the time grid" and
   "ipw, WeightIt and PSweight side by side".
+* New article "How ipw and WeightIt work": a short, conceptual description
+  of both packages and how they differ.
+* The comparison with WeightIt is updated for WeightIt 2.2.0 (README,
+  `?ipwvcov` and the articles): `WeightIt::coxph_weightit(vcov = "asympt")`
+  now agrees with `ipwvcov()` for Cox models (earlier WeightIt versions
+  differed slightly because of a bug fixed in 2.2.0); WeightIt now also has
+  Poisson, negative binomial and Gamma models for continuous and count
+  treatments, and its fitting functions accept fixed weights through a
+  `weights` argument.
 
 ## Tests
 

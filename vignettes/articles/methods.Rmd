@@ -641,15 +641,11 @@ information in a way that ipw does not reproduce, so `ipwvcov()` requires
 `ties = "breslow"` when event times are tied. Without tied event times all
 tie methods give the same partial likelihood, and any `ties` is accepted.
 
-`WeightIt::coxph_weightit(vcov = "asympt")` gives slightly different values.
-Its `vcov = "HC0"` equals `coxph()`'s robust variance exactly, and the
-weights agree to $10^{-14}$, so the difference lies in how the dependence of
-the Cox score on the propensity-model coefficients enters. In our checks the
-relative difference was below 0.1% for ATE and overlap weights and shrank
-with the sample size; for ATT and ATC weights WeightIt's standard error was 1
-to 4% larger and the difference did not shrink (n from 600 to 38 400).
-`ipwvcov()` matches the numerical Jacobian of the exact stacked equations
-in all cases.
+From WeightIt 2.2.0 on, `WeightIt::coxph_weightit(vcov = "asympt")` agrees
+with `ipwvcov()` for ATE, ATT, ATC and overlap weights. Earlier WeightIt
+versions gave slightly different Cox standard errors (larger for ATT and ATC
+weights) because of a bug, fixed in 2.2.0, in how the risk sets depend on
+the weights (see WeightIt's NEWS).
 
 **Time-varying weights from `ipwtm()`.** For `family = "binomial"` with
 logistic models, each model (denominator, numerator; treatment, censoring)

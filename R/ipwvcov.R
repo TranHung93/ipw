@@ -141,12 +141,11 @@
 #' \code{WeightIt::glm_weightit()}; in the package tests the two agree for
 #' binary treatments. For Cox models, \code{ipwvcov()} agrees with a
 #' numerical Jacobian of the stacked estimating equations to about
-#' \eqn{10^{-7}}. \code{WeightIt::coxph_weightit(vcov = "asympt")} gives
-#' slightly different values: for the ATE and overlap weights the relative
-#' difference was below 0.1\% and shrank with the sample size; for ATT and
-#' ATC weights its standard error was 1 to 4\% larger and the difference did
-#' not shrink. Its \code{vcov = "HC0"} equals \code{coxph()}'s robust
-#' variance exactly.
+#' \eqn{10^{-7}}. From WeightIt 2.2.0 on,
+#' \code{WeightIt::coxph_weightit(vcov = "asympt")} agrees with
+#' \code{ipwvcov()} for all four estimands; earlier WeightIt versions gave
+#' slightly different Cox standard errors (larger for ATT and ATC weights)
+#' because of a bug fixed in WeightIt 2.2.0 (see its NEWS).
 #'
 #' @param object Result of \code{\link{ipwpoint}} with \code{family = "binomial"}
 #'   and \code{link = "logit"}; or result of \code{\link{ipwtm}} with
