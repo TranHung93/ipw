@@ -759,11 +759,12 @@ coefficients by independent code that follows the definition above
 [`glm()`](https://rdrr.io/r/stats/glm.html) MSM with “all” and “cens”
 weights, a Cox MSM with “first” and “cens” weights and a subset of
 `haartdat`. They also compare with
-`WeightIt::glm_weightit(vcov = "asympt")` for a `weightitMSM()` object:
-with visits at the same times for everyone and time-specific columns in
-the pooled model, the weights are the same, and an MSM fitted on the
-long data with one parameter per non-last row (so that only the last
-rows carry information) has the same coefficients and variance as
+`WeightIt::glm_weightit(vcov = "asympt")` for a
+[`weightitMSM()`](https://ngreifer.github.io/WeightIt/reference/weightitMSM.html)
+object: with visits at the same times for everyone and time-specific
+columns in the pooled model, the weights are the same, and an MSM fitted
+on the long data with one parameter per non-last row (so that only the
+last rows carry information) has the same coefficients and variance as
 WeightIt’s person-level model (agreement $`10^{-6}`$).
 
 **Heavy-tailed weights.** Cumulative weights are products of many

@@ -358,13 +358,14 @@ Here the two packages are designed differently.
   all rows (a Cox model, a pooled logistic regression, or a multinomial,
   ordinal or GEE model), so each person can have their own number of
   visits at their own times.
-- `weightitMSM()` works on **wide data**: one row per person, and one
-  treatment model per time point, given in `formula.list`. Its help page
-  states that only wide data are supported. The time points are
-  therefore the same for everyone. The weight is the product of the
-  weights at the time points. This fits designs with fixed visits, such
-  as yearly measurements in a cohort or a trial with scheduled visits,
-  and it allows any WeightIt method at each time point.
+- [`weightitMSM()`](https://ngreifer.github.io/WeightIt/reference/weightitMSM.html)
+  works on **wide data**: one row per person, and one treatment model
+  per time point, given in `formula.list`. Its help page states that
+  only wide data are supported. The time points are therefore the same
+  for everyone. The weight is the product of the weights at the time
+  points. This fits designs with fixed visits, such as yearly
+  measurements in a cohort or a trial with scheduled visits, and it
+  allows any WeightIt method at each time point.
 
 ### Data with individual visit times
 
@@ -432,11 +433,13 @@ for an outcome event.
 
 ### WeightIt: a common time grid first
 
-For `weightitMSM()`, the data must first be put on time points that are
-the same for everyone, say the end of each year. At each time point `k`,
-the analyst has to choose a value of `l` and of the treatment. A common
-choice is the last value observed up to `k` (the baseline value if there
-was no visit yet) and “started by `k`”:
+For
+[`weightitMSM()`](https://ngreifer.github.io/WeightIt/reference/weightitMSM.html),
+the data must first be put on time points that are the same for
+everyone, say the end of each year. At each time point `k`, the analyst
+has to choose a value of `l` and of the treatment. A common choice is
+the last value observed up to `k` (the baseline value if there was no
+visit yet) and “started by `k`”:
 
 ``` r
 
@@ -536,9 +539,10 @@ A finer grid (for example monthly) reduces these problems, but means
 many more time points with few or no visits, each with its own model and
 many carried-forward values. Neither the grid analysis nor the long-data
 analysis is wrong in general: with scheduled visits that everyone
-attends, the grid is the design, and `weightitMSM()` offers the full
-range of WeightIt methods at each time point. With visit times that
-differ between people,
+attends, the grid is the design, and
+[`weightitMSM()`](https://ngreifer.github.io/WeightIt/reference/weightitMSM.html)
+offers the full range of WeightIt methods at each time point. With visit
+times that differ between people,
 [`ipwtm()`](https://tranhung93.github.io/ipw/reference/ipwtm.md) uses
 each person’s own intervals directly.
 
@@ -557,7 +561,9 @@ available, and the cluster bootstrap remains the option.
 
 When the visits are at the same times for everyone, the two packages can
 be compared exactly: with time-specific columns in the pooled model the
-weights equal those of `weightitMSM()`, and the package tests show that
+weights equal those of
+[`weightitMSM()`](https://ngreifer.github.io/WeightIt/reference/weightitMSM.html),
+and the package tests show that
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
 then reproduces `glm_weightit(vcov = "asympt")` for a person-level
 outcome to about 1e-6.
@@ -732,9 +738,10 @@ weight model or a different estimand.
   balancing methods (GBM, SuperLearner, BART, CBPS, entropy balancing,
   energy balancing, …), many estimands, balance diagnostics through
   cobalt and M-estimation standard errors for outcome models
-  (`glm_weightit()`, `coxph_weightit()`, …). Also for longitudinal
-  treatments measured at fixed time points that are the same for
-  everyone.
+  ([`glm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html),
+  [`coxph_weightit()`](https://ngreifer.github.io/WeightIt/reference/coxph_weightit.html),
+  …). Also for longitudinal treatments measured at fixed time points
+  that are the same for everyone.
 - **ipw** for exposures that change over time in long (counting-process)
   data with each person’s own visit times; Cox models for the time to
   the first switch or to censoring (`ipwtm(family = "survival")`);

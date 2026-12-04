@@ -477,7 +477,7 @@ rows (a Cox model, a pooled logistic regression, or a multinomial,
 ordinal or GEE model), so each person can have their own number of
 visits at their own times.</li>
 <li>
-<code>weightitMSM()</code> works on <strong>wide data</strong>: one
+<code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> works on <strong>wide data</strong>: one
 row per person, and one treatment model per time point, given in
 <code>formula.list</code>. Its help page states that only wide data are
 supported. The time points are therefore the same for everyone. The
@@ -549,7 +549,7 @@ for an outcome event.</p>
 <div class="section level3">
 <h3 id="weightit-a-common-time-grid-first">WeightIt: a common time grid first<a class="anchor" aria-label="anchor" href="#weightit-a-common-time-grid-first"></a>
 </h3>
-<p>For <code>weightitMSM()</code>, the data must first be put on time
+<p>For <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>, the data must first be put on time
 points that are the same for everyone, say the end of each year. At each
 time point <code>k</code>, the analyst has to choose a value of
 <code>l</code> and of the treatment. A common choice is the last value
@@ -649,7 +649,7 @@ start, <code>l</code> is older than the time point it stands for.</li>
 many more time points with few or no visits, each with its own model and
 many carried-forward values. Neither the grid analysis nor the long-data
 analysis is wrong in general: with scheduled visits that everyone
-attends, the grid is the design, and <code>weightitMSM()</code> offers
+attends, the grid is the design, and <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> offers
 the full range of WeightIt methods at each time point. With visit times
 that differ between people, <code><a href="../reference/ipwtm.html">ipwtm()</a></code> uses each person’s own
 intervals directly.</p>
@@ -668,7 +668,7 @@ exposure models used above (<code>family = "survival"</code>) it is not
 available, and the cluster bootstrap remains the option.</p>
 <p>When the visits are at the same times for everyone, the two packages
 can be compared exactly: with time-specific columns in the pooled model
-the weights equal those of <code>weightitMSM()</code>, and the package
+the weights equal those of <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>, and the package
 tests show that <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> then reproduces
 <code>glm_weightit(vcov = "asympt")</code> for a person-level outcome to
 about 1e-6.</p>
@@ -1235,7 +1235,7 @@ different estimand.</p>
 machine-learning or balancing methods (GBM, SuperLearner, BART, CBPS,
 entropy balancing, energy balancing, …), many estimands, balance
 diagnostics through cobalt and M-estimation standard errors for outcome
-models (<code>glm_weightit()</code>, <code>coxph_weightit()</code>, …).
+models (<code><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">glm_weightit()</a></code>, <code><a href="https://ngreifer.github.io/WeightIt/reference/coxph_weightit.html" class="external-link">coxph_weightit()</a></code>, …).
 Also for longitudinal treatments measured at fixed time points that are
 the same for everyone.</li>
 <li>

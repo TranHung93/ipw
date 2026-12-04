@@ -84,14 +84,14 @@ outcome analysis to the tools built for it.</li>
 <strong>WeightIt</strong> covers the whole weighting workflow. It
 estimates the weights with many methods, checks covariate balance
 through cobalt, and fits the outcome model with its own functions
-(<code>glm_weightit()</code>, <code>coxph_weightit()</code>, …), which
+(<code><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">glm_weightit()</a></code>, <code><a href="https://ngreifer.github.io/WeightIt/reference/coxph_weightit.html" class="external-link">coxph_weightit()</a></code>, …), which
 also give standard errors. Its weights can just as well be passed to any
 other modelling function.</li>
 <li>
 <strong>Longitudinal data</strong> are where the two differ most.
 <code><a href="../reference/ipwtm.html">ipwtm()</a></code> works on long data, one row per person and
 interval, so each person can have their own visit times, and it fits one
-exposure model pooled over time. <code>weightitMSM()</code> works on
+exposure model pooled over time. <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> works on
 wide data, one row per person, and fits one model per time point, so the
 time points are the same for everyone.</li>
 <li>
@@ -110,7 +110,7 @@ time points for everyone. ipw for long data with each person’s own visit
 times, Cox models for the time to a switch or to censoring, one exposure
 model pooled over many visits, and exposure events that recur. Section 5
 gives an example of each case that ipw handles and WeightIt does not
-directly.</li>
+directly, and section 6 the reverse.</li>
 </ul>
 <p>This article describes ipw 1.4.0 and WeightIt 2.2.0. It explains the
 ideas only. The numerical comparison on the same data is in <a href="ipw-and-weightit.html">ipw, WeightIt and PSweight side by
@@ -146,7 +146,7 @@ errors.</td>
 long (counting-process) data, one row per person and interval
 (<code>id</code>, <code>tstart</code>, <code>timevar</code>), with each
 person’s own visit times.</td>
-<td>One row per person. <code>weightitMSM()</code> needs wide data: one
+<td>One row per person. <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> needs wide data: one
 column per variable and time point.</td>
 </tr>
 <tr class="odd">
@@ -189,7 +189,7 @@ weight stays the same; <code>"cens"</code>: censoring;
 <code>"all"</code>: every row counts, for exposures that switch back and
 forth or recur. The weights are multiplied over each person’s rows.</td>
 <td>
-<code>weightitMSM()</code>: one model per time point (a list of
+<code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>: one model per time point (a list of
 formulas), with the same time points for everyone; the weights are
 multiplied over the time points. Only the methods that estimate a
 propensity score (<code>"glm"</code>, <code>"gbm"</code>,
@@ -202,8 +202,8 @@ propensity score (<code>"glm"</code>, <code>"gbm"</code>,
 <code>ipwtm(type = "cens")</code> with a pooled logistic or a Cox
 model on the long data. You multiply them by the treatment weights.</td>
 <td>
-<code>.cens()</code> on the left-hand side of a formula in
-<code>weightit()</code> or <code>weightitMSM()</code>, placed among the
+<code><a href="https://ngreifer.github.io/cobalt/reference/cens.html" class="external-link">.cens()</a></code> on the left-hand side of a formula in
+<code><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit()</a></code> or <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>, placed among the
 treatment models in time order. Censored people get weight 0.</td>
 </tr>
 <tr class="odd">
@@ -218,7 +218,7 @@ ATE only.</td>
 Multi-category: ATE, ATT, ATC, and for some methods ATO and ATM;
 <code>focal</code> names the treated (ATT) or control (ATC) level and is
 required for multi-category treatments. Continuous treatments:
-<code>estimand</code> is ignored. <code>weightitMSM()</code>: ATE
+<code>estimand</code> is ignored. <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>: ATE
 only.</td>
 </tr>
 <tr class="even">
@@ -230,7 +230,7 @@ exposures; not allowed with ATT, ATC or ATO.</td>
 <td>
 <code>stabilize = TRUE</code> or a formula (ATE and continuous
 treatments only). A continuous treatment’s weights already have the
-marginal density in the numerator. In <code>weightitMSM()</code>,
+marginal density in the numerator. In <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>,
 <code>stabilize = TRUE</code> fits a model saturated in the earlier
 treatments, and <code>num.formula</code> adds covariates.</td>
 </tr>
@@ -238,9 +238,9 @@ treatments, and <code>num.formula</code> adds covariates.</td>
 <td>Outcome model</td>
 <td>Fitted by you, with any function that accepts weights.</td>
 <td>Any function that accepts weights, or WeightIt’s own
-<code>glm_weightit()</code> (and <code>lm_weightit()</code>),
-<code>coxph_weightit()</code>, <code>ordinal_weightit()</code> and
-<code>multinom_weightit()</code>. Since 2.2.0 these also accept fixed
+<code><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">glm_weightit()</a></code> (and <code><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">lm_weightit()</a></code>),
+<code><a href="https://ngreifer.github.io/WeightIt/reference/coxph_weightit.html" class="external-link">coxph_weightit()</a></code>, <code><a href="https://ngreifer.github.io/WeightIt/reference/ordinal_weightit.html" class="external-link">ordinal_weightit()</a></code> and
+<code><a href="https://ngreifer.github.io/WeightIt/reference/multinom_weightit.html" class="external-link">multinom_weightit()</a></code>. Since 2.2.0 these also accept fixed
 weights through a <code>weights</code> argument instead of a
 <code>weightit</code> object.</td>
 </tr>
@@ -368,10 +368,10 @@ all within the package:</p>
 <strong>Formula and method.</strong>
 <code>treatment ~ covariates</code>, a <code>method</code> and an
 <code>estimand</code>. For longitudinal treatments,
-<code>weightitMSM()</code> takes a list of such formulas, one per time
+<code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> takes a list of such formulas, one per time
 point, on wide data.</li>
 <li>
-<strong>Weights.</strong> <code>weightit()</code> returns a
+<strong>Weights.</strong> <code><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit()</a></code> returns a
 <code>weightit</code> object that holds the weights, the treatment and
 the covariates, and, for many methods, what is needed later to account
 for the estimation of the weights.</li>
@@ -382,9 +382,9 @@ check covariate balance directly from the object. If balance is poor,
 change the formula or the method and try again, without looking at the
 outcome.</li>
 <li>
-<strong>Outcome model.</strong> <code>glm_weightit()</code>,
-<code>coxph_weightit()</code>, <code>ordinal_weightit()</code> or
-<code>multinom_weightit()</code>, given the <code>weightit</code>
+<strong>Outcome model.</strong> <code><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">glm_weightit()</a></code>,
+<code><a href="https://ngreifer.github.io/WeightIt/reference/coxph_weightit.html" class="external-link">coxph_weightit()</a></code>, <code><a href="https://ngreifer.github.io/WeightIt/reference/ordinal_weightit.html" class="external-link">ordinal_weightit()</a></code> or
+<code><a href="https://ngreifer.github.io/WeightIt/reference/multinom_weightit.html" class="external-link">multinom_weightit()</a></code>, given the <code>weightit</code>
 object; or any other function, given <code>W$weights</code>.</li>
 </ol>
 <p>The point treatment from above:</p>
@@ -433,7 +433,7 @@ agree. For a categorical treatment with a multinomial model, and an
 ordered one with an ordinal model, they agree up to the convergence
 tolerance of the model fit. For longitudinal data on a common time grid,
 a pooled logistic model in <code><a href="../reference/ipwtm.html">ipwtm()</a></code> with separate terms for
-each time point gives the same weights as <code>weightitMSM()</code>;
+each time point gives the same weights as <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>;
 this is tested as well. The numbers are in sections <a href="ipw-and-weightit.html#binary-point-treatment">1</a> and <a href="ipw-and-weightit.html#categorical-point-treatment">2</a> of the
 comparison article.</p>
 <p><strong>Where they really differ.</strong></p>
@@ -446,12 +446,12 @@ the outcome model; you can still use its weights elsewhere.</li>
 <strong>Long or wide data.</strong> <code><a href="../reference/ipwtm.html">ipwtm()</a></code> takes the
 data in the long form in which follow-up data are usually stored and in
 which a Cox MSM with time-varying exposure is fitted.
-<code>weightitMSM()</code> needs one row per person, so long data have
+<code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> needs one row per person, so long data have
 to be reshaped first.</li>
 <li>
 <strong>Individual visit times or a common grid.</strong> In long
 data each person keeps their own visit times. For
-<code>weightitMSM()</code> the data have to be put on time points shared
+<code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> the data have to be put on time points shared
 by everyone first, which means choosing, for each person and time point,
 which measured value stands for it. With visits at scheduled times this
 is the design; with irregular visits it coarsens the data. Section 3 of
@@ -469,7 +469,7 @@ weights and the time grid</a>.</li>
 <strong>One pooled model or one model per time point.</strong>
 <code><a href="../reference/ipwtm.html">ipwtm()</a></code> fits one model over all rows, so you decide how
 time enters it (for example a Cox baseline hazard or time terms) and it
-works for any number of visits. <code>weightitMSM()</code> fits a
+works for any number of visits. <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> fits a
 separate model at each time point, which is flexible at each time point
 but needs enough people at each one, and its formulas grow with the
 history.</li>
@@ -524,7 +524,7 @@ interval):</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w_visits</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
 <span><span class="co">#&gt;  0.2067  0.7169  0.9298  0.9981  1.1209  3.8268</span></span></code></pre></div>
-<p><em>WeightIt:</em> <code>weightitMSM()</code> needs one row per
+<p><em>WeightIt:</em> <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> needs one row per
 person and the same time points for everyone, so these thousands of
 visit times would first have to be put on a common grid (say every three
 months), choosing which measurement stands for each grid point. See <a href="ipw-and-weightit.html#what-the-grid-means-for-such-data">what the
@@ -551,7 +551,7 @@ them:</p>
 <span><span class="co">#&gt;  haartind </span></span>
 <span><span class="co">#&gt; 0.3827007</span></span></code></pre></div>
 <p><em>WeightIt:</em> it has no Cox treatment or censoring model. Its
-censoring weights (<code>.cens()</code> in <code>weightitMSM()</code>)
+censoring weights (<code><a href="https://ngreifer.github.io/cobalt/reference/cens.html" class="external-link">.cens()</a></code> in <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>)
 come from a model at each time point. The nearest workaround is discrete
 time: split follow-up into short intervals on a common grid and use
 logistic models, which approximate the Cox model when the intervals are
@@ -586,7 +586,7 @@ mgcv):</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w_pooled</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
 <span><span class="co">#&gt;  0.1136  0.9365  0.9896  0.9984  1.0336  7.0145</span></span></code></pre></div>
-<p><em>WeightIt:</em> <code>weightitMSM()</code> fits one model per time
+<p><em>WeightIt:</em> <code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> fits one model per time
 point (40 here), each resting on the few starts at that visit (none to
 six in the table above), with formulas that grow with the treatment
 history. Workaround: fit the pooled model yourself, compute the weights
@@ -642,7 +642,7 @@ for all visits and an AR(1) working correlation within each person:</p>
 <span><span class="co">#&gt;      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. </span></span>
 <span><span class="co">#&gt;  0.001868  0.431278  0.722077  0.979117  1.067994 26.150080</span></span></code></pre></div>
 <p><em>WeightIt:</em> continuous treatments in
-<code>weightitMSM()</code> get a separate model at each time point, on
+<code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code> get a separate model at each time point, on
 wide data; there is no GEE model across time points.</p>
 </div>
 <div class="section level3">
@@ -670,7 +670,7 @@ probability 1:</p>
 <span><span class="co">#&gt;  0.1062  0.9320  0.9903  0.9811  1.0300  3.7674</span></span></code></pre></div>
 <p><em>WeightIt:</em> it takes propensity scores you estimated yourself
 for a point treatment (<code>ps</code> argument, see
-<code>?method_ps</code>), but has no function for multiplying them over
+<code><a href="https://ngreifer.github.io/WeightIt/reference/method_ps.html" class="external-link">?method_ps</a></code>), but has no function for multiplying them over
 the rows of long data; that takes a few lines of
 <code>ave(..., FUN = cumprod)</code> by hand.</p>
 <p><strong>What is not on this list.</strong> Binary, categorical,
@@ -682,7 +682,267 @@ packages installed with ipw is about as large as WeightIt’s.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="which-to-use">6. Which to use<a class="anchor" aria-label="anchor" href="#which-to-use"></a>
+<h2 id="what-weightit-can-do-and-ipw-cannot">6. What WeightIt can do and ipw cannot<a class="anchor" aria-label="anchor" href="#what-weightit-can-do-and-ipw-cannot"></a>
+</h2>
+<p>For point treatments WeightIt reaches much further than ipw. Part of
+the difference is ipw’s narrower scope by design: ipw estimates weights
+from exposure models and leaves the rest to you. Each case below has a
+small example with WeightIt; the last line of each says what an ipw user
+can do instead. The examples share these data: a binary treatment
+<code>a</code>, a continuous confounder <code>l</code>, a binary
+<code>x</code> and <code>age</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ngreifer.github.io/WeightIt/" class="external-link">WeightIt</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span>,</span>
+<span>                age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">50</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.2</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">l</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fl">0.02</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">age</span> <span class="op">-</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">a</span> <span class="op">+</span> <span class="va">p</span><span class="op">$</span><span class="va">l</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="methods-that-target-balance-directly">6.1 Methods that target balance directly<a class="anchor" aria-label="anchor" href="#methods-that-target-balance-directly"></a>
+</h3>
+<p><em>Example:</em> entropy balancing finds the weights closest to
+uniform that make the weighted covariate means equal in the two groups,
+without a treatment model:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">W_ebal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span> <span class="op">+</span> <span class="va">x</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">p</span>, method <span class="op">=</span> <span class="st">"ebal"</span>, estimand <span class="op">=</span> <span class="st">"ATE"</span><span class="op">)</span></span>
+<span><span class="co"># standardized mean differences after weighting: zero up to rounding</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/balance-summary.html" class="external-link">col_w_smd</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"x"</span>, <span class="st">"age"</span><span class="op">)</span><span class="op">]</span>, <span class="va">p</span><span class="op">$</span><span class="va">a</span>, weights <span class="op">=</span> <span class="va">W_ebal</span><span class="op">$</span><span class="va">weights</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     l     x   age </span></span>
+<span><span class="co">#&gt; 0e+00 9e-06 0e+00</span></span></code></pre></div>
+<p>Other such methods: <code>"cbps"</code>, <code>"npcbps"</code>,
+<code>"ipt"</code>, <code>"optweight"</code>, <code>"energy"</code> and
+<code>"cfd"</code>. <em>ipw:</em> none; it estimates weights only from
+fitted exposure models.</p>
+</div>
+<div class="section level3">
+<h3 id="machine-learning-propensity-scores">6.2 Machine-learning propensity scores<a class="anchor" aria-label="anchor" href="#machine-learning-propensity-scores"></a>
+</h3>
+<p><em>Example:</em> generalized boosted models, with the number of
+trees chosen to minimize the largest standardized mean difference (needs
+the gbm package):</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">W_gbm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span> <span class="op">+</span> <span class="va">x</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">p</span>, method <span class="op">=</span> <span class="st">"gbm"</span>,</span>
+<span>                  estimand <span class="op">=</span> <span class="st">"ATE"</span>, criterion <span class="op">=</span> <span class="st">"smd.max"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">W_gbm</span><span class="op">)</span><span class="op">$</span><span class="va">effective.sample.size</span></span>
+<span><span class="co">#&gt;             Control Treated</span></span>
+<span><span class="co">#&gt; Unweighted 271.0000 229.000</span></span>
+<span><span class="co">#&gt; Weighted   245.4459 204.829</span></span></code></pre></div>
+<p><code>"super"</code> (SuperLearner) and <code>"bart"</code> work the
+same way. <em>ipw:</em> fit such a model yourself and use the predicted
+probabilities: <code>num / den</code> for a point treatment,
+<code><a href="../reference/ipwprobtm.html">ipwprobtm()</a></code> for long data (section 5.6).</p>
+</div>
+<div class="section level3">
+<h3 id="more-flexible-models-for-a-continuous-treatment">6.3 More flexible models for a continuous treatment<a class="anchor" aria-label="anchor" href="#more-flexible-models-for-a-continuous-treatment"></a>
+</h3>
+<p><em>Example:</em> a dose whose spread depends on the confounder. A
+Gaussian location-scale model (<code>family = "gaussian_ls"</code>, new
+in 2.2.0) models the variance as well as the mean; the ordinary normal
+model, as in ipw, has a constant variance and leaves the dose correlated
+with <code>l</code> after weighting:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">cd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cd</span><span class="op">$</span><span class="va">dose</span> <span class="op">&lt;-</span> <span class="fl">5</span> <span class="op">+</span> <span class="va">cd</span><span class="op">$</span><span class="va">l</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="va">cd</span><span class="op">$</span><span class="va">l</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">W_normal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">dose</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">cd</span>, method <span class="op">=</span> <span class="st">"glm"</span><span class="op">)</span></span>
+<span><span class="va">W_ls</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">dose</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">cd</span>, method <span class="op">=</span> <span class="st">"glm"</span>, family <span class="op">=</span> <span class="st">"gaussian_ls"</span><span class="op">)</span></span>
+<span><span class="co"># weighted correlation between l and the dose (0 is the aim)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>normal <span class="op">=</span> <span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/balance-summary.html" class="external-link">col_w_corr</a></span><span class="op">(</span><span class="va">cd</span><span class="op">[</span><span class="st">"l"</span><span class="op">]</span>, <span class="va">cd</span><span class="op">$</span><span class="va">dose</span>, weights <span class="op">=</span> <span class="va">W_normal</span><span class="op">$</span><span class="va">weights</span><span class="op">)</span>,</span>
+<span>  location.scale <span class="op">=</span> <span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/balance-summary.html" class="external-link">col_w_corr</a></span><span class="op">(</span><span class="va">cd</span><span class="op">[</span><span class="st">"l"</span><span class="op">]</span>, <span class="va">cd</span><span class="op">$</span><span class="va">dose</span>, weights <span class="op">=</span> <span class="va">W_ls</span><span class="op">$</span><span class="va">weights</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         normal.l location.scale.l </span></span>
+<span><span class="co">#&gt;       -0.7276004        0.1053679</span></span></code></pre></div>
+<p>Other residual densities (<code>density</code>, e.g. a t
+distribution) and kernel density estimation are available too.
+<em>ipw:</em> normal (constant variance), gamma and log-normal models in
+<code><a href="../reference/ipwpoint.html">ipwpoint()</a></code>.</p>
+</div>
+<div class="section level3">
+<h3 id="missing-covariate-values">6.4 Missing covariate values<a class="anchor" aria-label="anchor" href="#missing-covariate-values"></a>
+</h3>
+<p><em>Example:</em> 60 people have no value of <code>l</code>; with
+<code>missing = "ind"</code>, missing values are replaced and an
+indicator of missingness is added to the model:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pm</span> <span class="op">&lt;-</span> <span class="va">p</span></span>
+<span><span class="va">pm</span><span class="op">$</span><span class="va">l</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">60</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">W_missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span> <span class="op">+</span> <span class="va">x</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">pm</span>, method <span class="op">=</span> <span class="st">"glm"</span>, missing <span class="op">=</span> <span class="st">"ind"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">W_missing</span><span class="op">$</span><span class="va">weights</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span><span class="co">#&gt;   1.069   1.464   1.789   1.991   2.256   6.782</span></span></code></pre></div>
+<p>The tree-based methods handle missing values inside the trees
+(<code>missing = "mia"</code>). <em>ipw:</em> the variables in the
+models must be complete; impute them first, or make the indicator
+yourself.</p>
+</div>
+<div class="section level3">
+<h3 id="sampling-or-survey-weights">6.5 Sampling or survey weights<a class="anchor" aria-label="anchor" href="#sampling-or-survey-weights"></a>
+</h3>
+<p><em>Example:</em> each person carries a sampling weight
+<code>sw</code>; it enters the estimation of the weights, the final
+weights and the outcome model:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span><span class="op">$</span><span class="va">sw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">W_sw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span> <span class="op">+</span> <span class="va">x</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">p</span>, method <span class="op">=</span> <span class="st">"glm"</span>, s.weights <span class="op">=</span> <span class="st">"sw"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">glm_weightit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">p</span>, weightit <span class="op">=</span> <span class="va">W_sw</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; (Intercept)           a </span></span>
+<span><span class="co">#&gt;    1.073564    2.114853</span></span></code></pre></div>
+<p><em>ipw:</em> <code><a href="../reference/ipwpoint.html">ipwpoint()</a></code> and <code><a href="../reference/ipwtm.html">ipwtm()</a></code> have
+no argument for sampling weights; combine them by hand, and fit the MSM
+with a survey design (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm()</a></code>).</p>
+</div>
+<div class="section level3">
+<h3 id="weights-within-subgroups">6.6 Weights within subgroups<a class="anchor" aria-label="anchor" href="#weights-within-subgroups"></a>
+</h3>
+<p><em>Example:</em> the weights estimated separately within each level
+of <code>x</code> (<code>by</code>), so that balance holds within each
+subgroup:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">W_by</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">p</span>, method <span class="op">=</span> <span class="st">"ebal"</span>, by <span class="op">=</span> <span class="op">~</span> <span class="va">x</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>x0 <span class="op">=</span> <span class="fl">0</span>, x1 <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/balance-summary.html" class="external-link">col_w_smd</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">x</span> <span class="op">==</span> <span class="va">g</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"age"</span><span class="op">)</span><span class="op">]</span>, <span class="va">p</span><span class="op">$</span><span class="va">a</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">x</span> <span class="op">==</span> <span class="va">g</span><span class="op">]</span>,</span>
+<span>                                                weights <span class="op">=</span> <span class="va">W_by</span><span class="op">$</span><span class="va">weights</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">x</span> <span class="op">==</span> <span class="va">g</span><span class="op">]</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        x0 x1</span></span>
+<span><span class="co">#&gt; l   1e-06  0</span></span>
+<span><span class="co">#&gt; age 0e+00  0</span></span></code></pre></div>
+<p><em>ipw:</em> add interactions with the subgroup variable to the
+exposure model, or call <code><a href="../reference/ipwpoint.html">ipwpoint()</a></code> on each subgroup and
+join the weights.</p>
+</div>
+<div class="section level3">
+<h3 id="more-estimands">6.7 More estimands<a class="anchor" aria-label="anchor" href="#more-estimands"></a>
+</h3>
+<p><em>Example:</em> matching weights (ATM) and the optimal subset
+(ATOS), which drops people with extreme propensity scores:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ATM <span class="op">=</span> <span class="st">"ATM"</span>, ATOS <span class="op">=</span> <span class="st">"ATOS"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">W</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span> <span class="op">+</span> <span class="va">x</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">p</span>, method <span class="op">=</span> <span class="st">"glm"</span>, estimand <span class="op">=</span> <span class="va">e</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">glm_weightit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">p</span>, weightit <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"a"</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    people.kept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">W</span><span class="op">$</span><span class="va">weights</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                    ATM       ATOS</span></span>
+<span><span class="co">#&gt; effect        2.059991   2.113034</span></span>
+<span><span class="co">#&gt; people.kept 500.000000 495.000000</span></span></code></pre></div>
+<p><em>ipw:</em> ATE, ATT, ATC and ATO. For a categorical treatment
+WeightIt also gives ATC directly; in ipw, use ATT with
+<code>focal</code> set to the control level.</p>
+</div>
+<div class="section level3">
+<h3 id="outcome-models-with-standard-errors">6.8 Outcome models with standard errors<a class="anchor" aria-label="anchor" href="#outcome-models-with-standard-errors"></a>
+</h3>
+<p><em>Example:</em> a three-level treatment and a binary outcome.
+<code><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">glm_weightit()</a></code> fits the MSM and, with
+<code>vcov = "asympt"</code>, gives standard errors that account for the
+estimation of the weights (M-estimation):</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">cat_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">600</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cat_d</span><span class="op">$</span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">cat_d</span><span class="op">$</span><span class="va">l</span>, <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span><span class="op">)</span>, <span class="fl">1</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.6</span> <span class="op">*</span> <span class="va">z</span>, <span class="op">-</span><span class="fl">0.6</span> <span class="op">*</span> <span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cat_d</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">600</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">cat_d</span><span class="op">$</span><span class="va">m</span> <span class="op">==</span> <span class="st">"B"</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">cat_d</span><span class="op">$</span><span class="va">l</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">W_cat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">m</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">cat_d</span>, method <span class="op">=</span> <span class="st">"glm"</span>, estimand <span class="op">=</span> <span class="st">"ATE"</span><span class="op">)</span></span>
+<span><span class="va">fit_cat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">glm_weightit</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">m</span>, data <span class="op">=</span> <span class="va">cat_d</span>, weightit <span class="op">=</span> <span class="va">W_cat</span>,</span>
+<span>                        family <span class="op">=</span> <span class="va">binomial</span>, vcov <span class="op">=</span> <span class="st">"asympt"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_cat</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)</span></span>
+<span><span class="co">#&gt; (Intercept)   -0.700      0.152  -4.607    0.000</span></span>
+<span><span class="co">#&gt; mB             0.732      0.257   2.850    0.004</span></span>
+<span><span class="co">#&gt; mC             0.319      0.219   1.459    0.144</span></span></code></pre></div>
+<p><code><a href="https://ngreifer.github.io/WeightIt/reference/coxph_weightit.html" class="external-link">coxph_weightit()</a></code>, <code><a href="https://ngreifer.github.io/WeightIt/reference/ordinal_weightit.html" class="external-link">ordinal_weightit()</a></code> and
+<code><a href="https://ngreifer.github.io/WeightIt/reference/multinom_weightit.html" class="external-link">multinom_weightit()</a></code> do the same for other outcomes; the
+bootstrap, the fractional weighted bootstrap, cluster-robust standard
+errors and bias-reduced (Firth) fits are options. <em>ipw:</em> by
+design, ipw fits no outcome model. Fit it yourself and use the bootstrap
+or the model’s robust standard error; <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>
+(experimental) covers binary exposures with logistic models only.</p>
+</div>
+<div class="section level3">
+<h3 id="balance-on-every-covariate">6.9 Balance on every covariate<a class="anchor" aria-label="anchor" href="#balance-on-every-covariate"></a>
+</h3>
+<p><em>Example:</em> cobalt takes a <code>weightit</code> object
+directly and reports balance on each covariate, before and after
+weighting:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">W_glm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightit.html" class="external-link">weightit</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span> <span class="op">+</span> <span class="va">x</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">p</span>, method <span class="op">=</span> <span class="st">"glm"</span>, estimand <span class="op">=</span> <span class="st">"ATE"</span><span class="op">)</span></span>
+<span><span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/bal.tab.html" class="external-link">bal.tab</a></span><span class="op">(</span><span class="va">W_glm</span>, un <span class="op">=</span> <span class="cn">TRUE</span>, thresholds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>m <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="text-decoration: underline;">Balance Measures</span></span></span>
+<span><span class="co">#&gt;                Type Diff.Un Diff.Adj    M.Threshold</span></span>
+<span><span class="co">#&gt; prop.score Distance  0.7207   0.0412 Balanced, &lt;0.1</span></span>
+<span><span class="co">#&gt; l           Contin.  0.6739   0.0538 Balanced, &lt;0.1</span></span>
+<span><span class="co">#&gt; x            Binary  0.0626   0.0136 Balanced, &lt;0.1</span></span>
+<span><span class="co">#&gt; age         Contin.  0.1632   0.0067 Balanced, &lt;0.1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="text-decoration: underline;">Balance tally for mean differences</span></span></span>
+<span><span class="co">#&gt;                    count</span></span>
+<span><span class="co">#&gt; Balanced, &lt;0.1         4</span></span>
+<span><span class="co">#&gt; Not Balanced, &gt;0.1     0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="text-decoration: underline;">Variable with the greatest mean difference</span></span></span>
+<span><span class="co">#&gt;  Variable Diff.Adj    M.Threshold</span></span>
+<span><span class="co">#&gt;         l   0.0538 Balanced, &lt;0.1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="text-decoration: underline;">Effective sample sizes</span></span></span>
+<span><span class="co">#&gt;            Control Treated</span></span>
+<span><span class="co">#&gt; Unadjusted  271.    229.  </span></span>
+<span><span class="co">#&gt; Adjusted    246.49  195.36</span></span></code></pre></div>
+<p><em>ipw:</em> give cobalt the weights as a vector, e.g. for the
+<code><a href="../reference/ipwpoint.html">ipwpoint()</a></code> example in section 2,
+<code>cobalt::bal.tab(a ~ l, data = d, weights = w$ipw.weights, s.d.denom = "pooled")</code>.
+<code><a href="../reference/ipwdiag.html">ipwdiag()</a></code> (experimental) shows balance on the propensity
+score, not on each covariate.</p>
+</div>
+<div class="section level3">
+<h3 id="machine-learning-at-each-time-point">6.10 Machine learning at each time point<a class="anchor" aria-label="anchor" href="#machine-learning-at-each-time-point"></a>
+</h3>
+<p><em>Example:</em> the longitudinal data from section 3 with a boosted
+model at each time point, and balance across the time points:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Wm_gbm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">A_1</span> <span class="op">~</span> <span class="va">X1_0</span> <span class="op">+</span> <span class="va">X2_0</span>,</span>
+<span>       <span class="va">A_2</span> <span class="op">~</span> <span class="va">X1_1</span> <span class="op">+</span> <span class="va">X2_1</span> <span class="op">+</span> <span class="va">A_1</span> <span class="op">+</span> <span class="va">X1_0</span> <span class="op">+</span> <span class="va">X2_0</span>,</span>
+<span>       <span class="va">A_3</span> <span class="op">~</span> <span class="va">X1_2</span> <span class="op">+</span> <span class="va">X2_2</span> <span class="op">+</span> <span class="va">A_2</span> <span class="op">+</span> <span class="va">X1_1</span> <span class="op">+</span> <span class="va">X2_1</span> <span class="op">+</span> <span class="va">A_1</span> <span class="op">+</span> <span class="va">X1_0</span> <span class="op">+</span> <span class="va">X2_0</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">msmdata</span>, method <span class="op">=</span> <span class="st">"gbm"</span>, criterion <span class="op">=</span> <span class="st">"smd.max"</span>, n.trees <span class="op">=</span> <span class="fl">500</span>,</span>
+<span>  stabilize <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/bal.tab.html" class="external-link">bal.tab</a></span><span class="op">(</span><span class="va">Wm_gbm</span>, stats <span class="op">=</span> <span class="st">"m"</span>, un <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">Balance.Across.Times</span></span>
+<span><span class="co">#&gt;        Times    Type Max.Diff.Un Max.Diff.Adj</span></span>
+<span><span class="co">#&gt; X1_0 1, 2, 3 Contin.   0.6897435   0.11558953</span></span>
+<span><span class="co">#&gt; X2_0 1, 2, 3  Binary   0.3252819   0.02916762</span></span>
+<span><span class="co">#&gt; X1_1    2, 3 Contin.   0.8735693   0.21483277</span></span>
+<span><span class="co">#&gt; X2_1    2, 3  Binary   0.2993862   0.05050625</span></span>
+<span><span class="co">#&gt; A_1     2, 3  Binary   0.1267412   0.13499060</span></span>
+<span><span class="co">#&gt; X1_2       3 Contin.   0.4749454   0.19330044</span></span>
+<span><span class="co">#&gt; X2_2       3  Binary   0.5944920   0.05468193</span></span>
+<span><span class="co">#&gt; A_2        3  Binary   0.1620274   0.18860187</span></span></code></pre></div>
+<p>Machine learning does not guarantee balance: here some covariates
+still differ by more than 0.1 after weighting (and <code>A_1</code> and
+<code>A_2</code> slightly more than before), so the balance check is
+part of the method. CBPS and IPT can also be used in
+<code><a href="https://ngreifer.github.io/WeightIt/reference/weightitMSM.html" class="external-link">weightitMSM()</a></code>. <em>ipw:</em> <code><a href="../reference/ipwtm.html">ipwtm()</a></code> fits
+parametric models only; estimate the probabilities with any model and
+give them to <code><a href="../reference/ipwprobtm.html">ipwprobtm()</a></code> (section 5.6).</p>
+</div>
+<div class="section level3">
+<h3 id="other-tools">6.11 Other tools<a class="anchor" aria-label="anchor" href="#other-tools"></a>
+</h3>
+<p><em>Example:</em> calibrating the propensity scores (Platt scaling)
+before the weights are computed:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">W_cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ngreifer.github.io/WeightIt/reference/calibrate.html" class="external-link">calibrate</a></span><span class="op">(</span><span class="va">W_glm</span>, method <span class="op">=</span> <span class="st">"platt"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">W_cal</span><span class="op">$</span><span class="va">weights</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span><span class="co">#&gt;   1.158   1.445   1.734   1.991   2.335   5.379</span></span></code></pre></div>
+<p>WeightIt also balances higher moments, interactions and quantiles of
+the covariates (<code>moments</code>, <code>int</code>,
+<code>quantile</code>), offers subgroup balancing propensity scores
+(<code><a href="https://ngreifer.github.io/WeightIt/reference/sbps.html" class="external-link">sbps()</a></code>) and trims weights after estimation
+(<code><a href="https://ngreifer.github.io/WeightIt/reference/trim.html" class="external-link">trim()</a></code>). <em>ipw:</em> truncation at percentiles
+(<code>trunc</code>); the rest is not offered.</p>
+<p><strong>What is not on this list.</strong> Binary, categorical and
+ordinal treatments with logistic models: there the two packages give the
+same weights (section 4).</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="which-to-use">7. Which to use<a class="anchor" aria-label="anchor" href="#which-to-use"></a>
 </h2>
 <ul>
 <li>
