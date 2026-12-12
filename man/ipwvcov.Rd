@@ -53,18 +53,18 @@ the variance is \eqn{A^{-1} B A^{-T}} with \eqn{A = -\sum_i \partial
 \psi_i / \partial \theta} and \eqn{B = \sum_i \psi_i \psi_i^T}, evaluated
 at the estimates. The derivative of each weight with respect to the
 exposure-model coefficients is worked out for each estimand (ATE, ATT,
-ATC, ATO). The exposure models must use the logit link: the information
+ATC, ATO). The exposure models must use the logit link: their information
 matrices use the expected (Fisher) information, which equals the observed
-information, and so gives the exact sandwich, only for canonical links. For
-the marginal structural model any \code{glm()} link is accepted. With a
-non-canonical link (for example a log link for risk ratios) and a
-saturated model such as \code{y ~ a} for the binary exposure, the expected
-and observed information are exactly equal in any sample: the fitted mean
-in each exposure group is that group's weighted mean of \code{y}, so the
-extra term of the observed information, a weighted sum of residuals times
-a factor that is constant within each group, sums to zero within each
-group. For other models with a non-canonical link the two are
-asymptotically equivalent when the model is correctly specified.
+information only for canonical links. For the marginal structural model
+any \code{glm()} family and link is accepted, and its block of \eqn{A} is
+the observed information, \eqn{\sum_i w_i x_i x_i^T [\mu'(\eta_i)^2 /
+V(\mu_i) - (y_i - \mu_i) c'(\eta_i)]} with \eqn{c(\eta) = \mu'(\eta) /
+V(\mu(\eta))}, so the result is the exact sandwich for any link, whether
+or not the marginal structural model is correctly specified. For a
+canonical link (identity for \code{gaussian}, logit for \code{binomial},
+log for \code{poisson}) \eqn{c} is constant and the second term is zero;
+for the common non-canonical links \eqn{c'} is computed analytically, and
+for other links by a central difference in \eqn{\eta}.
 No small-sample correction is applied. Proportional rescaling of the
 weights does not change the result.
 
@@ -162,7 +162,12 @@ for long data, the cluster bootstrap that resamples subjects).
 
 This is the same kind of standard error as \code{vcov = "asympt"} in
 \code{WeightIt::glm_weightit()}; in the package tests the two agree for
-binary treatments. For Cox models, \code{ipwvcov()} agrees with a
+binary treatments with canonical-link or saturated marginal structural
+models. With a non-canonical link and a misspecified model they can
+differ: in a test with a log-link Gaussian model \code{y ~ a + v} whose
+mean depends on \eqn{v^2}, WeightIt 2.2.0 gave a standard error for \code{v}
+close to the one from the expected information, about half the
+numerical-Jacobian value that \code{ipwvcov()} matches. For Cox models, \code{ipwvcov()} agrees with a
 numerical Jacobian of the stacked estimating equations to about
 \eqn{10^{-7}}. From WeightIt 2.2.0 on,
 \code{WeightIt::coxph_weightit(vcov = "asympt")} agrees with

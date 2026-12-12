@@ -44,6 +44,13 @@ in future versions, and the methods are still being evaluated.
     `glm()` or counting-process `coxph()` model on the long data. Scores are
     summed within subject.
 
+  For a `glm()` model the bread uses the observed information, so the
+  sandwich is exact for any link, also when the marginal structural model is
+  misspecified. (Development versions before December 2026 used the expected
+  information, which with a non-canonical link and a misspecified model gave
+  standard errors that were too small; results for canonical links, `lm()`
+  and `coxph()` are unchanged.)
+
   Other cases (other families or links, truncated weights, smooth terms)
   give an error; use the bootstrap there. Checked against numerical
   derivatives of the estimating equations, `WeightIt::glm_weightit()` and

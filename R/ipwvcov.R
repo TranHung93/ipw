@@ -30,18 +30,18 @@
 #' \psi_i / \partial \theta} and \eqn{B = \sum_i \psi_i \psi_i^T}, evaluated
 #' at the estimates. The derivative of each weight with respect to the
 #' exposure-model coefficients is worked out for each estimand (ATE, ATT,
-#' ATC, ATO). The exposure models must use the logit link: the information
+#' ATC, ATO). The exposure models must use the logit link: their information
 #' matrices use the expected (Fisher) information, which equals the observed
-#' information, and so gives the exact sandwich, only for canonical links. For
-#' the marginal structural model any \code{glm()} link is accepted. With a
-#' non-canonical link (for example a log link for risk ratios) and a
-#' saturated model such as \code{y ~ a} for the binary exposure, the expected
-#' and observed information are exactly equal in any sample: the fitted mean
-#' in each exposure group is that group's weighted mean of \code{y}, so the
-#' extra term of the observed information, a weighted sum of residuals times
-#' a factor that is constant within each group, sums to zero within each
-#' group. For other models with a non-canonical link the two are
-#' asymptotically equivalent when the model is correctly specified.
+#' information only for canonical links. For the marginal structural model
+#' any \code{glm()} family and link is accepted, and its block of \eqn{A} is
+#' the observed information, \eqn{\sum_i w_i x_i x_i^T [\mu'(\eta_i)^2 /
+#' V(\mu_i) - (y_i - \mu_i) c'(\eta_i)]} with \eqn{c(\eta) = \mu'(\eta) /
+#' V(\mu(\eta))}, so the result is the exact sandwich for any link, whether
+#' or not the marginal structural model is correctly specified. For a
+#' canonical link (identity for \code{gaussian}, logit for \code{binomial},
+#' log for \code{poisson}) \eqn{c} is constant and the second term is zero;
+#' for the common non-canonical links \eqn{c'} is computed analytically, and
+#' for other links by a central difference in \eqn{\eta}.
 #' No small-sample correction is applied. Proportional rescaling of the
 #' weights does not change the result.
 #'
@@ -139,7 +139,12 @@
 #'
 #' This is the same kind of standard error as \code{vcov = "asympt"} in
 #' \code{WeightIt::glm_weightit()}; in the package tests the two agree for
-#' binary treatments. For Cox models, \code{ipwvcov()} agrees with a
+#' binary treatments with canonical-link or saturated marginal structural
+#' models. With a non-canonical link and a misspecified model they can
+#' differ: in a test with a log-link Gaussian model \code{y ~ a + v} whose
+#' mean depends on \eqn{v^2}, WeightIt 2.2.0 gave a standard error for \code{v}
+#' close to the one from the expected information, about half the
+#' numerical-Jacobian value that \code{ipwvcov()} matches. For Cox models, \code{ipwvcov()} agrees with a
 #' numerical Jacobian of the stacked estimating equations to about
 #' \eqn{10^{-7}}. From WeightIt 2.2.0 on,
 #' \code{WeightIt::coxph_weightit(vcov = "asympt")} agrees with
@@ -284,24 +289,9 @@ ipwvcov <- function(object, msm) {
   }
 
   # 2. Marginal structural model: scores U_i and information A_bb --------------
-  if (is_cox) {
-    cox <- .coxph_parts(msm, w, X)
-    U <- cox$U
-    A_bb <- cox$A
-  } else if (inherits(msm, "glm")) {
-    mu <- msm$fitted.values
-    resid <- msm$y - mu
-    mu_eta <- msm$family$mu.eta(msm$linear.predictors)
-    var_mu <- msm$family$variance(mu)
-  } else {
-    resid <- msm$residuals
-    mu_eta <- rep(1, n)
-    var_mu <- rep(1, n)
-  }
-  if (!is_cox) {
-    U <- X * (w * resid * mu_eta / var_mu)
-    A_bb <- crossprod(X * (w * mu_eta^2 / var_mu), X)
-  }
+  parts <- if (is_cox) .coxph_parts(msm, w, X) else .glm_msm_parts(msm, w, X)
+  U <- parts$U
+  A_bb <- parts$A
 
   # 3. Denominator model: scores S_i, information, d log w / d alpha ----------
   den <- .binomial_parts(object$den.mod)
@@ -347,6 +337,83 @@ ipwvcov <- function(object, msm) {
   V <- V[seq_len(k), seq_len(k), drop = FALSE]
   dimnames(V) <- list(names(stats::coef(msm)), names(stats::coef(msm)))
   V
+}
+
+# Scores U_i and bread A_bb of an lm() or glm() marginal structural model with
+# prior weights w. The estimating equation is
+#   sum_i w_i x_i (y_i - mu_i) c(eta_i),  c(eta) = mu_eta(eta) / V(mu(eta)),
+# and the bread is minus its derivative with respect to beta, the observed
+# information
+#   A_bb = sum_i w_i x_i x_i' [mu_eta_i^2 / V_i - (y_i - mu_i) c'(eta_i)].
+# For a canonical link c is constant, so the second term is zero and is not
+# computed (the result is then the expected information, unchanged). For other
+# links the second term makes the sandwich exact also when the MSM is
+# misspecified. Dispersion parameters cancel in the sandwich.
+.glm_msm_parts <- function(msm, w, X) {
+  n <- nrow(X)
+  if (inherits(msm, "glm")) {
+    fam <- msm$family
+    eta <- msm$linear.predictors
+    mu <- msm$fitted.values
+    resid <- msm$y - mu
+    mu_eta <- fam$mu.eta(eta)
+    var_mu <- fam$variance(mu)
+  } else {
+    fam <- NULL
+    resid <- msm$residuals
+    mu_eta <- rep(1, n)
+    var_mu <- rep(1, n)
+  }
+  U <- X * (w * resid * mu_eta / var_mu)
+  h <- w * mu_eta^2 / var_mu
+  if (!is.null(fam) && !.is_canonical_link(fam)) {
+    h <- h - w * resid * .dc_deta(fam, eta)
+  }
+  list(U = U, A = crossprod(X * h, X))
+}
+
+# TRUE when the glm family uses its canonical link, so that
+# c(eta) = mu_eta / V(mu) is constant (equal to 1).
+.is_canonical_link <- function(fam) {
+  canonical <- c(binomial = "logit", quasibinomial = "logit", poisson = "log",
+                 quasipoisson = "log", gaussian = "identity", Gamma = "inverse",
+                 inverse.gaussian = "1/mu^2")
+  fname <- fam$family
+  fname %in% names(canonical) && identical(fam$link, canonical[[fname]])
+}
+
+# Derivative c'(eta) of c(eta) = mu_eta(eta) / V(mu(eta)) for a glm family.
+# The family objects give no derivative, so the common non-canonical links
+# are written out; other families and links use a central difference on eta.
+.dc_deta <- function(fam, eta) {
+  fname <- fam$family
+  link <- fam$link
+  bin <- fname %in% c("binomial", "quasibinomial")
+  pois <- fname %in% c("poisson", "quasipoisson")
+  if (bin && link == "log") {
+    # mu = e^eta, c = 1 / (1 - mu)
+    mu <- exp(eta)
+    return(mu / (1 - mu)^2)
+  }
+  if (bin && link == "probit") {
+    # c = phi / (Phi (1 - Phi))
+    P <- stats::pnorm(eta)
+    ph <- stats::dnorm(eta)
+    v <- P * (1 - P)
+    return(-eta * ph / v - ph^2 * (1 - 2 * P) / v^2)
+  }
+  if (bin && link == "cloglog") {
+    # mu = 1 - exp(-e^eta), c = e^eta / mu
+    e <- exp(eta)
+    mu <- -expm1(-e)
+    return(e * (mu - e * (1 - mu)) / mu^2)
+  }
+  if (fname == "gaussian" && link == "log") return(exp(eta))        # c = e^eta
+  if (fname == "Gamma" && link == "log") return(-exp(-eta))         # c = e^-eta
+  if (pois && link == "identity") return(-1 / eta^2)                # c = 1 / mu
+  cfun <- function(e) fam$mu.eta(e) / fam$variance(fam$linkinv(e))
+  step <- 1e-5 * pmax(1, abs(eta))
+  (cfun(eta + step) - cfun(eta - step)) / (2 * step)
 }
 
 # A coxph() marginal structural model that ipwvcov() can handle: right-censored

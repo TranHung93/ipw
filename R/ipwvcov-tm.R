@@ -81,24 +81,9 @@
   }
 
   # MSM scores (rows) and information
-  if (is_cox) {
-    cox <- .coxph_parts_counting(msm, w, X)
-    U <- cox$U
-    A_bb <- cox$A
-  } else {
-    if (inherits(msm, "glm")) {
-      mu <- msm$fitted.values
-      resid <- msm$y - mu
-      mu_eta <- msm$family$mu.eta(msm$linear.predictors)
-      var_mu <- msm$family$variance(mu)
-    } else {
-      resid <- msm$residuals
-      mu_eta <- rep(1, N)
-      var_mu <- rep(1, N)
-    }
-    U <- X * (w * resid * mu_eta / var_mu)
-    A_bb <- crossprod(X * (w * mu_eta^2 / var_mu), X)
-  }
+  parts <- if (is_cox) .coxph_parts_counting(msm, w, X) else .glm_msm_parts(msm, w, X)
+  U <- parts$U
+  A_bb <- parts$A
 
   # Exposure (and censoring) models: one parameter block per model
   blocks <- list()

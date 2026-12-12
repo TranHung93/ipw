@@ -576,23 +576,30 @@ weights as known. Estimating the weights usually *reduces* the variance of
 an ATE estimate, so these standard errors are conservative for the ATE, but
 for the ATT, ATC and ATO they can be too small. The stacked estimating
 equations account for this exactly (asymptotically) and need no
-resampling. The bread uses expected (Fisher) information. For canonical
-links (logit, gaussian identity) this equals the observed information, so
-the sandwich is exact; for other links the two are only asymptotically
-equivalent, and in the tests a probit or cloglog exposure model gave
-standard errors up to 2% away from the exact (numerical-Jacobian) sandwich.
-`ipwvcov()` therefore requires logistic exposure models. For the marginal
-structural model any `glm()` link is accepted. For a saturated model such
-as `y ~ a` with a binary exposure, the expected and observed information
-are exactly equal in any sample, whatever the link: the fitted mean in each
-exposure group is that group's weighted mean of `y`, so the extra term of
-the observed information, $\sum_i w_i X_i X_i^T (y_i - \mu_i)\, c(\eta_i)$
-with $c$ the derivative of $(d\mu/d\eta)/V(\mu)$ with respect to $\eta$,
-sums to zero within each group, where $\eta_i$ and hence $c(\eta_i)$ are
-constant. For other MSMs with a non-canonical link (for example a log link
-with covariates) the two are asymptotically equivalent when the model is
-correctly specified. Dispersion parameters cancel. No small-sample correction is
-applied. The package tests compare the result with a numerical Jacobian of
+resampling. The blocks of the exposure models use expected (Fisher)
+information. For canonical links (logit) this equals the observed
+information, so the sandwich is exact; for other links the two are only
+asymptotically equivalent, and in the tests a probit or cloglog exposure
+model gave standard errors up to 2% away from the exact (numerical-Jacobian)
+sandwich. `ipwvcov()` therefore requires logistic exposure models. For the
+marginal structural model any `glm()` family and link is accepted, and its
+block is the observed information,
+
+$$
+A_{\beta\beta} = \sum_i w_i X_i X_i^T \Big[\frac{\mu'(\eta_i)^2}{V(\mu_i)} -
+(y_i - \mu_i)\, c'(\eta_i)\Big], \qquad c(\eta) = \frac{\mu'(\eta)}{V(\mu(\eta))},
+$$
+
+so the sandwich is exact for any link, also when the MSM is misspecified,
+which is when a sandwich is needed. For a canonical link $c$ is constant and
+the second term is zero. For the common non-canonical links (log, probit and
+cloglog for `binomial`, log for `gaussian` and `Gamma`, identity for
+`poisson`) $c'$ is written out; for other links it is a central difference
+in $\eta$. (ipw 1.4.0 development versions before December 2026 used the
+expected information here too. With a log-link Gaussian MSM `y ~ a + v`
+whose true mean depends on $v^2$, that gave a mean standard error for `v`
+about half the empirical standard deviation.) Dispersion parameters cancel.
+No small-sample correction is applied. The package tests compare the result with a numerical Jacobian of
 the stacked equations and with `glm_weightit(vcov = "asympt")` from the
 WeightIt package.
 
