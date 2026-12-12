@@ -273,3 +273,28 @@ test_that("subset or na.action in '...' is an error in ipwtm()", {
   expect_equal(ipw:::.n_fitted(w$den.mod), sum(w$selvar == 1))
   expect_equal(ipw:::.n_fitted(w$num.mod), sum(w$selvar == 1))
 })
+test_that("gaussian ipwtm weights do not depend on how time is coded", {
+  # Real-valued visit times: geeglm() used to get them as 'waves', which gave
+  # an AR(1) correlation of exactly 0, while visit numbers gave about 0.8.
+  set.seed(21)
+  rows <- lapply(1:150, function(i) {
+    k <- sample(3:5, 1)
+    l <- as.numeric(stats::arima.sim(list(ar = 0.6), k))
+    u <- as.numeric(stats::arima.sim(list(ar = 0.8), k))
+    data.frame(id = i, time = cumsum(stats::runif(k, 0.3, 1.7)), l = l,
+               g = 0.5 * l + u)
+  })
+  d <- do.call(rbind, rows)
+  fit <- function(dd) ipwtm(exposure = g, family = "gaussian", numerator = ~ 1,
+                            denominator = ~ l, id = id, timevar = time, type = "all",
+                            corstr = "ar1", data = dd)
+  w <- fit(d)
+  d_scaled <- d; d_scaled$time <- 7 * d$time
+  d_shift <- d; d_shift$time <- d$time + 100
+  d_visit <- d; d_visit$time <- stats::ave(d$time, d$id, FUN = seq_along)
+  expect_equal(fit(d_scaled)$ipw.weights, w$ipw.weights, tolerance = 1e-10)
+  expect_equal(fit(d_shift)$ipw.weights, w$ipw.weights, tolerance = 1e-10)
+  expect_equal(fit(d_visit)$ipw.weights, w$ipw.weights, tolerance = 1e-10)
+  # the AR(1) working correlation is estimated, not 0
+  expect_gt(abs(w$den.mod$geese$alpha), 0.3)
+})

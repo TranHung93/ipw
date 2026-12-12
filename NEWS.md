@@ -117,6 +117,19 @@ in future versions, and the methods are still being evaluated.
   `na.action`, `data`, `formula` or `family` (subset the data before the
   call instead), and check that every exposure model was fitted on the
   expected rows.
+* `ipwtm(family = "gaussian")`: **the weights change** when visit times are
+  not 1, 2, 3, ... within each subject. The raw follow-up times were passed
+  to `geepack::geeglm()` as `waves`, so the working correlation depended on
+  how time was coded: with real-valued times an AR(1) correlation was
+  estimated as exactly 0 (independence). The visit number within each
+  subject (the rank of `timevar`) is now used, so the weights no longer
+  change when time is rescaled or shifted. In a test with irregular visit
+  times the AR(1) correlation went from 0 to 0.80 and the weights changed
+  by factors of 0.41 to 4.5. Data with visits coded 1, 2, 3, ... give the
+  same weights as before. `?ipwtm` now notes that with time-varying
+  covariates a non-independence working correlation can bias the exposure
+  mean model (Pepe & Anderson 1994), so `corstr = "independence"` is the
+  safer choice; the default is unchanged.
 * `ipwpoint()`: `denominator = ~ .` works again, as in ipw 1.2.1.1. In
   `ipwtm()` a `.` is an error, because it would include the id, time and
   exposure columns.
