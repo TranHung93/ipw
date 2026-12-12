@@ -127,8 +127,8 @@ For ATE weights from a correctly specified logistic model this is usually
 conservative, but for ATT or ATC weights it can give standard errors that
 are too small. The general option is the bootstrap that re-estimates the
 weights in each bootstrap sample; for long data, the cluster bootstrap,
-which resamples people with all their rows (section 5 of
-`vignette("ipw")`). `ipwvcov()` gives M-estimation standard errors that
+which resamples people with all their rows (section 2 of
+`vignette("standard-errors", package = "ipw")`). `ipwvcov()` gives M-estimation standard errors that
 account for the estimated weights in some settings (logistic exposure
 models); it is experimental. For simulation results on all of these, see
 [ipw, WeightIt and PSweight side by side](ipw-and-weightit.html).
@@ -646,7 +646,7 @@ with logistic models: there the two packages give the same weights
 
 Section [4 of the comparison article](ipw-and-weightit.html#which-to-use)
 and the [README](https://tranhung93.github.io/ipw/index.html#ipw-or-weightit)
-give the same advice, the README with a comparison table.
+give the same advice; section 1 above has the comparison table.
 
 # References
 

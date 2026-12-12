@@ -167,10 +167,17 @@ in future versions, and the methods are still being evaluated.
 
 ## Documentation
 
-* New vignette, "Inverse probability weighting with ipw"
-  (`vignette("ipw")`), covering every function, with sections on standard
-  errors (bootstrap, `ipwvcov()`), covariate balance with cobalt and the
-  effective sample size.
+* New vignettes: "Inverse probability weighting with ipw"
+  (`vignette("ipw")`), a first analysis step by step, and four guides by
+  task: "Point treatment" (`vignette("point-treatment")`), "Exposures that
+  change over time" (`vignette("time-varying")`), "Checking the weights"
+  (`vignette("checking-weights")`, with covariate balance with cobalt and
+  the effective sample size) and "Standard errors"
+  (`vignette("standard-errors")`: `ipwvcov()`, robust standard errors and
+  the bootstrap).
+* The website has a Guides menu, articles grouped by topic (ipw and other
+  packages, methods and validation, notes for users of older versions) and
+  a reference index grouped by task.
 * "Standard errors" paragraphs in `?ipwpoint` and `?ipwtm`: when the
   bootstrap helps, when robust standard errors that treat the weights as
   known can be too small, and which cases `ipwvcov()` supports.

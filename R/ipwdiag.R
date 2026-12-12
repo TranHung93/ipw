@@ -44,7 +44,7 @@
 #'   purpose (they must be adjusted for in the marginal structural model),
 #'   so then the weighted densities need not coincide. This checks one
 #'   summary of the confounders; check the balance of each confounder with
-#'   cobalt (see "Covariate balance" in \code{vignette("ipw")}).}
+#'   cobalt (see "Covariate balance" in \code{vignette("checking-weights", package = "ipw")}).}
 #' \item{\code{"weights"}}{Histograms (density scale) of the weights in each
 #'   exposure group (\code{ipwpoint()} with a binomial exposure model), or of
 #'   all weights otherwise (for \code{ipwtm()} each person's final cumulative
@@ -115,8 +115,8 @@
 #'   an existing \code{cluster()} term is kept, otherwise the \code{ipwtm()}
 #'   id is used). Truncation at estimated quantiles is not accounted for;
 #'   for proper intervals with truncated weights use the bootstrap,
-#'   re-estimating and truncating the weights in each sample (section 5 of
-#'   \code{vignette("ipw")}). For ATT and ATC weights from one
+#'   re-estimating and truncating the weights in each sample (see
+#'   \code{vignette("standard-errors", package = "ipw")}). For ATT and ATC weights from one
 #'   \code{ipwpoint()} result with a binomial exposure, the focal group keeps
 #'   its weights of 1 and only the other people's weights are truncated, at
 #'   quantiles of their own weights, as \code{ipwpoint(trunc = )} does. For
@@ -127,7 +127,7 @@
 #' }
 #'
 #' Covariate balance is checked with the cobalt package (see "Covariate
-#' balance" in \code{vignette("ipw")}), and \code{\link{ipwplot}} shows the
+#' balance" in \code{vignette("checking-weights", package = "ipw")}), and \code{\link{ipwplot}} shows the
 #' distribution of time-varying weights over follow-up. The diagnostics use
 #' the untruncated weights (\code{ipw.weights}).
 #'

@@ -15,9 +15,43 @@ home:
 
 navbar:
   structure:
-    left:  [intro, reference, articles, news]
+    left:  [intro, guides, reference, articles, news]
     right: [search, github]
   components:
+    guides:
+      text: Guides
+      menu:
+      - text: Point treatment
+        href: articles/point-treatment.html
+      - text: Exposures that change over time
+        href: articles/time-varying.html
+      - text: Checking the weights
+        href: articles/checking-weights.html
+      - text: Standard errors
+        href: articles/standard-errors.html
+    articles:
+      text: Articles
+      menu:
+      - text: ipw and other packages
+      - text: How ipw and WeightIt work
+        href: articles/how-ipw-and-weightit-work.html
+      - text: ipw, WeightIt and PSweight side by side
+        href: articles/ipw-and-weightit.html
+      - text: -------
+      - text: Methods and validation
+      - text: Methods behind the new features
+        href: articles/methods.html
+      - text: "Simulation study: do the weights recover known effects?"
+        href: articles/simulations.html
+      - text: -------
+      - text: For users of older versions
+      - text: Bugs fixed after ipw 1.3.2
+        href: articles/bug-fixes.html
+      - text: Survival weights and the time grid
+        href: articles/survival-weights-time-grid.html
+      - text: -------
+      - text: All articles
+        href: articles/index.html
     github:
       icon: fa-github
       href: https://github.com/TranHung93/ipw
@@ -32,17 +66,18 @@ reference:
   - ipwpoint
   - ipwtm
   - ipwprobtm
-- title: Diagnostics
+- title: Check the weights
   desc: >
-    Plots to check the weights.
+    Plots and summaries of the weights. `ipwdiag()` is experimental (new in
+    ipw 1.4.0): its interface and output may change.
   contents:
   - ipwplot
-- title: Experimental
+  - ipwdiag
+- title: Standard errors
   desc: >
-    New in ipw 1.4.0 and still being evaluated; the interface and output may change.
+    Experimental (new in ipw 1.4.0): the interface and output may change.
   contents:
   - ipwvcov
-  - ipwdiag
 - title: Data preparation
   contents:
   - tstartfun
@@ -54,15 +89,34 @@ reference:
   - healthdat
 
 articles:
-- title: Articles
+- title: Guides
+  desc: >
+    How to use ipw, by task. These are also installed with the package as
+    vignettes.
   navbar: ~
+  contents:
+  - point-treatment
+  - time-varying
+  - checking-weights
+  - standard-errors
+- title: ipw and other packages
+  desc: How ipw compares with WeightIt and PSweight.
+  navbar: ipw and other packages
   contents:
   - articles/how-ipw-and-weightit-work
   - articles/ipw-and-weightit
+- title: Methods and validation
+  desc: The formulas behind the features, and simulations that check them.
+  navbar: Methods and validation
+  contents:
   - articles/methods
   - articles/simulations
-  - articles/survival-weights-time-grid
+- title: For users of older versions
+  desc: What changed after ipw 1.3.2, and what it means for earlier analyses.
+  navbar: For users of older versions
+  contents:
   - articles/bug-fixes
+  - articles/survival-weights-time-grid
 
 news:
   cran_dates: true
