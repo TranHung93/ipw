@@ -54,8 +54,9 @@ in future versions, and the methods are still being evaluated.
   Other cases (other families or links, truncated weights, smooth terms)
   give an error; use the bootstrap there. Checked against numerical
   derivatives of the estimating equations, `WeightIt::glm_weightit()` and
-  PSweight. With heavy-tailed weights no normal-theory interval is reliable,
-  whichever method gives the standard error (see `?ipwvcov`).
+  PSweight. With very skewed weights, normal-theory intervals can cover
+  poorly in finite samples, whichever method gives the standard error (see
+  `?ipwvcov`).
 * New `ipwdiag()`: diagnostic plots for the weights of `ipwpoint()` and
   `ipwtm()` (or a list of them whose weights multiply), in base graphics:
   overlap of the estimated exposure probabilities by exposure group
@@ -65,10 +66,16 @@ in future versions, and the methods are still being evaluated.
   in the weighted sample, and the sum expected for these weights), the
   share of the total weight held by the people with the
   largest weights (with the mean weight and Kish's effective sample size),
-  the tail of the weights with the Hill estimate of the tail index, and the
+  the tail of the weights with a Hill estimate, and the
   sensitivity of a marginal structural model's estimate (`lm()`, `glm()` or
   `coxph()`) to truncating the weights. The numbers behind every plot are
   returned. See "Checking the weights" in `vignette("ipw")`.
+  The Hill estimate, from a fixed top fraction of the weights, is a
+  descriptive measure of how heavy the top of the weight distribution is.
+  It is not a consistent tail-index estimate and says nothing about which
+  moments of the weights exist (bounded weights can give about 2), so
+  `print()` no longer warns about an infinite variance or missing third or
+  fourth moments, as development versions before December 2026 did.
 
 ## Changes
 

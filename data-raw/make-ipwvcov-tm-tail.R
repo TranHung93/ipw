@@ -1,11 +1,12 @@
 # Why do ipwvcov() and the cluster bootstrap under-cover in the "strong"
-# scenario of make-ipwvcov-tm-simulation.R? Test whether the cumulative
-# weights are heavy-tailed: for n = 300, 1200 and 4800 people, the weight
+# scenario of make-ipwvcov-tm-simulation.R? Describe how skewed the
+# cumulative weights are: for n = 300, 1200 and 4800 people, the weight
 # distribution (max, 99.9th percentile, Kish effective sample size / n), the
-# Hill estimate of the tail index of the final cumulative weights (top 5%),
-# and coverage of ipwvcov(), the cluster bootstrap and the robust cluster SE.
-# Also a milder version of the strong scenario. A tail index below 2 means
-# the weights have infinite variance.
+# Hill estimate from the top 5% of the final cumulative weights (descriptive:
+# from a fixed top fraction it is not a consistent tail-index estimate and
+# says nothing about which moments exist), and coverage of ipwvcov(), the
+# cluster bootstrap and the robust cluster SE. Also a milder version of the
+# strong scenario.
 # Needs: sandwich, parallel and the installed development ipw.
 # Results: vignettes/articles/ipwvcov-tm-tail.rds: the weight distribution
 # (`weights`), the standard errors on the variance scale (`summary`, see
@@ -111,7 +112,7 @@ for (nm in names(scenarios)) {
 }
 parallel::stopCluster(cl)
 
-# Tail index from one very large sample per scenario (less noisy than per replicate)
+# Hill estimate (descriptive) from one very large sample per scenario (less noisy than per replicate)
 # ("moderate" is the moderate scenario of make-ipwvcov-tm-simulation.R; it is
 # last so that the other two get the same draws as without it.)
 tail_scenarios <- c(scenarios, list(moderate = c(b_l = 0.4, b_lag = 0.5, b_int = -0.3)))

@@ -15,7 +15,7 @@ cox_sim <- readRDS("ipwvcov-cox-simulation.rds")
 # Coverage simulation for ipwtm() weights (section 3), made once with
 # data-raw/make-ipwvcov-tm-simulation.R
 tm_sim <- readRDS("ipwvcov-tm-simulation.rds")
-# Tail index of the cumulative weights and coverage by n (section 3), made
+# Skewness of the cumulative weights (Hill estimate) and coverage by n (section 3), made
 # once with data-raw/make-ipwvcov-tm-tail.R
 tm_tail <- readRDS("ipwvcov-tm-tail.rds")
 # Standard errors are judged on the variance scale (Morris, White & Crowther
@@ -513,8 +513,8 @@ time; a treatment that switches back and forth and depends on the
 confounder and on the previous treatment; an outcome at every visit with an
 effect of current treatment of 1). In the "moderate" scenario treatment
 depends moderately on the confounder and on the previous treatment; in the
-"strong" scenario twice as strongly, which gives cumulative weights with a
-heavy right tail (see the median of the largest weight). The weights are
+"strong" scenario twice as strongly, which gives very skewed cumulative
+weights (see the median of the largest weight). The weights are
 `ipwtm(type = "all", numerator = ~ blag, denominator = ~ blag + l)` and the
 MSM is `lm(y ~ b)` on all rows. The robust standard error is clustered by
 person (HC0) and treats the weights as known; the cluster bootstrap
@@ -547,24 +547,26 @@ precise. The robust standard error is conservative in both scenarios here,
 but that is not guaranteed; the package's simulation study found settings
 where it was too small as well.
 
-### Heavy-tailed weights
+### Skewed weights
 
 Why do both methods fall short in the strong scenario? Cumulative weights
 are products of many factors. When some people have a very low probability
-of their observed treatment history (a near-violation of positivity), the
-weights have a heavy right tail: P(W > x) falls off like $x^{-\gamma}$ for
-a tail index $\gamma$. The weights have a finite variance only if
-$\gamma > 2$. The normal approximation also relies on a finite third moment
-($\gamma > 3$), and estimating the variance well, by the sandwich or by the
-bootstrap, relies on a finite fourth moment ($\gamma > 4$).
+of their observed treatment history (a near-violation of positivity), a few
+people get very large weights. In a finite sample the estimate then hinges
+on those few people, its distribution is skewed, and normal-theory
+intervals can cover poorly.
 
-To check this explanation, the strong scenario and a milder version of it
+To see how this depends on the weights, the strong scenario and a milder version of it
 (dependence on the confounder and on the previous treatment three quarters
 as strong) were run with 300, 1200 and 4800 people. The weight
 distribution refers to the final cumulative weight of each person: the
 largest weight and the 99.9th percentile (medians over data sets), the
 Kish effective sample size as a fraction of *n* (mean), and the Hill
-estimate of the tail index from the top 5% (median). There were
+estimate from the top 5% (median), a descriptive measure of how heavy the
+top of the weight distribution is (smaller is heavier). The Hill estimate
+from a fixed top fraction is not a consistent estimate of a tail index and
+says nothing about which moments of the weights exist: bounded weights can
+give values around 2 at every *n*. There were
 `r tm_tail$design$R[1]`, `r tm_tail$design$R[2]` and
 `r tm_tail$design$R[3]` data sets for *n* = `r tm_tail$design$n[1]`,
 `r tm_tail$design$n[2]` and `r tm_tail$design$n[3]`, of which
@@ -574,7 +576,7 @@ estimate of the tail index from the top 5% (median). There were
 ```{r tm-tail-weights}
 knitr::kable(setNames(tm_tail$weights,
                       c("Scenario", "n", "Largest weight", "99.9th percentile",
-                        "ESS fraction", "Hill tail index")),
+                        "ESS fraction", "Hill estimate")),
              digits = c(0, 0, 1, 1, 2, 2), row.names = FALSE)
 ```
 
@@ -592,18 +594,17 @@ fraction in that sample ("moderate" is the moderate scenario above):
 knitr::kable(tm_tail$hill_big, digits = 2)
 ```
 
-The tail index is above 2 in every scenario, so the weights have a finite
-variance and the intervals are valid in the limit. It is, however, about
-2.3 in the strong scenario and 2.8 in the milder one, compared with 3.9 in
-the moderate scenario. The variance from `ipwvcov()` is too small in both
-heavy-tailed scenarios, and by about the same amount at every sample size:
+The Hill estimate is about 2.3 in the strong scenario and 2.8 in the
+milder one, compared with 3.9 in the moderate scenario: the weights are
+more skewed in the first two. The variance from `ipwvcov()` is too small in
+both more skewed scenarios, and by about the same amount at every sample size:
 its ratio to the empirical variance is `r trng("strong", "ipwvcov")` in the
 strong scenario and `r trng("milder", "ipwvcov")` in the milder one
 (relative error in model SE `r trng("strong", "ipwvcov", "rel.error", 0)`% and
 `r trng("milder", "ipwvcov", "rel.error", 0)`%, with MCSEs of
 `r trng(c("strong", "milder"), "ipwvcov", "mcse.rel.error", 0)` points), against
 `r f2(tx("moderate", "ipwvcov")$var.ratio)` in the moderate scenario.
-Coverage follows the tail index: about
+Coverage falls as the weights become more skewed: about
 `r sprintf("%.0f%%", 100 * tx("moderate", "ipwvcov")$coverage)` (moderate),
 `r trng("milder", "ipwvcov", "coverage")` (milder) and
 `r trng("strong", "ipwvcov", "coverage")` (strong). Neither the variance
@@ -622,8 +623,8 @@ apart from `ipwvcov()`. The robust variance is
 so its intervals over-cover
 (`r trng(c("strong", "milder"), "robust", "coverage")`).
 
-Heavy-tailed weights therefore make normal-theory intervals unreliable for
-any method, the bootstrap included. The variance formula is not the cause:
+Very skewed weights therefore make normal-theory intervals unreliable in
+finite samples for any method, the bootstrap included. The variance formula is not the cause:
 it matches the numerical Jacobian of the estimating equations exactly.
 Check the weight distribution (`summary()`, `ipwplot()`, the effective
 sample size) before trusting any standard error. If a few people carry much

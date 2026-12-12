@@ -56,7 +56,10 @@ test_that("ipwdiag returns the documented structure for ipwpoint (binomial)", {
   expect_output(print(d), "PS balance: SMD")
   expect_output(print(d), "Weights by exposure group")
   expect_output(print(d), "Truncation sensitivity for 'a'")
-  expect_output(print(d), "Warning: tail index < 2")
+  expect_output(print(d), "Hill estimate .* \\(descriptive;")
+  # the Hill estimate is descriptive: no moment-based warnings
+  out <- capture.output(print(d))
+  expect_false(any(grepl("infinite variance|tail index|Warning", out)))
   # invisible result
   expect_invisible(ipwdiag(w, which = "share"))
 })
@@ -193,12 +196,28 @@ test_that("the Hill estimate matches a hand calculation and recovers a Pareto ta
   wp <- runif(100000)^(-1 / 3)
   dp <- ipwdiag(fake_point(wp), which = "tail")
   expect_equal(dp$tail$alpha, 3, tolerance = 0.05)   # SE about 3 / sqrt(5000) = 0.04
-  expect_output(print(dp), "tail index < 4")
-  # no warning for a light tail
+  expect_false(any(grepl("Warning|tail index|moment", capture.output(print(dp)))))
   set.seed(5)
   dl <- ipwdiag(fake_point(runif(2000, 0.5, 1.5)), which = "tail")
   expect_true(dl$tail$alpha > 4)
   expect_false(any(grepl("Warning", capture.output(print(dl)))))
+})
+
+test_that("bounded weights can give a Hill estimate below 2, with no warning", {
+  # Logistic weights with a uniform confounder: bounded (largest about 20),
+  # so all moments are finite, yet the Hill estimate from the top 5% is
+  # about 2. It must not be reported as a missing moment.
+  pdf(NULL)
+  on.exit(grDevices::dev.off())
+  set.seed(7)
+  d <- data.frame(l = stats::runif(10000, -2, 2))
+  d$a <- stats::rbinom(10000, 1, stats::plogis(1.5 * d$l))
+  w <- ipwpoint(a, "binomial", "logit", denominator = ~ l, data = d)
+  expect_lt(max(w$ipw.weights), 25)
+  dg <- ipwdiag(w, which = "tail")
+  expect_lt(dg$tail$alpha, 2.1)
+  out <- capture.output(print(dg))
+  expect_false(any(grepl("infinite|moment|Warning|too narrow", out)))
 })
 
 test_that("trunc: estimates equal refits with ipwpoint(trunc = q); SE equals svyglm's", {

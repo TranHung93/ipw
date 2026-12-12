@@ -172,7 +172,8 @@ if (requireNamespace("survey", quietly = TRUE)) {
 }
 
 # Check the weights before trusting any standard error. These weights are
-# extreme (poor overlap): ipwdiag(temp) shows a tail index below 2. For
+# extreme (poor overlap): ipwdiag(temp) shows a few people holding much of
+# the total weight and a small effective sample size. For
 # standard errors that take the estimation of the weights into account
 # (ipwvcov(), M-estimation), see the example on well-behaved weights in
 # ?ipwvcov.

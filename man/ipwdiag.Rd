@@ -176,20 +176,27 @@ package.
 \item{\code{"tail"}}{For the largest \code{top} fraction of the weights
   (the same weights as for \code{"share"}), the log of the rank divided by
   \code{n} (the empirical probability of a weight at least this large)
-  against the log of the weight. A Pareto-type tail,
-  \eqn{P(W > x) \propto x^{-\alpha}}, gives a straight line with slope
-  \eqn{-\alpha}. The Hill estimate of the tail index uses the \eqn{k}
-  largest weights \eqn{w_{(1)} \ge \dots \ge w_{(k)}}:
+  against the log of the weight. A straight line means a Pareto-type top
+  of the distribution, \eqn{P(W > x) \propto x^{-\alpha}} with slope
+  \eqn{-\alpha}; a curve that bends down means a lighter top. The Hill
+  estimate uses the \eqn{k} largest weights
+  \eqn{w_{(1)} \ge \dots \ge w_{(k)}}:
   \eqn{\hat\alpha = 1 / \{k^{-1} \sum_{i=1}^{k} \log(w_{(i)} / w_{(k+1)})\}},
   with \eqn{k} = \code{floor(top * n)}; its line is drawn. At least 20
   weights are needed in the tail, otherwise the plot is skipped with a
-  message. \eqn{\alpha < 2} means that the weights have an infinite
-  variance. With \eqn{\alpha} between 2 and 4 the variance is finite but
-  the third or fourth moment is not, and normal-theory confidence
-  intervals, with standard errors from \code{\link{ipwvcov}} and from the
-  bootstrap alike, can be too narrow (see "Heavy-tailed weights" in
-  \code{\link{ipwvcov}} and in the article "ipw and WeightIt" on the
-  package website). The summary warns when \eqn{\hat\alpha < 4}.}
+  message. \eqn{\hat\alpha} is a descriptive measure of how heavy the top
+  of the weight distribution is (smaller is heavier): it is computed from
+  a fixed fraction of the weights, so it is not a consistent estimate of a
+  tail index and says nothing about which moments of the weights exist.
+  Bounded weights, which have all moments, can give values around 2 at
+  every sample size (for example, logistic weights with a uniform
+  confounder and a largest weight of about 20), and weights from logistic
+  models with normally distributed confounders have all moments too. Use it, with the share of the total
+  weight and the effective sample size, to compare weights (for example
+  before and after changing the exposure model) and to spot a few very
+  large weights; in simulations, confidence intervals had poor coverage
+  when the weights were very skewed (see "Skewed weights" in
+  \code{\link{ipwvcov}}).}
 \item{\code{"trunc"}}{Needs \code{msm}. For each level \eqn{q} in
   \code{trunc} the weights are truncated at their \eqn{q} and \eqn{1 - q}
   quantiles, exactly as \code{ipwpoint()} and \code{ipwtm()} do with their

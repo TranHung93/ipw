@@ -45,7 +45,7 @@ An analysis has three steps:
 | `ipwprobtm()` | Time-varying weights from probabilities you estimated yourself **(new)** |
 | `ipwvcov()` | Standard errors for the MSM that account for the estimated weights (binary exposures, logistic models) **(new, experimental)** |
 | `ipwplot()` | Plot the distribution of the weights |
-| `ipwdiag()` | Diagnostic plots: overlap before and after weighting, weights by exposure group, weight share, tail index, truncation sensitivity **(new, experimental)** |
+| `ipwdiag()` | Diagnostic plots: overlap before and after weighting, weights by exposure group, weight share, tail (Hill estimate), truncation sensitivity **(new, experimental)** |
 | `tstartfun()` | Interval start times for counting-process (Cox) data |
 
 > **New in ipw 1.4.0.** Sections marked **New** describe
@@ -506,7 +506,7 @@ to 0 or 1 and therefore extreme weights. Check the weights and consider
 may change in future versions, and the methods are still being evaluated.
 The bootstrap with the weights re-estimated in each sample (next
 subsection) remains the established way to obtain standard errors,
-especially with heavy-tailed weights.
+especially with very skewed weights.
 
 **What a variance-covariance matrix is.** The variance-covariance matrix
 (vcov) `V` of a model describes the uncertainty of its coefficients. Its
@@ -530,10 +530,10 @@ in each sample is correct but slow. `ipwvcov()` does not cover Cox exposure
 models (`family = "survival"`), links other than logit, truncated weights,
 smooth terms (mgcv), exposures that are not binary (categorical, ordinal,
 continuous, counts), or Cox MSMs with `strata()`. For these, use the
-bootstrap (next subsection). With heavy-tailed weights, where a few people
-carry much of the weight, neither `ipwvcov()` nor the bootstrap can be
-trusted. Check the weights with `ipwdiag()` (section 6) first
-(see "Heavy-tailed weights" in the
+bootstrap (next subsection). With very skewed weights, where a few people
+carry much of the weight, intervals from neither `ipwvcov()` nor the
+bootstrap can be trusted in finite samples. Check the weights with
+`ipwdiag()` (section 6) first (see "Skewed weights" in the
 [methods article](https://tranhung93.github.io/ipw/articles/methods.html)).
 
 The `simdat` weights of section 1 are too extreme for that (see
@@ -559,8 +559,8 @@ est.good <- c(unweighted = unname(coef(lm(y ~ a, data = simdat.good))["a"]),
                                         weights = w.good$ipw.weights))["a"]))
 ```
 
-These weights pass the checks: the tail index is
-`r sprintf("%.1f", diag.good$tail$alpha)` (above 4), Kish's effective
+These weights pass the checks: the Hill estimate of the top of the
+weights is `r sprintf("%.1f", diag.good$tail$alpha)` (a light top), Kish's effective
 sample size is `r sprintf("%.0f%%", 100 * diag.good$summary$share[["ess.fraction"]])`
 of n, the largest weight is
 `r sprintf("%.1f", diag.good$summary$share[["max"]])`, and
@@ -869,17 +869,21 @@ What to look for in each plot:
   overlap: the rare people who would get very large weights are mostly
   missing from the sample (ATT, ATC and overlap weights have no such
   target).
-* **Tail index.** For the largest 5% of the weights, the log of rank / n
+* **Tail.** For the largest 5% of the weights, the log of rank / n
   (the proportion of weights at least this large) against the log of the
-  weight. A straight line means a Pareto-type tail, P(W > x) proportional
+  weight. A straight line means a Pareto-type top, P(W > x) proportional
   to $x^{-\alpha}$; the Hill estimate of $\alpha$ is drawn as a dashed line
-  with slope $-\alpha$. With $\alpha < 2$ the weights have an infinite
-  variance; with $\alpha$ between 2 and 4, normal-theory intervals can be
-  too narrow, whether the standard error comes from `ipwvcov()` or from the
-  bootstrap (see "Heavy-tailed weights" in `?ipwvcov` and in the article
+  with slope $-\alpha$. The Hill estimate is descriptive: smaller means a
+  heavier top. It is computed from a fixed fraction of the weights, so it
+  is not a consistent tail-index estimate and says nothing about which
+  moments exist (bounded weights can give about 2). Use it to compare sets
+  of weights and alongside the weight share. Here the estimate is
+  `r sprintf("%.2f", diag.point$tail$alpha)`, together with a few people
+  who carry much of the weight: the weights are very skewed, and in
+  simulations with such weights intervals covered poorly whether the
+  standard error came from `ipwvcov()` or from the bootstrap (see "Skewed
+  weights" in `?ipwvcov` and in the article
   [ipw, WeightIt and PSweight side by side](https://tranhung93.github.io/ipw/articles/ipw-and-weightit.html)).
-  Here the estimate is `r sprintf("%.2f", diag.point$tail$alpha)`, and no
-  standard error for this MSM can be trusted.
 * **Truncation sensitivity.** The MSM is refitted with the weights truncated
   at their q and 1 - q quantiles (as `ipwpoint(..., trunc = q)` would), and
   the estimate is shown with a 95% robust confidence interval for each q. A
@@ -913,9 +917,8 @@ These weights are well behaved: the mean is `r sprintf("%.2f", sh[["mean"]])`,
 the largest weight `r sprintf("%.1f", sh[["max"]])`, the top 1% of the
 patients carry `r pct(sh[["top1"]], 1)` of the total weight, and the
 effective sample size is `r pct(sh[["ess.fraction"]])` of the
-`r diag.haart$summary$n` patients. The tail index,
-`r sprintf("%.1f", diag.haart$tail$alpha)`, is at the border of the range
-where intervals may be too narrow. The log hazard ratio of HAART moves from
+`r diag.haart$summary$n` patients. The Hill estimate of the top of the
+weights is `r sprintf("%.1f", diag.haart$tail$alpha)`. The log hazard ratio of HAART moves from
 `r sprintf("%.2f", th$estimate[1])` to
 `r sprintf("%.2f", th$estimate[th$q == 0.01])` with 1% truncation and to
 `r sprintf("%.2f", th$estimate[th$q == 0.1])` with 10% truncation, changes

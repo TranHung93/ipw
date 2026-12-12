@@ -28,7 +28,7 @@ Variance-covariance matrix of the coefficients of \code{msm}, with
 and output may change in future versions, and the methods are still being
 evaluated. The bootstrap, re-estimating the weights in
 each bootstrap sample, remains the established alternative, especially
-with heavy-tailed weights.
+with very skewed weights.
 
 Variance-covariance matrix of the coefficients
 of a marginal structural model fitted with \code{lm()}, \code{glm()} or
@@ -130,23 +130,25 @@ truncation, made with this version of ipw; \code{msm} fitted with
 tied) on all rows of the long data, in the same order, with weights equal
 to the product of the weights in \code{object}.
 
-\strong{Heavy-tailed weights.} Cumulative weights can have a heavy right
-tail when some people have a very low probability of their observed
-exposure history (a near-violation of positivity). Normal-theory intervals
-are then unreliable whatever method gives the standard error, the
-bootstrap included. In simulations where treatment depended strongly on the
-confounder and on past treatment, the tail index of the final cumulative
-weights was about 2.3 (the weights have a finite variance, but not a
-finite third or fourth moment). The mean variance from \code{ipwvcov()}
-was then 0.84 to 0.93 times the true variance of the estimates (the
-standard error 3 to 8\% too small), and 95\% intervals covered 92 to 93\%
-of the time, with no trend towards 95\% between 300 and 4800 people. The
-cluster bootstrap did no better (variance ratio 0.86 to 1.00 on fewer data
-sets, coverage 90 to 95\%). With a tail index of about 3.9 the variance
-ratios were 1.05 (\code{ipwvcov()}) and 1.04 (bootstrap), and both
-covered 95.8\% and 96.5\% of the time. Check the weight distribution
-(\code{summary()}, \code{\link{ipwplot}} and the effective sample size
-\code{sum(w)^2 / sum(w^2)}) before trusting any standard error.
+\strong{Skewed weights.} Cumulative weights can be very skewed, with a few
+very large weights, when some people have a very low probability of their
+observed exposure history (a near-violation of positivity). In finite
+samples normal-theory intervals are then unreliable whatever method gives
+the standard error, the bootstrap included. In simulations where treatment
+depended strongly on the confounder and on past treatment (Hill estimate
+of the top 5\% of the final cumulative weights about 2.3, a descriptive
+measure of how heavy the top is; see \code{\link{ipwdiag}}), the mean
+variance from \code{ipwvcov()} was 0.84 to 0.93 times the true variance
+of the estimates (the standard error 3 to 8\% too small), and 95\%
+intervals covered 92 to 93\% of the time, with no trend towards 95\%
+between 300 and 4800 people. The cluster bootstrap did no better
+(variance ratio 0.86 to 1.00 on fewer data sets, coverage 90 to 95\%).
+With less skewed weights (Hill estimate about 3.9) the variance ratios
+were 1.05 (\code{ipwvcov()}) and 1.04 (bootstrap), and both covered
+95.8\% and 96.5\% of the time. Check the weight distribution
+(\code{summary()}, \code{\link{ipwdiag}}, \code{\link{ipwplot}} and the
+effective sample size \code{sum(w)^2 / sum(w^2)}) before trusting any
+standard error.
 
 Not supported, and an error: other exposure families or links, smooth terms
 (GAMs), truncated weights (truncation at estimated percentiles is not a
