@@ -108,7 +108,7 @@ baseline confounders; for longitudinal data in long format the bootstrap must
 resample subjects, not rows: keep all rows of a sampled subject, give each sampled
 copy a new id, re-run \code{ipwtm} (for treatment and, if used, censoring weights)
 on the bootstrap sample and refit the marginal structural model. See the cluster
-bootstrap in section 5 of \code{vignette("ipw")}. About 200 bootstrap samples are usually enough to
+bootstrap in \code{vignette("standard-errors", package = "ipw")}. About 200 bootstrap samples are usually enough to
 estimate a standard error. Time-varying weights are products over time, so a few
 subjects can get very large weights. In the package's simulation study (500
 subjects, 4 visits), bootstrap and robust standard errors were then both too
@@ -172,8 +172,8 @@ summary(coxph(Surv(tstart, fuptime, event) ~ haartind + cluster(patient),
 summary(coxph(Surv(tstart, fuptime, event) ~ haartind, data = haartdat))
 
 #For a bootstrap standard error that re-estimates the weights in each
-#bootstrap sample (resampling patients, not rows), see section 5 of
-#vignette("ipw").
+#bootstrap sample (resampling patients, not rows), see
+#vignette("standard-errors", package = "ipw").
 
 ########################################################################
 #EXAMPLE 2

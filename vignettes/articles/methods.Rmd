@@ -10,8 +10,8 @@ chosen. Section 6 covers recurrent exposure events (Graffeo et al. 2018),
 section 7 `ipwprobtm()`, which turns probabilities you estimated
 yourself into time-varying weights, section 8 the standard errors of
 `ipwvcov()` (experimental), and section 9 the diagnostic plots of
-`ipwdiag()` (experimental). How to use the features is shown in the
-[main vignette](ipw.html); whether they recover known effects is
+`ipwdiag()` (experimental). How to use the features is shown in
+[Get started](ipw.html) and the guides it links to; whether they recover known effects is
 checked in the [simulation study](simulations.html).
 
 # Notation and the shared formula
@@ -786,7 +786,7 @@ jensen <- 100 * (1 - mean(cox_sim$replicates$ATE$se_ipwvcov) /
                    sqrt(mean(cox_sim$replicates$ATE$se_ipwvcov^2)))
 ```
 
-The main vignette and the [comparison article](ipw-and-weightit.html)
+The guide [Standard errors](standard-errors.html) and the [comparison article](ipw-and-weightit.html)
 say that, in a simulation, `ipwvcov()` gave correct standard errors and the
 robust standard error did not. This section explains how such a simulation
 works and how to read its numbers, following Morris, White & Crowther
@@ -887,7 +887,7 @@ Stuart 2015): positivity, balance of the propensity score, the size and
 spread of the weights, and how much the result depends on the largest
 weights. Each check is one plot, chosen with `which`; the numbers behind
 every plot are returned. How to read the plots is shown in the
-[main vignette](ipw.html#ipwdiag); this section gives the formulas.
+guide [Checking the weights](checking-weights.html#ipwdiag); this section gives the formulas.
 
 Below, $e_i = \hat P(A_i = 1 \mid L_i)$ is the propensity score from the
 denominator model, $w_i$ the weight, $n$ the number of people, and
@@ -1045,7 +1045,7 @@ The plots use base graphics only, so `ipwdiag()` adds no dependencies.
 * **Why the propensity score, not every covariate:** balance of each
   covariate depends on how covariates are coded (factor levels,
   interactions, transformations), and cobalt already does it well for any
-  weights (see "Covariate balance" in the [main vignette](ipw.html)). The
+  weights (see [Covariate balance](checking-weights.html#covariate-balance) in the guide Checking the weights). The
   propensity score needs only the fitted denominator model, which every
   `ipwpoint()` result carries, so this check always works.
 * **Why the sum of the weights:** it is a check that needs no outcome and
@@ -1065,7 +1065,7 @@ unbalanced on purpose (they must be adjusted for in the MSM), so then the
 weighted densities need not coincide. For `ipwtm()` the overlap plot shows
 probabilities per interval, which are small when intervals are short, and
 balance should be checked at each time point among those at risk, as in
-the main vignette.
+the guide [Checking the weights](checking-weights.html#covariate-balance).
 
 # References
 

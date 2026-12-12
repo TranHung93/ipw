@@ -169,7 +169,7 @@ terms, or Efron or exact ties with tied event times. With \code{ipwpoint()}
 weights the \code{coxph()} model must have right-censored data (one row per
 person) and no \code{cluster()}; with \code{ipwtm()} weights it must have
 counting-process data. Use the bootstrap there, re-estimating the weights in
-each bootstrap sample (see \code{\link{ipwpoint}} and \code{vignette("ipw")};
+each bootstrap sample (see \code{\link{ipwpoint}} and \code{vignette("standard-errors", package = "ipw")};
 for long data, the cluster bootstrap that resamples subjects).
 
 This is the same kind of standard error as \code{vcov = "asympt"} in

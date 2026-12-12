@@ -1,27 +1,33 @@
 ipw: Estimate Inverse Probability Weights
 ================
 
-# ipw
+ipw estimates **inverse probability weights** for marginal structural
+models. It estimates the probability that each person received the
+treatment they actually received, given their characteristics; the
+inverse of these probabilities are the weights used to estimate causal
+effects from observational data. ipw handles point treatments and
+exposures that change over time, and the same functions give weights
+that correct for informative censoring. It estimates the weights only:
+you fit the marginal structural model with whichever function suits the
+outcome.
 
-The `ipw` package provides a flexible toolkit for estimating **Inverse
-Probability Weights (IPW)** to fit marginal structural models. Functions
-to estimate the probability to receive the observed treatment, based on
-individual characteristics. The inverse of these probabilities can be
-used as weights when estimating causal effects from observational data
-via marginal structural models. Both point treatment situations and
-longitudinal studies can be analysed. The same functions can be used to
-correct for informative censoring.
+## Key features
 
-## Key Features
-
-- **Point Treatment & Longitudinal Data**: Functions to handle both
-  static exposures and time-varying confounding.
-- **Wide Range of Models**: Support for binomial, multinomial, ordinal,
-  and continuous (Gaussian) exposures.
-- **Survival Analysis**: Integration with Cox proportional hazards
-  models for time-to-event data.
-- **Diagnostic Tools**: Built-in plotting functions to assess weight
-  stability and the positivity assumption.
+- **Point treatments** (`ipwpoint()`): binary, categorical, ordinal,
+  continuous (normal, gamma, log-normal) and count (Poisson, negative
+  binomial) exposures; ATE, ATT, ATC and overlap weights; smooth terms
+  with mgcv.
+- **Exposures that change over time** (`ipwtm()`): long
+  (counting-process) data with each person’s own visit times; one
+  exposure model pooled over time (Cox, pooled logistic, multinomial,
+  ordinal, GEE); exposures that switch back and forth or recur;
+  censoring weights.
+- **Your own probabilities** (`ipwprobtm()`): time-varying weights from
+  probabilities estimated elsewhere, for example with machine learning.
+- **Checking the weights** (`ipwplot()`, `ipwdiag()`): the distribution
+  of the weights, overlap, weight share, tail and truncation
+  sensitivity.
+- **Few dependencies**: MASS, nnet, survival and geepack.
 
 ## Installation
 
@@ -36,14 +42,10 @@ Or the development version from GitHub:
 remotes::install_github("TranHung93/ipw")
 ```
 
-Documentation: <https://tranhung93.github.io/ipw/>; for a walk-through
-of all features see the vignette, `vignette("ipw")` or [Get
-started](https://tranhung93.github.io/ipw/articles/ipw.html).
+## Example: a point treatment
 
-## Example: Point Treatment Causal Inference
-
-This example simulates data with a continuous confounder (`l`) and a
-binomial exposure (`a`) to estimate a marginal causal effect of 10.
+Simulated data with a confounder `l`, a binary exposure `a` and an
+outcome `y`; the true causal effect of `a` on `y` is 10.
 
 ``` r
 library(ipw)
@@ -58,7 +60,7 @@ pa <- exp(a.lin)/(1 + exp(a.lin))
 simdat$a <- rbinom(n, 1, prob = pa)
 simdat$y <- 10*simdat$a + 0.5*simdat$l + rnorm(n, -10, 5)
 
-# 2. Estimate IPW weights
+# 2. Estimate the weights
 temp <- ipwpoint(
    exposure = a,
    family = "binomial",
@@ -67,8 +69,8 @@ temp <- ipwpoint(
    denominator = ~ l,
    data = simdat)
 
-# 3. Fit Marginal Structural Model (MSM)
-msm <- svyglm(y ~ a, 
+# 3. Fit the marginal structural model (MSM)
+msm <- svyglm(y ~ a,
               design = svydesign(~1, weights = ~temp$ipw.weights, data = simdat))
 
 summary(msm)
@@ -92,10 +94,10 @@ summary(msm)
 #> Number of Fisher Scoring iterations: 2
 ```
 
-## Example: Time-Varying Weights
+## Example: an exposure that changes over time
 
-For longitudinal research, such as the HIV cohort in `haartdat`, `ipwtm`
-calculates the cumulative product of weights over time.
+For the simulated HIV cohort in `haartdat`, `ipwtm()` estimates weights
+for starting HAART and multiplies them over each patient’s follow-up.
 
 ``` r
 library(ipw)
@@ -117,11 +119,25 @@ temp_tm <- ipwtm(
 )
 
 # Visualize weight stability
-ipwplot(weights = temp_tm$ipw.weights, timevar = haartdat$fuptime, 
+ipwplot(weights = temp_tm$ipw.weights, timevar = haartdat$fuptime,
         binwidth = 100, main = "Stabilized Weights Over Time")
 ```
 
 <img src="man/figures/README-example_tm-1.png" alt="" width="100%" />
+
+## Learn more
+
+The documentation is at <https://tranhung93.github.io/ipw/>.
+
+|  |  |
+|----|----|
+| [Get started](https://tranhung93.github.io/ipw/articles/ipw.html) | A first analysis, step by step (also `vignette("ipw")`) |
+| [Point treatment](https://tranhung93.github.io/ipw/articles/point-treatment.html) | Every kind of exposure and estimand for `ipwpoint()` |
+| [Exposures that change over time](https://tranhung93.github.io/ipw/articles/time-varying.html) | `ipwtm()` and `ipwprobtm()` |
+| [Checking the weights](https://tranhung93.github.io/ipw/articles/checking-weights.html) | `ipwdiag()`, covariate balance, effective sample size |
+| [Standard errors](https://tranhung93.github.io/ipw/articles/standard-errors.html) | `ipwvcov()`, robust standard errors, the bootstrap |
+| [Reference](https://tranhung93.github.io/ipw/reference/) | Every function and data set |
+| [Articles](https://tranhung93.github.io/ipw/articles/) | Comparison with WeightIt, methods, simulations, notes for users of older versions |
 
 ## ipw or WeightIt?
 
@@ -129,9 +145,7 @@ ipwplot(weights = temp_tm$ipw.weights, timevar = haartdat$fuptime,
 comprehensive R package for weighting, and for many analyses it is the
 better choice. The two packages overlap for simple cases (a binary point
 treatment with a logistic model gives the same weights in both) and are
-complementary otherwise. The article [How ipw and WeightIt
-work](https://tranhung93.github.io/ipw/articles/how-ipw-and-weightit-work.html)
-explains briefly how each package works and how they differ.
+complementary otherwise.
 
 **Use WeightIt** for point treatments when you want machine-learning or
 balancing methods (generalized boosted models, SuperLearner, BART, CBPS,
@@ -139,15 +153,12 @@ entropy balancing, energy balancing, and more), a wide choice of
 estimands, balance diagnostics through cobalt, and outcome models whose
 standard errors account for the estimation of the weights
 (`glm_weightit()`, `coxph_weightit()`, also for ordinal and multinomial
-outcomes).
+outcomes). [PSweight](https://CRAN.R-project.org/package=PSweight) is
+another option for point treatments, binary or with several levels,
+especially for overlap weights with built-in standard errors and
+augmented (doubly robust) estimators.
 
-[PSweight](https://CRAN.R-project.org/package=PSweight) is another
-option for point treatments, binary or with several levels: especially
-for overlap (and matching or entropy) weights with built-in sandwich
-standard errors that account for the estimated propensity score,
-augmented (doubly robust) estimators, and survey or clustered data.
-
-**Use [ipw](https://tranhung93.github.io/ipw/)** for
+**Use ipw** for
 
 - exposures that change over time in **long (counting-process) data**,
   where each person has their own visit times: `ipwtm()` fits one model
@@ -158,61 +169,22 @@ augmented (doubly robust) estimators, and survey or clustered data.
   including Cox models for recurrent exposure events);
 - analyses with **few dependencies**.
 
-A WeightIt analysis of a point treatment, with entropy balancing and an
-outcome model whose standard errors account for the estimated weights:
-
-``` r
-W <- WeightIt::weightit(a ~ l, data = simdat, method = "ebal", estimand = "ATE")
-fit <- WeightIt::glm_weightit(y ~ a, data = simdat, weightit = W)
-summary(fit)$coefficients
-#>              Estimate Std. Error   z value      Pr(>|z|)
-#> (Intercept) -5.653647  0.3779844 -14.95736  1.394591e-50
-#> a           10.684785  0.4998841  21.37453 2.306556e-101
-```
-
-An ipw analysis of time-varying data in long format (one row per patient
-per interval, as in `haartdat` above), with weights for starting HAART
-and for dropout, and a weighted Cox model:
-
-``` r
-w.start <- ipwtm(exposure = haartind, family = "survival", numerator = ~ sex + age,
-                 denominator = ~ sex + age + cd4.sqrt, id = patient,
-                 tstart = tstart, timevar = fuptime, type = "first", data = haartdat)
-w.drop <- ipwtm(exposure = dropout, family = "survival", numerator = ~ sex + age,
-                denominator = ~ sex + age + cd4.sqrt, id = patient,
-                tstart = tstart, timevar = fuptime, type = "cens", data = haartdat)
-msm.cox <- coxph(Surv(tstart, fuptime, event) ~ haartind + cluster(patient),
-                 data = haartdat, weights = w.start$ipw.weights * w.drop$ipw.weights)
-summary(msm.cox)$conf.int
-#>          exp(coef) exp(-coef) lower .95 upper .95
-#> haartind 0.3920629   2.550611 0.1614445 0.9521124
-```
-
-|  | ipw | WeightIt |
-|----|----|----|
-| Treatment types | binary, multinomial, ordinal, count (Poisson, negative binomial), continuous (normal, gamma, log-normal) | binary, multi-category (incl. ordinal), continuous. For a continuous or count treatment, `method = "glm"` has `family` (new in 2.2.0): `"gaussian"` (default) or `"gaussian_ls"` (variance depends on the covariates), where `density` sets the residual density (normal by default, e.g. `"dt_2"`) or `"kernel"` uses kernel density estimation; `"poisson"`, `"negbin"` or `"Gamma"`. Log-normal: `"gaussian"` with the log of the treatment as the treatment |
-| Methods | parametric models: `glm()`, `multinom()`, `polr()`, `glm.nb()`, GAMs (mgcv), Cox models; your own probabilities (`ipwprobtm()`) | propensity score models (GLM, GBM, SuperLearner, BART, CBPS, …) and balancing methods (entropy, energy, stable balancing weights, …); user-defined methods |
-| Estimands | ATE (stabilized or not); ATT, ATC, ATO for a binary, ATT and ATO for a categorical point treatment | ATE, ATT, ATC, ATO, ATM, ATOS (binary); ATE, ATT, ATC, ATO, ATM (multi-category) |
-| Longitudinal data | long data, one row per person and interval; individual (irregular) visit times; one model pooled over time (pooled logistic, Cox, multinomial, ordinal, GEE) | `weightitMSM()`: wide data, one row per person, one model per time point (the same time points for everyone); weights multiplied over time points |
-| Censoring | censoring weights with the same models, including Cox models (`type = "cens"`) | censoring weights with `.cens()` in `weightit()` and `weightitMSM()` |
-| Outcome models and standard errors | fit with `lm()`, `glm()`, `coxph()`, `svyglm()` etc.; `ipwvcov()` (experimental) for M-estimation standard errors with binary exposures and logistic models: `ipwpoint()` weights with an `lm()`, `glm()` or `coxph()` MSM, and `ipwtm()` weights with an `lm()`, `glm()` or counting-process `coxph()` MSM on the long data; otherwise the bootstrap | `glm_weightit()`, `ordinal_weightit()`, `multinom_weightit()`, `coxph_weightit()`: M-estimation, robust, bootstrap, fractional weighted bootstrap and cluster-robust standard errors; since 2.2.0 they also accept fixed weights through `weights` (for example weights from ipw), which are then treated as known: robust (HC0) standard errors by default, and a bootstrap that keeps the weights fixed instead of re-estimating them |
-| Trimming | truncation at percentiles (`trunc`) | `trim()` (trimming or truncation) |
-| Diagnostics | `ipwplot()`; `ipwdiag()` (experimental): overlap, weight share and effective sample size, tail (descriptive Hill estimate), truncation sensitivity; balance with cobalt (weights passed as a vector) | `summary()` (weight ranges, effective sample size, …); full cobalt integration |
-| Dependencies | MASS, nnet, survival, geepack | cobalt, ggplot2, cli, rlang, sandwich, generics, arg, plus optional packages for many methods |
-| License | GPL (\>= 2) | GPL (\>= 2) |
-
-A side-by-side comparison on the same data, including the standard
-errors and what longitudinal data with individual visit times mean for
-each package, is in the article [ipw, WeightIt and PSweight side by
-side](https://tranhung93.github.io/ipw/articles/ipw-and-weightit.html),
-which also shows that PSweight gives the same weights and standard
-errors as ipw for binary and categorical point treatments.
+[How ipw and WeightIt
+work](https://tranhung93.github.io/ipw/articles/how-ipw-and-weightit-work.html)
+explains how each package works, with a comparison table, and [ipw,
+WeightIt and PSweight side by
+side](https://tranhung93.github.io/ipw/articles/ipw-and-weightit.html)
+compares them on the same data.
 
 ## Authors
 
 - **Hung Thai Tran** - Research Assistant, Biostatistics Group at OUCRU.
 - **Willem M. van der Wal** - Original Author.
 - **Ronald B. Geskus** - Head of Biostatistics, OUCRU.
+
+## Citation
+
+To cite ipw, use `citation("ipw")`.
 
 ## References
 
