@@ -88,7 +88,11 @@
 #'   must be \code{NULL} otherwise; for a binomial exposure the focal group is
 #'   always the exposed (1).
 #' @param ... Additional arguments passed to model fitting functions (\code{glm},
-#'   \code{multinom}, \code{polr}, \code{glm.nb}, \code{gam}).
+#'   \code{multinom}, \code{polr}, \code{glm.nb}, \code{gam}). \code{subset},
+#'   \code{na.action}, \code{data}, \code{formula} and \code{family} are not
+#'   allowed here (an error): the models must be fitted on all rows of
+#'   \code{data}, because there is one weight per row. To use part of the
+#'   data, subset \code{data} before calling \code{ipwpoint()}.
 #'
 #' @return A list of class \code{"ipwpoint"} with attributes \code{"estimand"},
 #'   \code{"exposure"} (the name of the exposure column) and, for ATT and ATC
@@ -210,6 +214,7 @@ ipwpoint <- function(
 {
   call_obj <- match.call()
   dots <- list(...)
+  .check_dots(dots, "ipwpoint")
   estimand <- match.arg(estimand)
 
   # 1. Validate arguments ---------------------------------------------------
@@ -367,6 +372,7 @@ ipwpoint <- function(
       sigma <- if (inherits(mod, "gam")) sqrt(mod$sig2) else stats::sd(stats::residuals(mod))
       dens <- stats::dnorm(exp_vec, mean = as.numeric(stats::predict(mod)), sd = sigma)
     }
+    .check_n_fitted(mod, nrow(data), "ipwpoint")
     mod <- .tidy_model_call(mod, list(
       data   = call_obj$data,
       family = switch(family,

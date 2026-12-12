@@ -110,6 +110,13 @@ in future versions, and the methods are still being evaluated.
   as a factor or character is now used by its labels. With factor levels in
   the order `c("1", "0")` the probabilities of the two exposure values were
   swapped, giving **wrong weights**.
+* `ipwpoint()`: `subset` passed through `...` fitted the exposure models on
+  the subset but still returned one weight per row of `data`, with the
+  fitted probabilities recycled: **wrong weights without an error**.
+  `ipwpoint()` and `ipwtm()` now stop when `...` contains `subset`,
+  `na.action`, `data`, `formula` or `family` (subset the data before the
+  call instead), and check that every exposure model was fitted on the
+  expected rows.
 * `ipwpoint()`: `denominator = ~ .` works again, as in ipw 1.2.1.1. In
   `ipwtm()` a `.` is an error, because it would include the id, time and
   exposure columns.

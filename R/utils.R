@@ -29,6 +29,43 @@
   invisible(TRUE)
 }
 
+# Arguments in `...` that would change which rows the exposure models are
+# fitted on, or replace what ipwpoint()/ipwtm() set, are an error: the weights
+# are computed for every row of 'data', so a model fitted on fewer rows gives
+# wrong weights (ifelse() recycles the fitted probabilities). A name that is
+# a prefix of one of these is caught too, because R matches it partially.
+.check_dots <- function(dots, fun) {
+  reserved <- c("subset", "na.action", "data", "formula", "family")
+  nms <- names(dots)
+  nms <- nms[!is.na(nms) & nzchar(nms)]
+  bad <- nms[vapply(nms, function(nm) any(startsWith(reserved, nm)), logical(1))]
+  if (length(bad) > 0) {
+    stop("Argument", if (length(bad) > 1) "s", " ", paste(sprintf("'%s'", bad), collapse = ", "),
+         " cannot be passed to ", fun, "() through '...' (", paste(reserved, collapse = ", "),
+         " are set by ", fun, "(), which needs the models fitted on all rows of 'data'). ",
+         "To use part of the data, subset the data before calling ", fun,
+         "(), e.g. data = subset(mydata, v == 1).", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+# Number of observations an exposure model was fitted on
+.n_fitted <- function(mod) {
+  if (inherits(mod, "coxph")) mod$n else NROW(mod$fitted.values)
+}
+
+# Every exposure model must be fitted on the rows the weights are computed for
+.check_n_fitted <- function(mod, expected, fun) {
+  n_fit <- .n_fitted(mod)
+  if (!identical(as.integer(n_fit), as.integer(expected))) {
+    stop("An exposure model in ", fun, "() was fitted on ", n_fit, " rows, but ",
+         expected, " were expected, so the weights would be wrong. Do not pass ",
+         "arguments that drop rows (such as subset or na.action) through '...'; ",
+         "subset the data before calling ", fun, "().", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 # Infinite values in numeric model variables give an error that names them
 .check_infinite <- function(data, vars) {
   inf_vars <- vars[vapply(vars, function(v) {

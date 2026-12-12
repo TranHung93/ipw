@@ -246,3 +246,30 @@ test_that("ipwtm gaussian models keep a readable call", {
   expect_identical(res$den.mod$call$data, quote(dat))
   expect_identical(res$den.mod$call$id, quote(id))
 })
+
+test_that("subset or na.action in '...' is an error in ipwtm()", {
+  set.seed(3)
+  dat <- data.frame(id = rep(1:60, each = 3), time = rep(1:3, 60), l = rnorm(180))
+  dat$a <- rbinom(180, 1, plogis(dat$l))
+  dat$v <- rep(rbinom(60, 1, 0.5), each = 3)
+  for (fam in c("binomial", "survival")) {
+    dat$tstart <- dat$time - 1
+    expect_error(ipwtm(exposure = a, family = fam, link = if (fam == "binomial") "logit",
+                       denominator = ~ l, id = id, tstart = tstart, timevar = time,
+                       type = "first", data = dat, subset = dat$v == 1),
+                 "'subset' cannot be passed to ipwtm\\(\\).*subset the data before",
+                 label = fam)
+  }
+  dat$g <- 0.5 * dat$l + rnorm(180)
+  expect_error(ipwtm(exposure = g, family = "gaussian", numerator = ~ 1, denominator = ~ l,
+                     id = id, timevar = time, type = "all", data = dat,
+                     na.action = stats::na.omit), "'na.action' cannot be passed")
+  expect_error(ipwtm(exposure = a, family = "binomial", link = "logit", denominator = ~ l,
+                     id = id, timevar = time, type = "all", data = dat,
+                     formula = a ~ l), "'formula' cannot be passed")
+  # every model is checked against the rows it should be fitted on
+  w <- ipwtm(exposure = a, family = "binomial", link = "logit", numerator = ~ 1,
+             denominator = ~ l, id = id, timevar = time, type = "first", data = dat)
+  expect_equal(ipw:::.n_fitted(w$den.mod), sum(w$selvar == 1))
+  expect_equal(ipw:::.n_fitted(w$num.mod), sum(w$selvar == 1))
+})

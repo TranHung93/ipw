@@ -70,7 +70,11 @@ must be \code{NULL} otherwise; for a binomial exposure the focal group is
 always the exposed (1).}
 
 \item{...}{Additional arguments passed to model fitting functions (\code{glm},
-\code{multinom}, \code{polr}, \code{glm.nb}, \code{gam}).}
+\code{multinom}, \code{polr}, \code{glm.nb}, \code{gam}). \code{subset},
+\code{na.action}, \code{data}, \code{formula} and \code{family} are not
+allowed here (an error): the models must be fitted on all rows of
+\code{data}, because there is one weight per row. To use part of the
+data, subset \code{data} before calling \code{ipwpoint()}.}
 }
 \value{
 A list of class \code{"ipwpoint"} with attributes \code{"estimand"},

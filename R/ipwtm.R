@@ -61,6 +61,10 @@
 #' @param corstr Correlation structure for GEE when \code{family = "gaussian"} (default: \code{"ar1"}).
 #' @param trunc Optional truncation percentile between 0 and 0.5.
 #' @param ... Additional arguments passed to model fitting engines.
+#'   \code{subset}, \code{na.action}, \code{data}, \code{formula} and
+#'   \code{family} are not allowed here (an error): \code{ipwtm()} chooses
+#'   the rows each model is fitted on. To use part of the data, subset
+#'   \code{data} before calling \code{ipwtm()}.
 #'
 #' @references
 #' Graffeo N., Latouche A., Geskus R.B. & Chevret S. (2018). Modeling time-varying
@@ -288,6 +292,7 @@ ipwtm <- function(
   # 2. Input Validation -----------------------------------------------------
   family <- match.arg(family)
   type <- match.arg(type)
+  .check_dots(list(...), "ipwtm")
 
   .validate_inputs(
     family      = family,
@@ -344,6 +349,12 @@ ipwtm <- function(
   )
 
   # 6. Cumulative Weights & Safety Checks -----------------------------------
+  # every model is fitted on the active rows (all rows for type "all" and
+  # for the gaussian family, which has no selection)
+  n_expected <- if (family == "gaussian") nrow(sorted_data) else sum(selvar == 1)
+  for (mod in list(res_engine$den_mod, res_engine$num_mod)) {
+    if (!is.null(mod)) .check_n_fitted(mod, n_expected, "ipwtm")
+  }
   weights_sorted <- res_engine$weights
   if (anyNA(weights_sorted) || any(is.infinite(weights_sorted))) {
     stop("Invalid IPW weights calculated (NA or Inf detected). ",

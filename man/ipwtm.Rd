@@ -56,7 +56,11 @@ stopping (on the rows on treatment).}
 
 \item{trunc}{Optional truncation percentile between 0 and 0.5.}
 
-\item{...}{Additional arguments passed to model fitting engines.}
+\item{...}{Additional arguments passed to model fitting engines.
+\code{subset}, \code{na.action}, \code{data}, \code{formula} and
+\code{family} are not allowed here (an error): \code{ipwtm()} chooses
+the rows each model is fitted on. To use part of the data, subset
+\code{data} before calling \code{ipwtm()}.}
 }
 \value{
 A list of class \code{"ipwtm"} containing:
