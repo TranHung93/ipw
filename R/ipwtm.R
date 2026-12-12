@@ -59,8 +59,17 @@
 #'   stopping (on the rows on treatment).
 #' @param data Data frame containing all required variables.
 #' @param corstr Correlation structure for GEE when \code{family = "gaussian"} (default: \code{"ar1"}).
+#'   The working correlation is defined on the visit number within each
+#'   subject (the rank of \code{timevar}), so the weights do not depend on how
+#'   time is coded. With time-varying covariates, a working correlation other
+#'   than independence can bias the mean model of the exposure (Pepe &
+#'   Anderson 1994), so \code{"independence"} is the safer choice.
 #' @param trunc Optional truncation percentile between 0 and 0.5.
 #' @param ... Additional arguments passed to model fitting engines.
+#'   \code{subset}, \code{na.action}, \code{data}, \code{formula} and
+#'   \code{family} are not allowed here (an error): \code{ipwtm()} chooses
+#'   the rows each model is fitted on. To use part of the data, subset
+#'   \code{data} before calling \code{ipwtm()}.
 #'
 #' @references
 #' Graffeo N., Latouche A., Geskus R.B. & Chevret S. (2018). Modeling time-varying
@@ -72,6 +81,11 @@
 #' \doi{10.18637/jss.v043.i13}.
 #'
 #' Austin, P.C. (2016). Variance estimation when using inverse probability of treatment weighting (IPTW) with survival analysis. \emph{Statistics in Medicine}, \bold{35}, 5642-5655. \doi{10.1002/sim.7084}.
+#'
+#' Pepe, M.S. & Anderson, G.L. (1994). A cautionary note on inference for
+#' marginal regression models with longitudinal data and general correlated
+#' response data. \emph{Communications in Statistics - Simulation and
+#' Computation}, \bold{23}(4), 939-951. \doi{10.1080/03610919408813210}.
 #'
 #' @return A list of class \code{"ipwtm"} containing:
 #' \item{ipw.weights}{Numeric vector of inverse probability weights in original row order.}
@@ -288,6 +302,7 @@ ipwtm <- function(
   # 2. Input Validation -----------------------------------------------------
   family <- match.arg(family)
   type <- match.arg(type)
+  .check_dots(list(...), "ipwtm")
 
   .validate_inputs(
     family      = family,
@@ -344,6 +359,12 @@ ipwtm <- function(
   )
 
   # 6. Cumulative Weights & Safety Checks -----------------------------------
+  # every model is fitted on the active rows (all rows for type "all" and
+  # for the gaussian family, which has no selection)
+  n_expected <- if (family == "gaussian") nrow(sorted_data) else sum(selvar == 1)
+  for (mod in list(res_engine$den_mod, res_engine$num_mod)) {
+    if (!is.null(mod)) .check_n_fitted(mod, n_expected, "ipwtm")
+  }
   weights_sorted <- res_engine$weights
   if (anyNA(weights_sorted) || any(is.infinite(weights_sorted))) {
     stop("Invalid IPW weights calculated (NA or Inf detected). ",
@@ -357,7 +378,8 @@ ipwtm <- function(
   call_repl <- list(
     data   = call_obj$data,
     id     = as.name(var_names$id),
-    waves  = as.name(var_names$timevar),
+    waves  = call("ave", as.name(var_names$timevar), as.name(var_names$id),
+                  FUN = quote(rank)),
     family = if (family == "binomial") call("binomial", link = link) else NULL
   )
   res_engine$num_mod <- .tidy_model_call(res_engine$num_mod, call_repl)
@@ -723,6 +745,13 @@ ipwtm <- function(
   id_col   <- var_names$id
   time_col <- var_names$timevar
 
+  # geeglm() uses 'waves' as the position of each row within its cluster
+  # (1, 2, ...) for the working correlation. Raw follow-up times made an AR(1)
+  # structure depend on how time is coded (with real-valued times the
+  # estimated correlation was 0), so pass the visit number: the rank of the
+  # time within the subject (rows are sorted by id and time).
+  visit <- stats::ave(data[[time_col]], data[[id_col]], FUN = rank)
+
   .fit_gee <- function(rhs_form) {
     form <- .build_model_formula(exp_col, rhs_form)
     mod <- do.call(geepack::geeglm, c(list(
@@ -730,7 +759,7 @@ ipwtm <- function(
       data    = data,
       id      = data[[id_col]],
       corstr  = corstr,
-      waves   = data[[time_col]]
+      waves   = visit
     ), dots))
     disp <- as.numeric(sqrt(summary(mod)$dispersion)[1])
     dens <- stats::dnorm(data[[exp_col]], mean = stats::predict(mod), sd = disp)

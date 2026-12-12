@@ -44,11 +44,24 @@ in future versions, and the methods are still being evaluated.
     `glm()` or counting-process `coxph()` model on the long data. Scores are
     summed within subject.
 
+  For a `glm()` model the bread uses the observed information, so the
+  sandwich is exact for any link, also when the marginal structural model is
+  misspecified. (Development versions before December 2026 used the expected
+  information, which with a non-canonical link and a misspecified model gave
+  standard errors that were too small; results for canonical links, `lm()`
+  and `coxph()` are unchanged.)
+
+  A list of `ipwpoint()` results only (e.g. treatment times censoring
+  weights for a point treatment) is supported too, and the MSM may be
+  fitted with weights proportional to the `ipw.weights` (a constant factor
+  does not change the result).
+
   Other cases (other families or links, truncated weights, smooth terms)
   give an error; use the bootstrap there. Checked against numerical
   derivatives of the estimating equations, `WeightIt::glm_weightit()` and
-  PSweight. With heavy-tailed weights no normal-theory interval is reliable,
-  whichever method gives the standard error (see `?ipwvcov`).
+  PSweight. With very skewed weights, normal-theory intervals can cover
+  poorly in finite samples, whichever method gives the standard error (see
+  `?ipwvcov`).
 * New `ipwdiag()`: diagnostic plots for the weights of `ipwpoint()` and
   `ipwtm()` (or a list of them whose weights multiply), in base graphics:
   overlap of the estimated exposure probabilities by exposure group
@@ -58,10 +71,16 @@ in future versions, and the methods are still being evaluated.
   in the weighted sample, and the sum expected for these weights), the
   share of the total weight held by the people with the
   largest weights (with the mean weight and Kish's effective sample size),
-  the tail of the weights with the Hill estimate of the tail index, and the
+  the tail of the weights with a Hill estimate, and the
   sensitivity of a marginal structural model's estimate (`lm()`, `glm()` or
   `coxph()`) to truncating the weights. The numbers behind every plot are
   returned. See "Checking the weights" in `vignette("ipw")`.
+  The Hill estimate, from a fixed top fraction of the weights, is a
+  descriptive measure of how heavy the top of the weight distribution is.
+  It is not a consistent tail-index estimate and says nothing about which
+  moments of the weights exist (bounded weights can give about 2), so
+  `print()` no longer warns about an infinite variance or missing third or
+  fourth moments, as development versions before December 2026 did.
 
 ## Changes
 
@@ -96,7 +115,37 @@ in future versions, and the methods are still being evaluated.
   as a factor or character is now used by its labels. With factor levels in
   the order `c("1", "0")` the probabilities of the two exposure values were
   swapped, giving **wrong weights**.
-* `ipwpoint()`: `denominator = ~ .` works again, as in ipw 1.2.1.1. In
+* `ipwpoint()`: `subset` passed through `...` fitted the exposure models on
+  the subset but still returned one weight per row of `data`, with the
+  fitted probabilities recycled: **wrong weights without an error**.
+  `ipwpoint()` and `ipwtm()` now stop when `...` contains `subset`,
+  `na.action`, `data`, `formula` or `family` (subset the data before the
+  call instead), and check that every exposure model was fitted on the
+  expected rows.
+* `ipwtm(family = "gaussian")`: **the weights change** when visit times are
+  not 1, 2, 3, ... within each subject. The raw follow-up times were passed
+  to `geepack::geeglm()` as `waves`, so the working correlation depended on
+  how time was coded: with real-valued times an AR(1) correlation was
+  estimated as exactly 0 (independence). The visit number within each
+  subject (the rank of `timevar`) is now used, so the weights no longer
+  change when time is rescaled or shifted. In a test with irregular visit
+  times the AR(1) correlation went from 0 to 0.80 and the weights changed
+  by factors of 0.41 to 4.5. Data with visits coded 1, 2, 3, ... give the
+  same weights as before. `?ipwtm` now notes that with time-varying
+  covariates a non-independence working correlation can bias the exposure
+  mean model (Pepe & Anderson 1994), so `corstr = "independence"` is the
+  safer choice; the default is unchanged.
+* `ipwpoint(trunc = )` with `estimand = "ATT"` or `"ATC"` (and a
+  categorical `"ATT"` with `focal`): the quantiles were taken over all
+  weights, so the focal group's weights of 1 could be clipped (with a rare
+  treatment, the treated got truncated ATT weights of about 0.06). Now the
+  quantiles are computed over the non-focal rows only, only those rows are
+  truncated, and the focal group keeps weights of 1 (`weights.trunc`
+  changes; `ipw.weights` and ATE/ATO truncation are unchanged). The
+  `"trunc"` plot of `ipwdiag()` does the same for binomial ATT/ATC weights.
+* `ipwpoint()`: `denominator = ~ .` works again, as in ipw 1.2.1.1. Because
+  `.` also takes the outcome and every other column of `data`, a message
+  lists the columns it uses. In
   `ipwtm()` a `.` is an error, because it would include the id, time and
   exposure columns.
 * `ipwtm()`, `family = "survival"`: `ties` passed through `...` to `coxph()`
@@ -109,7 +158,8 @@ in future versions, and the methods are still being evaluated.
 * Clearer errors instead of wrong results or obscure messages: duplicated
   `id`/`timevar` combinations in `ipwtm()`, `tstart >= timevar`, an exposure
   that takes one value, infinite values in model variables, a non-numeric
-  gaussian exposure, `den`/`num` above 1 in `ipwprobtm()`, missing or
+  gaussian exposure, missing, infinite or non-positive `den`/`num` in
+  `ipwprobtm()` (densities above 1 are allowed), missing or
   non-positive weights in `ipwplot()`. `tstartfun()` warns when follow-up
   times are <= -1.
 * The `ipwtm()` examples no longer call `graphics.off()`, which closed all of

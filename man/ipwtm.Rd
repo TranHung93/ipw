@@ -52,11 +52,20 @@ stopping (on the rows on treatment).}
 
 \item{data}{Data frame containing all required variables.}
 
-\item{corstr}{Correlation structure for GEE when \code{family = "gaussian"} (default: \code{"ar1"}).}
+\item{corstr}{Correlation structure for GEE when \code{family = "gaussian"} (default: \code{"ar1"}).
+The working correlation is defined on the visit number within each
+subject (the rank of \code{timevar}), so the weights do not depend on how
+time is coded. With time-varying covariates, a working correlation other
+than independence can bias the mean model of the exposure (Pepe &
+Anderson 1994), so \code{"independence"} is the safer choice.}
 
 \item{trunc}{Optional truncation percentile between 0 and 0.5.}
 
-\item{...}{Additional arguments passed to model fitting engines.}
+\item{...}{Additional arguments passed to model fitting engines.
+\code{subset}, \code{na.action}, \code{data}, \code{formula} and
+\code{family} are not allowed here (an error): \code{ipwtm()} chooses
+the rows each model is fitted on. To use part of the data, subset
+\code{data} before calling \code{ipwtm()}.}
 }
 \value{
 A list of class \code{"ipwtm"} containing:
@@ -292,6 +301,11 @@ Weighting. \emph{Journal of Statistical Software}, \bold{43}(13), 1-23.
 \doi{10.18637/jss.v043.i13}.
 
 Austin, P.C. (2016). Variance estimation when using inverse probability of treatment weighting (IPTW) with survival analysis. \emph{Statistics in Medicine}, \bold{35}, 5642-5655. \doi{10.1002/sim.7084}.
+
+Pepe, M.S. & Anderson, G.L. (1994). A cautionary note on inference for
+marginal regression models with longitudinal data and general correlated
+response data. \emph{Communications in Statistics - Simulation and
+Computation}, \bold{23}(4), 939-951. \doi{10.1080/03610919408813210}.
 }
 \keyword{htest}
 \keyword{models}

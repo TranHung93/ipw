@@ -157,6 +157,40 @@ test_that("Cox MSM with type = 'first' x 'cens' weights equals the numerical-Jac
   expect_equal(unname(V), unname(ref$V), tolerance = 1e-5)
 })
 
+test_that("ipwtm weights with a non-canonical glm MSM equal the exact sandwich (numDeriv)", {
+  skip_if_not_installed("numDeriv")
+  d <- tm_data(300, seed = 8)          # rows sorted by id and time
+  set.seed(9)
+  d$yb <- stats::rbinom(nrow(d), 1, stats::pnorm(-0.6 + 0.5 * d$B + 0.4 * d$l^2))
+  w <- ipwtm(exposure = B, family = "binomial", link = "logit", numerator = ~ Blag,
+             denominator = ~ Blag + l, id = id, tstart = tstart, timevar = time,
+             type = "all", data = d)
+  msm <- suppressWarnings(stats::glm(yb ~ B + l, family = stats::binomial(link = "probit"),
+                                     data = d, weights = w$ipw.weights))
+  X <- stats::model.matrix(~ B + l, d)
+  Zd <- stats::model.matrix(~ Blag + l, d)
+  Zn <- stats::model.matrix(~ Blag, d)
+  fam <- msm$family
+  kb <- ncol(X); kd <- ncol(Zd); kn <- ncol(Zn)
+  # type = "all": w_r = prod_{s <= r, same id} q_s(B_s) / p_s(B_s)
+  psi_rows <- function(theta) {
+    p <- stats::plogis(drop(Zd %*% theta[kb + seq_len(kd)]))
+    q <- stats::plogis(drop(Zn %*% theta[kb + kd + seq_len(kn)]))
+    lr <- log(ifelse(d$B == 1, q, 1 - q)) - log(ifelse(d$B == 1, p, 1 - p))
+    ww <- exp(stats::ave(lr, d$id, FUN = cumsum))
+    eta <- drop(X %*% theta[seq_len(kb)])
+    mu <- fam$linkinv(eta)
+    cbind(X * (ww * (d$yb - mu) * fam$mu.eta(eta) / fam$variance(mu)),
+          Zd * (d$B - p), Zn * (d$B - q))
+  }
+  theta <- c(stats::coef(msm), stats::coef(w$den.mod), stats::coef(w$num.mod))
+  expect_lt(max(abs(colSums(psi_rows(theta)))) / nrow(d), 1e-6)
+  A <- -numDeriv::jacobian(function(th) colSums(psi_rows(th)), theta)
+  B <- crossprod(rowsum(psi_rows(theta), d$id))
+  V <- (solve(A) %*% B %*% t(solve(A)))[seq_len(kb), seq_len(kb)]
+  expect_equal(unname(ipwvcov(w, msm)), unname(V), tolerance = 1e-6)
+})
+
 test_that("haartdat (subset): exposure x censoring weights and a Cox MSM", {
   data("haartdat", package = "ipw", envir = environment())
   # all 31 patients who died and 120 others, so that the brute-force risk
@@ -289,8 +323,9 @@ test_that("ipwvcov with ipwtm weights gives clear errors for unsupported input",
                                               weights = w$all$ipw.weights, ties = "breslow")),
                "strata\\(\\)")
   wp <- ipwpoint(B, "binomial", "logit", denominator = ~ l, data = d)
-  expect_error(ipwvcov(list(wp), stats::lm(y ~ B, data = d, weights = wp$ipw.weights)),
-               "needs at least one ipwtm\\(\\) result")
+  # a list of ipwpoint() results alone is supported (test-ipwvcov.R)
+  msm_p <- stats::lm(y ~ B, data = d, weights = wp$ipw.weights)
+  expect_equal(ipwvcov(list(wp), msm_p), ipwvcov(wp, msm_p))
   d2 <- d[d$id <= 80, ]
   w_other <- ipwtm(exposure = C, family = "binomial", link = "logit", denominator = ~ l,
                    id = id, timevar = time, type = "cens", data = d2)

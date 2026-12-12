@@ -10,13 +10,14 @@ ipwvcov(object, msm)
 \item{object}{Result of \code{\link{ipwpoint}} with \code{family = "binomial"}
 and \code{link = "logit"}; or result of \code{\link{ipwtm}} with
 \code{family = "binomial"} and \code{link = "logit"}; or a list of
-\code{ipwtm()} (and \code{ipwpoint()}) results whose weights multiply to
+\code{ipwtm()} and/or \code{ipwpoint()} results whose weights multiply to
 the weights of \code{msm}.}
 
 \item{msm}{Marginal structural model: an \code{lm}, \code{glm} or
-\code{coxph} fit with weights equal to \code{object$ipw.weights} (or their
-product for a list), on the same rows in the same order as the data given
-to \code{ipwpoint()} or \code{ipwtm()}.}
+\code{coxph} fit with weights equal (or proportional) to
+\code{object$ipw.weights} (or their product for a list), on the same rows
+in the same order as the data given to \code{ipwpoint()} or
+\code{ipwtm()}.}
 }
 \value{
 Variance-covariance matrix of the coefficients of \code{msm}, with
@@ -28,7 +29,7 @@ Variance-covariance matrix of the coefficients of \code{msm}, with
 and output may change in future versions, and the methods are still being
 evaluated. The bootstrap, re-estimating the weights in
 each bootstrap sample, remains the established alternative, especially
-with heavy-tailed weights.
+with very skewed weights.
 
 Variance-covariance matrix of the coefficients
 of a marginal structural model fitted with \code{lm()}, \code{glm()} or
@@ -53,20 +54,29 @@ the variance is \eqn{A^{-1} B A^{-T}} with \eqn{A = -\sum_i \partial
 \psi_i / \partial \theta} and \eqn{B = \sum_i \psi_i \psi_i^T}, evaluated
 at the estimates. The derivative of each weight with respect to the
 exposure-model coefficients is worked out for each estimand (ATE, ATT,
-ATC, ATO). The exposure models must use the logit link: the information
+ATC, ATO). The exposure models must use the logit link: their information
 matrices use the expected (Fisher) information, which equals the observed
-information, and so gives the exact sandwich, only for canonical links. For
-the marginal structural model any \code{glm()} link is accepted. With a
-non-canonical link (for example a log link for risk ratios) and a
-saturated model such as \code{y ~ a} for the binary exposure, the expected
-and observed information are exactly equal in any sample: the fitted mean
-in each exposure group is that group's weighted mean of \code{y}, so the
-extra term of the observed information, a weighted sum of residuals times
-a factor that is constant within each group, sums to zero within each
-group. For other models with a non-canonical link the two are
-asymptotically equivalent when the model is correctly specified.
+information only for canonical links. For the marginal structural model
+any \code{glm()} family and link is accepted, and its block of \eqn{A} is
+the observed information, \eqn{\sum_i w_i x_i x_i^T [\mu'(\eta_i)^2 /
+V(\mu_i) - (y_i - \mu_i) c'(\eta_i)]} with \eqn{c(\eta) = \mu'(\eta) /
+V(\mu(\eta))}, so the result is the exact sandwich for any link, whether
+or not the marginal structural model is correctly specified. For a
+canonical link (identity for \code{gaussian}, logit for \code{binomial},
+log for \code{poisson}) \eqn{c} is constant and the second term is zero;
+for the common non-canonical links \eqn{c'} is computed analytically, and
+for other links by a central difference in \eqn{\eta}.
 No small-sample correction is applied. Proportional rescaling of the
-weights does not change the result.
+weights does not change the result: \code{msm} may be fitted with weights
+proportional to \code{object$ipw.weights} (for example normalized to
+sum to \eqn{n}).
+
+\strong{Several point-treatment weights.} \code{object} can also be a
+list of \code{ipwpoint()} results whose \code{ipw.weights} multiply to the
+weights of \code{msm}, for example treatment weights times censoring
+weights for a point treatment. Each model is a separate parameter block,
+every row is one person, and a \code{coxph()} model must use
+right-censored data, as for a single \code{ipwpoint()} result.
 
 \strong{Cox models.} For a \code{coxph()} marginal structural model the
 weighted partial likelihood score is used as the estimating equation
@@ -130,23 +140,25 @@ truncation, made with this version of ipw; \code{msm} fitted with
 tied) on all rows of the long data, in the same order, with weights equal
 to the product of the weights in \code{object}.
 
-\strong{Heavy-tailed weights.} Cumulative weights can have a heavy right
-tail when some people have a very low probability of their observed
-exposure history (a near-violation of positivity). Normal-theory intervals
-are then unreliable whatever method gives the standard error, the
-bootstrap included. In simulations where treatment depended strongly on the
-confounder and on past treatment, the tail index of the final cumulative
-weights was about 2.3 (the weights have a finite variance, but not a
-finite third or fourth moment). The mean variance from \code{ipwvcov()}
-was then 0.84 to 0.93 times the true variance of the estimates (the
-standard error 3 to 8\% too small), and 95\% intervals covered 92 to 93\%
-of the time, with no trend towards 95\% between 300 and 4800 people. The
-cluster bootstrap did no better (variance ratio 0.86 to 1.00 on fewer data
-sets, coverage 90 to 95\%). With a tail index of about 3.9 the variance
-ratios were 1.05 (\code{ipwvcov()}) and 1.04 (bootstrap), and both
-covered 95.8\% and 96.5\% of the time. Check the weight distribution
-(\code{summary()}, \code{\link{ipwplot}} and the effective sample size
-\code{sum(w)^2 / sum(w^2)}) before trusting any standard error.
+\strong{Skewed weights.} Cumulative weights can be very skewed, with a few
+very large weights, when some people have a very low probability of their
+observed exposure history (a near-violation of positivity). In finite
+samples normal-theory intervals are then unreliable whatever method gives
+the standard error, the bootstrap included. In simulations where treatment
+depended strongly on the confounder and on past treatment (Hill estimate
+of the top 5\% of the final cumulative weights about 2.3, a descriptive
+measure of how heavy the top is; see \code{\link{ipwdiag}}), the mean
+variance from \code{ipwvcov()} was 0.84 to 0.93 times the true variance
+of the estimates (the standard error 3 to 8\% too small), and 95\%
+intervals covered 92 to 93\% of the time, with no trend towards 95\%
+between 300 and 4800 people. The cluster bootstrap did no better
+(variance ratio 0.86 to 1.00 on fewer data sets, coverage 90 to 95\%).
+With less skewed weights (Hill estimate about 3.9) the variance ratios
+were 1.05 (\code{ipwvcov()}) and 1.04 (bootstrap), and both covered
+95.8\% and 96.5\% of the time. Check the weight distribution
+(\code{summary()}, \code{\link{ipwdiag}}, \code{\link{ipwplot}} and the
+effective sample size \code{sum(w)^2 / sum(w^2)}) before trusting any
+standard error.
 
 Not supported, and an error: other exposure families or links, smooth terms
 (GAMs), truncated weights (truncation at estimated percentiles is not a
@@ -162,7 +174,12 @@ for long data, the cluster bootstrap that resamples subjects).
 
 This is the same kind of standard error as \code{vcov = "asympt"} in
 \code{WeightIt::glm_weightit()}; in the package tests the two agree for
-binary treatments. For Cox models, \code{ipwvcov()} agrees with a
+binary treatments with canonical-link or saturated marginal structural
+models. With a non-canonical link and a misspecified model they can
+differ: in a test with a log-link Gaussian model \code{y ~ a + v} whose
+mean depends on \eqn{v^2}, WeightIt 2.2.0 gave a standard error for \code{v}
+close to the one from the expected information, about half the
+numerical-Jacobian value that \code{ipwvcov()} matches. For Cox models, \code{ipwvcov()} agrees with a
 numerical Jacobian of the stacked estimating equations to about
 \eqn{10^{-7}}. From WeightIt 2.2.0 on,
 \code{WeightIt::coxph_weightit(vcov = "asympt")} agrees with

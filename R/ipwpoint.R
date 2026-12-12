@@ -67,6 +67,13 @@
 #'   \code{mgcv::gam}.
 #' @param data Data frame containing exposure and model covariates.
 #' @param trunc Optional truncation percentile between 0 and 0.5 (e.g., 0.01 for 1st/99th percentiles).
+#'   The weights are set to the \code{trunc} quantile where they are below it
+#'   and to the \code{1 - trunc} quantile where they are above it. For
+#'   \code{"ATE"} and \code{"ATO"} the quantiles are those of all weights. For
+#'   \code{"ATT"} and \code{"ATC"} (and a categorical \code{"ATT"} with
+#'   \code{focal}) the focal group keeps its weights of 1: the quantiles are
+#'   computed over the other people only, and only their weights are
+#'   truncated.
 #' @param estimand Target estimand. For a binomial exposure: \code{"ATE"} (default;
 #'   inverse probability weights), \code{"ATT"} (effect in the treated: treated
 #'   get weight 1, untreated \eqn{p/(1-p)}), \code{"ATC"} (effect in the
@@ -88,7 +95,11 @@
 #'   must be \code{NULL} otherwise; for a binomial exposure the focal group is
 #'   always the exposed (1).
 #' @param ... Additional arguments passed to model fitting functions (\code{glm},
-#'   \code{multinom}, \code{polr}, \code{glm.nb}, \code{gam}).
+#'   \code{multinom}, \code{polr}, \code{glm.nb}, \code{gam}). \code{subset},
+#'   \code{na.action}, \code{data}, \code{formula} and \code{family} are not
+#'   allowed here (an error): the models must be fitted on all rows of
+#'   \code{data}, because there is one weight per row. To use part of the
+#'   data, subset \code{data} before calling \code{ipwpoint()}.
 #'
 #' @return A list of class \code{"ipwpoint"} with attributes \code{"estimand"},
 #'   \code{"exposure"} (the name of the exposure column) and, for ATT and ATC
@@ -162,7 +173,8 @@
 #' }
 #'
 #' # Check the weights before trusting any standard error. These weights are
-#' # extreme (poor overlap): ipwdiag(temp) shows a tail index below 2. For
+#' # extreme (poor overlap): ipwdiag(temp) shows a few people holding much of
+#' # the total weight and a small effective sample size. For
 #' # standard errors that take the estimation of the weights into account
 #' # (ipwvcov(), M-estimation), see the example on well-behaved weights in
 #' # ?ipwvcov.
@@ -209,6 +221,7 @@ ipwpoint <- function(
 {
   call_obj <- match.call()
   dots <- list(...)
+  .check_dots(dots, "ipwpoint")
   estimand <- match.arg(estimand)
 
   # 1. Validate arguments ---------------------------------------------------
@@ -284,6 +297,16 @@ ipwpoint <- function(
          call. = FALSE)
   }
   .check_infinite(data, model_vars)
+  # '.' takes every other column of 'data', the outcome included: say which
+  dot_in <- c(denominator = "." %in% all.vars(denominator),
+              numerator = !is.null(numerator) && "." %in% all.vars(numerator))
+  if (any(dot_in)) {
+    message("ipwpoint(): '.' in the ", paste(names(dot_in)[dot_in], collapse = " and "),
+            " formula uses all columns of 'data' except the exposure: ",
+            paste(setdiff(names(data), exp_name), collapse = ", "),
+            ". This includes the outcome and any other column in 'data'; list the ",
+            "covariates instead if that is not intended.")
+  }
   if (family == "binomial" && (is.factor(exp_vec) || is.character(exp_vec))) {
     exp_vec <- .as_binary01(exp_vec)
     data <- as.data.frame(data)
@@ -366,6 +389,7 @@ ipwpoint <- function(
       sigma <- if (inherits(mod, "gam")) sqrt(mod$sig2) else stats::sd(stats::residuals(mod))
       dens <- stats::dnorm(exp_vec, mean = as.numeric(stats::predict(mod)), sd = sigma)
     }
+    .check_n_fitted(mod, nrow(data), "ipwpoint")
     mod <- .tidy_model_call(mod, list(
       data   = call_obj$data,
       family = switch(family,
@@ -402,9 +426,13 @@ ipwpoint <- function(
          "Check for near-zero denominator probabilities.", call. = FALSE)
   }
 
+  # ATT/ATC: the focal group keeps its weights of 1; only the other rows are
+  # truncated, at quantiles of their own weights
+  focal_rows <- if (categorical_att) as.character(exp_vec) == focal else
+    switch(estimand, ATT = exp_vec == 1, ATC = exp_vec == 0, NULL)
   res <- list(
     ipw.weights   = ipw_weights,
-    weights.trunc = if (!is.null(trunc)) .truncate_weights(ipw_weights, trunc) else NULL,
+    weights.trunc = if (!is.null(trunc)) .truncate_weights(ipw_weights, trunc, focal_rows) else NULL,
     call          = call_obj,
     num.mod       = num$model,
     den.mod       = den$model

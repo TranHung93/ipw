@@ -133,8 +133,8 @@ test_that("ipwvcov agrees with WeightIt::glm_weightit(vcov = 'asympt')", {
 })
 
 test_that("a log-link MSM (risk ratio) agrees with WeightIt::glm_weightit(vcov = 'asympt')", {
-  # Non-canonical MSM link: for the saturated model yb ~ a the expected and
-  # observed information are exactly equal, so the two must agree closely.
+  # Non-canonical MSM link: both packages use the observed information (for
+  # the saturated model yb ~ a it also equals the expected information).
   skip_if_not_installed("WeightIt")
   d <- vc_data()
   for (est in c("ATE", "ATT", "ATC", "ATO")) {
@@ -213,6 +213,117 @@ test_that("ipwvcov gives clear errors for unsupported input", {
                "smooth terms \\(GAM\\)")
 })
 
+# Independent reference for a glm() MSM with any family and link and ATE
+# weights from logistic models (optional numerator): the stacked estimating
+# equations written out from the formulas, summed, and differentiated with
+# numDeriv::jacobian() (Richardson extrapolation); meat from the per-person
+# contributions.
+jacobian_vcov <- function(y, X, a, Z, Zn = NULL, fam, theta_hat) {
+  kb <- ncol(X); ka <- ncol(Z); kg <- if (is.null(Zn)) 0 else ncol(Zn)
+  psi_rows <- function(theta) {
+    beta <- theta[seq_len(kb)]
+    p <- stats::plogis(drop(Z %*% theta[kb + seq_len(ka)]))
+    w <- 1 / ifelse(a == 1, p, 1 - p)
+    s_num <- NULL
+    if (kg > 0) {
+      q <- stats::plogis(drop(Zn %*% theta[kb + ka + seq_len(kg)]))
+      w <- w * ifelse(a == 1, q, 1 - q)
+      s_num <- Zn * (a - q)
+    }
+    eta <- drop(X %*% beta)
+    mu <- fam$linkinv(eta)
+    cbind(X * (w * (y - mu) * fam$mu.eta(eta) / fam$variance(mu)), Z * (a - p), s_num)
+  }
+  A <- -numDeriv::jacobian(function(th) colSums(psi_rows(th)), theta_hat)
+  Psi <- psi_rows(theta_hat)
+  V <- solve(A) %*% crossprod(Psi) %*% t(solve(A))
+  list(V = V[seq_len(kb), seq_len(kb)], score = colSums(Psi))
+}
+
+# Data of the review: Gaussian log-link MSM y ~ a + v whose true mean
+# depends on v^2 (misspecified), and binary outcomes for probit and log MSMs.
+noncanonical_data <- function() {
+  set.seed(1); n <- 2000
+  d <- data.frame(l = stats::rnorm(n)); d$v <- stats::runif(n, -2, 2)
+  d$a <- stats::rbinom(n, 1, stats::plogis(-0.3 + 0.8 * d$l + 0.4 * d$v))
+  d$y <- exp(0.5 + 0.3 * d$a + 0.4 * d$v^2 + 0.3 * d$l) * stats::rgamma(n, 4, 4)
+  d$yb <- stats::rbinom(n, 1, pmin(0.9, exp(-1.6 + 0.3 * d$a + 0.15 * d$v^2 + 0.2 * d$l)))
+  d
+}
+
+test_that("non-canonical glm MSMs equal the exact sandwich (numDeriv Jacobian)", {
+  skip_if_not_installed("numDeriv")
+  d <- noncanonical_data()
+  w <- ipwpoint(a, "binomial", "logit", numerator = ~ 1, denominator = ~ l + v, data = d)
+  Z <- stats::model.matrix(~ l + v, d)
+  Zn <- matrix(1, nrow(d), 1)
+  X <- stats::model.matrix(~ a + v, d)
+  # tight convergence, so that the reference's estimating equations are solved
+  ctl <- stats::glm.control(epsilon = 1e-14, maxit = 100)
+  fits <- list(
+    gaussian_log = stats::glm(y ~ a + v, family = stats::gaussian(link = "log"), data = d,
+                              weights = w$ipw.weights, start = c(1, 0, 0), control = ctl),
+    probit = suppressWarnings(stats::glm(yb ~ a + v, family = stats::binomial(link = "probit"),
+                                         data = d, weights = w$ipw.weights, control = ctl)),
+    binomial_log = suppressWarnings(stats::glm(yb ~ a + v, family = stats::binomial(link = "log"),
+                                               data = d, weights = w$ipw.weights,
+                                               start = c(-1.5, 0, 0), control = ctl)))
+  for (nm in names(fits)) {
+    msm <- fits[[nm]]
+    expect_true(msm$converged, label = nm)
+    theta <- c(stats::coef(msm), stats::coef(w$den.mod), stats::coef(w$num.mod))
+    ref <- jacobian_vcov(msm$y, X, d$a, Z, Zn, msm$family, theta)
+    expect_lt(max(abs(ref$score)) / nrow(d), 1e-6)
+    expect_equal(unname(ipwvcov(w, msm)), unname(ref$V), tolerance = 1e-6, label = nm)
+  }
+})
+
+test_that("for canonical links the MSM bread is unchanged (expected information)", {
+  d <- vc_data()
+  w <- ipwpoint(a, "binomial", "logit", denominator = ~ l + v, data = d)
+  d$cnt <- stats::rpois(nrow(d), exp(0.2 + 0.3 * d$a + 0.2 * d$l))
+  fits <- list(
+    lm = stats::lm(y ~ a + l, data = d, weights = w$ipw.weights),
+    identity = stats::glm(y ~ a + l, data = d, weights = w$ipw.weights),
+    logit = suppressWarnings(stats::glm(yb ~ a + l, data = d, weights = w$ipw.weights,
+                                        family = stats::binomial)),
+    poisson = suppressWarnings(stats::glm(cnt ~ a + l, data = d, weights = w$ipw.weights,
+                                          family = stats::poisson)))
+  for (nm in names(fits)) {
+    msm <- fits[[nm]]
+    X <- stats::model.matrix(msm)
+    if (inherits(msm, "glm")) {
+      mu_eta <- msm$family$mu.eta(msm$linear.predictors)
+      var_mu <- msm$family$variance(msm$fitted.values)
+    } else {
+      mu_eta <- var_mu <- rep(1, nrow(X))
+    }
+    expected <- crossprod(X * (w$ipw.weights * mu_eta^2 / var_mu), X)
+    expect_identical(ipw:::.glm_msm_parts(msm, w$ipw.weights, X)$A, expected, label = nm)
+  }
+})
+
+test_that("c'(eta) of the written-out links agrees with a numerical derivative", {
+  skip_if_not_installed("numDeriv")
+  eta_for <- list(log = c(-3, -1.2, -0.3), probit = c(-2, 0.1, 1.5),
+                  cloglog = c(-2, 0.1, 1), identity = c(0.5, 2, 7))
+  fams <- list(stats::binomial("log"), stats::quasibinomial("log"), stats::binomial("probit"),
+               stats::binomial("cloglog"), stats::gaussian("log"), stats::Gamma("log"),
+               stats::poisson("identity"))
+  for (fam in fams) {
+    eta <- eta_for[[fam$link]]
+    cfun <- function(e) fam$mu.eta(e) / fam$variance(fam$linkinv(e))
+    num <- vapply(eta, function(e) numDeriv::grad(cfun, e), numeric(1))
+    expect_equal(ipw:::.dc_deta(fam, eta), num, tolerance = 1e-7,
+                 label = paste(fam$family, fam$link))
+  }
+  # a family/link without a written-out derivative uses the central difference
+  fam <- stats::Gamma("identity")
+  expect_equal(ipw:::.dc_deta(fam, c(0.5, 2)), -2 / c(0.5, 2)^3, tolerance = 1e-8)
+  expect_true(ipw:::.is_canonical_link(stats::quasipoisson()))
+  expect_false(ipw:::.is_canonical_link(stats::quasi(link = "log", variance = "mu")))
+})
+
 test_that("simulation: 95% intervals from ipwvcov cover the ATE about 95% of the time", {
   skip_on_cran()
   set.seed(2024)
@@ -229,4 +340,52 @@ test_that("simulation: 95% intervals from ipwvcov cover the ATE about 95% of the
   })
   expect_gt(mean(covered), 0.92)
   expect_lt(mean(covered), 0.98)
+})
+
+test_that("weights proportional to ipw.weights give the same variance", {
+  d <- vc_data()
+  w <- ipwpoint(a, "binomial", "logit", numerator = ~ 1, denominator = ~ l + v, data = d)
+  ref <- ipwvcov(w, stats::lm(y ~ a + l, data = d, weights = w$ipw.weights))
+  ws <- w$ipw.weights * 2.5
+  expect_equal(ipwvcov(w, stats::lm(y ~ a + l, data = d, weights = ws)), ref, tolerance = 1e-10)
+  refb <- ipwvcov(w, suppressWarnings(stats::glm(yb ~ a, data = d, weights = w$ipw.weights,
+                                                 family = stats::binomial(link = "log"))))
+  expect_equal(ipwvcov(w, suppressWarnings(stats::glm(yb ~ a, data = d, family = stats::binomial(link = "log"),
+                                                      weights = w$ipw.weights / mean(w$ipw.weights)))),
+               refb, tolerance = 1e-8)
+  # not proportional: still an error
+  expect_error(ipwvcov(w, stats::lm(y ~ a, data = d, weights = w$ipw.weights + 1)),
+               "must equal object\\$ipw.weights \\(or be proportional")
+})
+
+test_that("a list of ipwpoint() results (treatment x censoring) equals the numDeriv sandwich", {
+  skip_if_not_installed("numDeriv")
+  d <- vc_data(1000, seed = 14)
+  set.seed(15)
+  d$obs <- stats::rbinom(nrow(d), 1, stats::plogis(1.5 - 0.5 * d$l + 0.4 * d$a))
+  wa <- ipwpoint(a, "binomial", "logit", numerator = ~ 1, denominator = ~ l + v, data = d)
+  wc <- ipwpoint(obs, "binomial", "logit", numerator = ~ a, denominator = ~ a + l, data = d)
+  # the comparison is of the variance formula: everyone keeps the outcome
+  msm <- stats::lm(y ~ a, data = d, weights = wa$ipw.weights * wc$ipw.weights)
+  V <- ipwvcov(list(wa, wc), msm)
+  X <- stats::model.matrix(~ a, d)
+  Za <- stats::model.matrix(~ l + v, d); Zc <- stats::model.matrix(~ a + l, d)
+  one <- matrix(1, nrow(d), 1)
+  kb <- 2
+  psi <- function(th) {
+    p <- stats::plogis(drop(Za %*% th[3:5])); q <- stats::plogis(th[6])
+    pc <- stats::plogis(drop(Zc %*% th[7:9])); qc <- stats::plogis(th[10] + th[11] * d$a)
+    w <- ifelse(d$a == 1, q / p, (1 - q) / (1 - p)) *
+      ifelse(d$obs == 1, qc / pc, (1 - qc) / (1 - pc))
+    cbind(X * (w * (d$y - drop(X %*% th[1:2]))), Za * (d$a - p), one * (d$a - q),
+          Zc * (d$obs - pc), cbind(1, d$a) * (d$obs - qc))
+  }
+  th <- c(stats::coef(msm), stats::coef(wa$den.mod), stats::coef(wa$num.mod),
+          stats::coef(wc$den.mod), stats::coef(wc$num.mod))
+  A <- -numDeriv::jacobian(function(t) colSums(psi(t)), th)
+  ref <- (solve(A) %*% crossprod(psi(th)) %*% t(solve(A)))[1:2, 1:2]
+  expect_equal(unname(V), unname(ref), tolerance = 1e-6)
+  # a list with one ipwpoint() result equals the result itself
+  msm1 <- stats::lm(y ~ a, data = d, weights = wa$ipw.weights)
+  expect_equal(ipwvcov(list(wa), msm1), ipwvcov(wa, msm1))
 })

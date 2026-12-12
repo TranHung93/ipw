@@ -76,20 +76,27 @@
 #' \item{\code{"tail"}}{For the largest \code{top} fraction of the weights
 #'   (the same weights as for \code{"share"}), the log of the rank divided by
 #'   \code{n} (the empirical probability of a weight at least this large)
-#'   against the log of the weight. A Pareto-type tail,
-#'   \eqn{P(W > x) \propto x^{-\alpha}}, gives a straight line with slope
-#'   \eqn{-\alpha}. The Hill estimate of the tail index uses the \eqn{k}
-#'   largest weights \eqn{w_{(1)} \ge \dots \ge w_{(k)}}:
+#'   against the log of the weight. A straight line means a Pareto-type top
+#'   of the distribution, \eqn{P(W > x) \propto x^{-\alpha}} with slope
+#'   \eqn{-\alpha}; a curve that bends down means a lighter top. The Hill
+#'   estimate uses the \eqn{k} largest weights
+#'   \eqn{w_{(1)} \ge \dots \ge w_{(k)}}:
 #'   \eqn{\hat\alpha = 1 / \{k^{-1} \sum_{i=1}^{k} \log(w_{(i)} / w_{(k+1)})\}},
 #'   with \eqn{k} = \code{floor(top * n)}; its line is drawn. At least 20
 #'   weights are needed in the tail, otherwise the plot is skipped with a
-#'   message. \eqn{\alpha < 2} means that the weights have an infinite
-#'   variance. With \eqn{\alpha} between 2 and 4 the variance is finite but
-#'   the third or fourth moment is not, and normal-theory confidence
-#'   intervals, with standard errors from \code{\link{ipwvcov}} and from the
-#'   bootstrap alike, can be too narrow (see "Heavy-tailed weights" in
-#'   \code{\link{ipwvcov}} and in the article "ipw and WeightIt" on the
-#'   package website). The summary warns when \eqn{\hat\alpha < 4}.}
+#'   message. \eqn{\hat\alpha} is a descriptive measure of how heavy the top
+#'   of the weight distribution is (smaller is heavier): it is computed from
+#'   a fixed fraction of the weights, so it is not a consistent estimate of a
+#'   tail index and says nothing about which moments of the weights exist.
+#'   Bounded weights, which have all moments, can give values around 2 at
+#'   every sample size (for example, logistic weights with a uniform
+#'   confounder and a largest weight of about 20), and weights from logistic
+#'   models with normally distributed confounders have all moments too. Use it, with the share of the total
+#'   weight and the effective sample size, to compare weights (for example
+#'   before and after changing the exposure model) and to spot a few very
+#'   large weights; in simulations, confidence intervals had poor coverage
+#'   when the weights were very skewed (see "Skewed weights" in
+#'   \code{\link{ipwvcov}}).}
 #' \item{\code{"trunc"}}{Needs \code{msm}. For each level \eqn{q} in
 #'   \code{trunc} the weights are truncated at their \eqn{q} and \eqn{1 - q}
 #'   quantiles, exactly as \code{ipwpoint()} and \code{ipwtm()} do with their
@@ -109,9 +116,14 @@
 #'   id is used). Truncation at estimated quantiles is not accounted for;
 #'   for proper intervals with truncated weights use the bootstrap,
 #'   re-estimating and truncating the weights in each sample (section 5 of
-#'   \code{vignette("ipw")}). With a list of weight objects the product of
-#'   the weights is truncated, which differs from truncating each set of
-#'   weights with its own \code{trunc} argument.}
+#'   \code{vignette("ipw")}). For ATT and ATC weights from one
+#'   \code{ipwpoint()} result with a binomial exposure, the focal group keeps
+#'   its weights of 1 and only the other people's weights are truncated, at
+#'   quantiles of their own weights, as \code{ipwpoint(trunc = )} does. For
+#'   a categorical \code{"ATT"} (with \code{focal}) all weights are
+#'   truncated here, unlike in \code{ipwpoint()}. With a list of weight
+#'   objects the product of the weights is truncated, which differs from
+#'   truncating each set of weights with its own \code{trunc} argument.}
 #' }
 #'
 #' Covariate balance is checked with the cobalt package (see "Covariate
@@ -380,17 +392,9 @@ print.ipwdiag <- function(x, digits = 3, ...) {
     cat(sprintf("Kish ESS:   %.1f (%.1f%% of n)\n", sh[["ess"]], 100 * sh[["ess.fraction"]]))
   }
   if (!is.null(s$tail)) {
-    cat(sprintf("Tail index: %s (Hill estimate from the largest %d weights)\n",
-                format(s$tail[["alpha"]], digits = digits), as.integer(s$tail[["k"]])))
-    if (s$tail[["alpha"]] < 2) {
-      cat("            Warning: tail index < 2: the weights have an infinite variance;\n",
-          "            no normal-theory interval can be trusted (see ?ipwvcov,\n",
-          "            \"Heavy-tailed weights\").\n", sep = "")
-    } else if (s$tail[["alpha"]] < 4) {
-      cat("            Warning: tail index < 4: normal-theory intervals (ipwvcov() and\n",
-          "            the bootstrap alike) can be too narrow (see ?ipwvcov,\n",
-          "            \"Heavy-tailed weights\").\n", sep = "")
-    }
+    cat(sprintf("Tail:       Hill estimate %s from the largest %d weights (descriptive;\n",
+                format(s$tail[["alpha"]], digits = digits), as.integer(s$tail[["k"]])),
+        "            smaller means a heavier top of the weight distribution)\n", sep = "")
   }
   if (!is.null(s$weights)) {
     tab <- s$weights
@@ -464,8 +468,20 @@ print.ipwdiag <- function(x, digits = 3, ...) {
     final <- w
     unit <- "people"
   }
+  # ATT/ATC weights of one ipwpoint() result with a binomial exposure model:
+  # the focal group (weight 1), which truncation leaves unchanged, as in
+  # ipwpoint(trunc = )
+  focal_rows <- NULL
+  if (length(objects) == 1 && inherits(object, "ipwpoint") &&
+      isTRUE(attr(object, "estimand") %in% c("ATT", "ATC"))) {
+    mod <- object$den.mod
+    if (is.list(mod) && identical(mod$family$family, "binomial") &&
+        length(mod$y) == N) {
+      focal_rows <- as.numeric(mod$y) == if (attr(object, "estimand") == "ATT") 1 else 0
+    }
+  }
   list(rows = w, final = final, id = id, first = objects[[1]], unit = unit,
-       n.objects = length(objects))
+       n.objects = length(objects), focal.rows = focal_rows)
 }
 
 # ---- Overlap -----------------------------------------------------------------
@@ -709,7 +725,7 @@ print.ipwdiag <- function(x, digits = 3, ...) {
   }
 }
 
-# ---- Tail index -----------------------------------------------------------------
+# ---- Tail (Hill estimate, descriptive) --------------------------------------------
 
 .hill <- function(w, k) {
   ws <- sort(w, decreasing = TRUE)
@@ -745,8 +761,7 @@ print.ipwdiag <- function(x, digits = 3, ...) {
                  xlab = "log(weight)", ylab = "log(rank / n)",
                  main = sprintf("Tail of the weights (top %g%%)", 100 * top))
   graphics::abline(tl$intercept, tl$slope, lty = 2, lwd = 1.5)
-  .inner_text(c(sprintf("Hill tail index %.2f (dashed line)", tl$alpha),
-                 if (tl$alpha < 4) "< 4: intervals may be too narrow"), side = 3)
+  .inner_text(sprintf("Hill estimate %.2f (dashed line)", tl$alpha), side = 3)
 }
 
 # ---- Truncation sensitivity ---------------------------------------------------
@@ -794,7 +809,7 @@ print.ipwdiag <- function(x, digits = 3, ...) {
   }
 
   rows <- lapply(trunc, function(q) {
-    wq <- .truncate_weights(wt$rows, q)
+    wq <- .truncate_weights(wt$rows, q, wt$focal.rows)
     fit <- .refit_msm(msm, c(list(weights = wq), extra), caller)
     if (is_cox) {
       v <- fit$var

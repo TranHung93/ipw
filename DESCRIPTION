@@ -15,6 +15,7 @@ Suggests:
     knitr,
     rmarkdown,
     mgcv,
+    numDeriv,
     nlme,
     survey,
     boot,

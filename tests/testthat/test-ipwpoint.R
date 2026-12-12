@@ -241,3 +241,43 @@ test_that("ipwpoint gives unstabilized weights for multinomial and ordinal expos
   p_obs_o <- probs_o[cbind(seq_len(n), match(as.character(d$ao), colnames(probs_o)))]
   expect_equal(unname(res_o$ipw.weights), unname(1 / p_obs_o))
 })
+
+test_that("subset, na.action, data, formula or family in '...' is an error", {
+  set.seed(1); n <- 400
+  d <- data.frame(l = rnorm(n)); d$a <- rbinom(n, 1, plogis(0.8 * d$l))
+  d$v <- rbinom(n, 1, 0.5)
+  # used to return 400 weights from a model fitted on about 188 rows
+  expect_error(ipwpoint(a, "binomial", "logit", denominator = ~ l, data = d,
+                        subset = d$v == 1),
+               "'subset' cannot be passed to ipwpoint\\(\\).*subset the data before")
+  expect_error(ipwpoint(a, "binomial", "logit", denominator = ~ l, data = d,
+                        na.action = stats::na.omit), "'na.action' cannot be passed")
+  expect_error(ipwpoint(a, "binomial", "logit", denominator = ~ l, data = d,
+                        formula = a ~ l), "'formula' cannot be passed")
+  # a partial name that R would match to subset
+  expect_error(ipwpoint(a, "binomial", "logit", denominator = ~ l, data = d,
+                        subs = d$v == 1), "'subs' cannot be passed")
+  # subsetting the data first works, and other arguments still pass through
+  w <- ipwpoint(a, "binomial", "logit", denominator = ~ l, data = d[d$v == 1, ],
+                control = stats::glm.control(maxit = 50))
+  expect_length(w$ipw.weights, sum(d$v == 1))
+})
+
+test_that("denominator = ~ . gives a message listing the columns it uses", {
+  set.seed(9)
+  d <- data.frame(a = rbinom(100, 1, 0.5), l = rnorm(100), y = rnorm(100))
+  expect_message(ipwpoint(a, "binomial", "logit", denominator = ~ ., data = d),
+                 "'\\.' in the denominator formula uses .*: l, y\\. This includes the outcome")
+  expect_message(ipwpoint(a, "binomial", "logit", numerator = ~ ., denominator = ~ l, data = d),
+                 "numerator formula")
+  expect_no_message(ipwpoint(a, "binomial", "logit", denominator = ~ l, data = d))
+})
+
+test_that("a model fitted on fewer rows than the data is an error", {
+  set.seed(2)
+  d <- data.frame(l = rnorm(50)); d$a <- rbinom(50, 1, 0.5)
+  mod <- glm(a ~ l, family = binomial, data = d[1:40, ])
+  expect_error(ipw:::.check_n_fitted(mod, 50, "ipwpoint"),
+               "fitted on 40 rows, but 50 were expected.*subset the data before")
+  expect_silent(ipw:::.check_n_fitted(mod, 40, "ipwpoint"))
+})

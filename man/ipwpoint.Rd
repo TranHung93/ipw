@@ -45,7 +45,14 @@ for the binomial, gaussian and poisson families; the model is then fitted with
 
 \item{data}{Data frame containing exposure and model covariates.}
 
-\item{trunc}{Optional truncation percentile between 0 and 0.5 (e.g., 0.01 for 1st/99th percentiles).}
+\item{trunc}{Optional truncation percentile between 0 and 0.5 (e.g., 0.01 for 1st/99th percentiles).
+The weights are set to the \code{trunc} quantile where they are below it
+and to the \code{1 - trunc} quantile where they are above it. For
+\code{"ATE"} and \code{"ATO"} the quantiles are those of all weights. For
+\code{"ATT"} and \code{"ATC"} (and a categorical \code{"ATT"} with
+\code{focal}) the focal group keeps its weights of 1: the quantiles are
+computed over the other people only, and only their weights are
+truncated.}
 
 \item{estimand}{Target estimand. For a binomial exposure: \code{"ATE"} (default;
 inverse probability weights), \code{"ATT"} (effect in the treated: treated
@@ -70,7 +77,11 @@ must be \code{NULL} otherwise; for a binomial exposure the focal group is
 always the exposed (1).}
 
 \item{...}{Additional arguments passed to model fitting functions (\code{glm},
-\code{multinom}, \code{polr}, \code{glm.nb}, \code{gam}).}
+\code{multinom}, \code{polr}, \code{glm.nb}, \code{gam}). \code{subset},
+\code{na.action}, \code{data}, \code{formula} and \code{family} are not
+allowed here (an error): the models must be fitted on all rows of
+\code{data}, because there is one weight per row. To use part of the
+data, subset \code{data} before calling \code{ipwpoint()}.}
 }
 \value{
 A list of class \code{"ipwpoint"} with attributes \code{"estimand"},
@@ -172,7 +183,8 @@ if (requireNamespace("survey", quietly = TRUE)) {
 }
 
 # Check the weights before trusting any standard error. These weights are
-# extreme (poor overlap): ipwdiag(temp) shows a tail index below 2. For
+# extreme (poor overlap): ipwdiag(temp) shows a few people holding much of
+# the total weight and a small effective sample size. For
 # standard errors that take the estimation of the weights into account
 # (ipwvcov(), M-estimation), see the example on well-behaved weights in
 # ?ipwvcov.
