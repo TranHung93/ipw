@@ -134,7 +134,14 @@ for the binomial, gaussian and poisson families; the model is then fitted with
 
 
 <dt id="arg-trunc">trunc<a class="anchor" aria-label="anchor" href="#arg-trunc"></a></dt>
-<dd><p>Optional truncation percentile between 0 and 0.5 (e.g., 0.01 for 1st/99th percentiles).</p></dd>
+<dd><p>Optional truncation percentile between 0 and 0.5 (e.g., 0.01 for 1st/99th percentiles).
+The weights are set to the <code>trunc</code> quantile where they are below it
+and to the <code>1 - trunc</code> quantile where they are above it. For
+<code>"ATE"</code> and <code>"ATO"</code> the quantiles are those of all weights. For
+<code>"ATT"</code> and <code>"ATC"</code> (and a categorical <code>"ATT"</code> with
+<code>focal</code>) the focal group keeps its weights of 1: the quantiles are
+computed over the other people only, and only their weights are
+truncated.</p></dd>
 
 
 <dt id="arg-estimand">estimand<a class="anchor" aria-label="anchor" href="#arg-estimand"></a></dt>
@@ -165,7 +172,11 @@ always the exposed (1).</p></dd>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to model fitting functions (<code>glm</code>,
-<code>multinom</code>, <code>polr</code>, <code>glm.nb</code>, <code>gam</code>).</p></dd>
+<code>multinom</code>, <code>polr</code>, <code>glm.nb</code>, <code>gam</code>). <code>subset</code>,
+<code>na.action</code>, <code>data</code>, <code>formula</code> and <code>family</code> are not
+allowed here (an error): the models must be fitted on all rows of
+<code>data</code>, because there is one weight per row. To use part of the
+data, subset <code>data</code> before calling <code>ipwpoint()</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -524,7 +535,8 @@ truncation (<code>trunc</code>) or overlap weights (<code>estimand = "ATO"</code
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Check the weights before trusting any standard error. These weights are</span></span></span>
-<span class="r-in"><span><span class="co"># extreme (poor overlap): ipwdiag(temp) shows a tail index below 2. For</span></span></span>
+<span class="r-in"><span><span class="co"># extreme (poor overlap): ipwdiag(temp) shows a few people holding much of</span></span></span>
+<span class="r-in"><span><span class="co"># the total weight and a small effective sample size. For</span></span></span>
 <span class="r-in"><span><span class="co"># standard errors that take the estimation of the weights into account</span></span></span>
 <span class="r-in"><span><span class="co"># (ipwvcov(), M-estimation), see the example on well-behaved weights in</span></span></span>
 <span class="r-in"><span><span class="co"># ?ipwvcov.</span></span></span>

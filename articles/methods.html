@@ -730,32 +730,35 @@ weighted MSM treat the weights as known. Estimating the weights usually
 <em>reduces</em> the variance of an ATE estimate, so these standard
 errors are conservative for the ATE, but for the ATT, ATC and ATO they
 can be too small. The stacked estimating equations account for this
-exactly (asymptotically) and need no resampling. The bread uses expected
-(Fisher) information. For canonical links (logit, gaussian identity)
-this equals the observed information, so the sandwich is exact; for
-other links the two are only asymptotically equivalent, and in the tests
-a probit or cloglog exposure model gave standard errors up to 2% away
-from the exact (numerical-Jacobian) sandwich. <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>
-therefore requires logistic exposure models. For the marginal structural
-model any <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> link is accepted. For a saturated model
-such as <code>y ~ a</code> with a binary exposure, the expected and
-observed information are exactly equal in any sample, whatever the link:
-the fitted mean in each exposure group is that group’s weighted mean of
-<code>y</code>, so the extra term of the observed information,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub><msubsup><mi>X</mi><mi>i</mi><mi>T</mi></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>c</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>η</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum_i w_i X_i X_i^T (y_i - \mu_i)\, c(\eta_i)</annotation></semantics></math>
-with
+exactly (asymptotically) and need no resampling. The blocks of the
+exposure models use expected (Fisher) information. For canonical links
+(logit) this equals the observed information, so the sandwich is exact;
+for other links the two are only asymptotically equivalent, and in the
+tests a probit or cloglog exposure model gave standard errors up to 2%
+away from the exact (numerical-Jacobian) sandwich.
+<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> therefore requires logistic exposure models. For
+the marginal structural model any <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> family and link is
+accepted, and its block is the observed information,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>β</mi><mi>β</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub><msubsup><mi>X</mi><mi>i</mi><mi>T</mi></msubsup><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mfrac><mrow><msup><mi>μ</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>η</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mi>V</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mi>c</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>η</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi>μ</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+A_{\beta\beta} = \sum_i w_i X_i X_i^T \Big[\frac{\mu'(\eta_i)^2}{V(\mu_i)} -
+(y_i - \mu_i)\, c'(\eta_i)\Big], \qquad c(\eta) = \frac{\mu'(\eta)}{V(\mu(\eta))},
+</annotation></semantics></math></p>
+<p>so the sandwich is exact for any link, also when the MSM is
+misspecified, which is when a sandwich is needed. For a canonical link
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
-the derivative of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mi>μ</mi><mi>/</mi><mi>d</mi><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(d\mu/d\eta)/V(\mu)</annotation></semantics></math>
-with respect to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
-sums to zero within each group, where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\eta_i</annotation></semantics></math>
-and hence
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>η</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c(\eta_i)</annotation></semantics></math>
-are constant. For other MSMs with a non-canonical link (for example a
-log link with covariates) the two are asymptotically equivalent when the
-model is correctly specified. Dispersion parameters cancel. No
+is constant and the second term is zero. For the common non-canonical
+links (log, probit and cloglog for <code>binomial</code>, log for
+<code>gaussian</code> and <code>Gamma</code>, identity for
+<code>poisson</code>)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>c</mi><mo>′</mo></msup><annotation encoding="application/x-tex">c'</annotation></semantics></math>
+is written out; for other links it is a central difference in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>.
+(ipw 1.4.0 development versions before December 2026 used the expected
+information here too. With a log-link Gaussian MSM
+<code>y ~ a + v</code> whose true mean depends on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>v</mi><mn>2</mn></msup><annotation encoding="application/x-tex">v^2</annotation></semantics></math>,
+that gave a mean standard error for <code>v</code> about half the
+empirical standard deviation.) Dispersion parameters cancel. No
 small-sample correction is applied. The package tests compare the result
 with a numerical Jacobian of the stacked equations and with
 <code>glm_weightit(vcov = "asympt")</code> from the WeightIt
@@ -904,32 +907,25 @@ the same, and an MSM fitted on the long data with one parameter per
 non-last row (so that only the last rows carry information) has the same
 coefficients and variance as WeightIt’s person-level model (agreement
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>).</p>
-<p><strong>Heavy-tailed weights.</strong> Cumulative weights are
-products of many factors. When some people have a very low probability
-of their observed exposure history (a near-violation of positivity), the
-weights have a heavy right tail: P(W &gt; x) falls off like
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mrow><mi>−</mi><mi>γ</mi></mrow></msup><annotation encoding="application/x-tex">x^{-\gamma}</annotation></semantics></math>
-for a tail index
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>.
-The weighted estimating equations then have a finite variance only if
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma &gt; 2</annotation></semantics></math>.
-The usual normal approximation also relies on a finite third moment
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>&gt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\gamma &gt; 3</annotation></semantics></math>),
-and estimating the variance well, from the sandwich or from the
-bootstrap, relies on a finite fourth moment
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>&gt;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\gamma &gt; 4</annotation></semantics></math>).</p>
+<p><strong>Skewed weights.</strong> Cumulative weights are products of
+many factors. When some people have a very low probability of their
+observed exposure history (a near-violation of positivity), a few people
+get very large weights. In finite samples the weighted estimate is then
+driven by those few people, and its distribution is skewed, so a
+normal-theory interval can cover poorly even when its standard error is
+right on average.</p>
 <p>Simulations with individual visit times (see the comparison article)
-estimated
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
-with the Hill estimator on the top 5% of the final cumulative weights.
-The more strongly treatment depended on the confounder and on the
-previous treatment, the smaller the tail index: about 3.9, 2.8 and 2.3
-in three scenarios. Coverage of 95% intervals from
-<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> followed the tail index: 95.8%, 93.4 to 94.6% and
-91.6 to 93.2%. On the variance scale, the mean estimated variance from
+described the top of the final cumulative weights with the Hill estimate
+on the top 5% (a descriptive measure of how heavy the top is, not an
+estimate of which moments exist). The more strongly treatment depended
+on the confounder and on the previous treatment, the more skewed the
+weights: the Hill estimate was about 3.9, 2.8 and 2.3 in three
+scenarios. Coverage of 95% intervals from <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> fell as
+the weights became more skewed: 95.8%, 93.4 to 94.6% and 91.6 to 93.2%.
+On the variance scale, the mean estimated variance from
 <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> was 1.05 times the empirical variance of the
 estimates in the moderate scenario, but 0.89 to 0.90 and 0.84 to 0.93
-times it in the two heavy-tailed ones (relative error in the model-based
+times it in the two more skewed ones (relative error in the model-based
 standard error -8 to -3%, MCSE 2 to 4 points). Neither the variance
 ratio nor the coverage improved between 300 and 4800 people, while the
 largest weight kept growing with <em>n</em>. The cluster bootstrap did
@@ -1231,13 +1227,13 @@ weights, the mean weight, and Kish’s effective sample size</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 n_{\text{eff}} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}.
 </annotation></semantics></math></p>
-<p><strong>Tail index (<code>"tail"</code>).</strong> For the
+<p><strong>Tail (<code>"tail"</code>).</strong> For the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>0.05</mn><mi>n</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">k = \lfloor 0.05 n \rfloor</annotation></semantics></math>
 largest weights (<code>top</code>),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log(j / n)</annotation></semantics></math>
 against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>w</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">\log w_{(j)}</annotation></semantics></math>.
-A Pareto-type tail,
+A Pareto-type top,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>&gt;</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><msup><mi>x</mi><mrow><mi>−</mi><mi>α</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P(W &gt; x) \propto x^{-\alpha}</annotation></semantics></math>,
 gives a line with slope
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>α</mi></mrow><annotation encoding="application/x-tex">-\alpha</annotation></semantics></math>.
@@ -1248,13 +1244,30 @@ The Hill (1975) estimate is</p>
 </annotation></semantics></math></p>
 <p>and the drawn line is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mover><mi>α</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">{</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>x</mi><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>w</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\log(k/n) - \hat\alpha\{\log x - \log w_{(k+1)}\}</annotation></semantics></math>.
-With
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha &lt; 2</annotation></semantics></math>
-the weights have an infinite variance; with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>≤</mo><mi>α</mi><mo>&lt;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2 \le \alpha &lt; 4</annotation></semantics></math>
-the variance is finite but higher moments are not, and normal-theory
-intervals, from <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> or the bootstrap, can be too
-narrow (section 8). At least 20 weights are needed in the tail.</p>
+It is a descriptive measure of how heavy the top of the weight
+distribution is (smaller is heavier). Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+is a fixed fraction of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+it is not a consistent estimate of a tail index, and it says nothing
+about which moments of the weights exist: bounded weights, with all
+moments finite, can give
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>α</mi><mo accent="true">̂</mo></mover><mo>≈</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\hat\alpha \approx 2</annotation></semantics></math>
+at every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.
+(In 500 data sets of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>2000</mn></mrow><annotation encoding="application/x-tex">n = 2000</annotation></semantics></math>
+with a uniform confounder on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-2, 2)</annotation></semantics></math>,
+exposure probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">expit</mtext><mo stretchy="false" form="prefix">(</mo><mn>1.5</mn><mspace width="0.167em"></mspace><mi>l</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{expit}(1.5\,l)</annotation></semantics></math>,
+logistic ATE weights and an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> MSM, 55% had
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>α</mi><mo accent="true">̂</mo></mover><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\hat\alpha &lt; 2</annotation></semantics></math>
+and all had
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>α</mi><mo accent="true">̂</mo></mover><mo>&lt;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\hat\alpha &lt; 4</annotation></semantics></math>,
+yet 95% intervals from <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> covered 95.2% of the time,
+with a variance ratio of 1.07.) No warning is attached to it. At least
+20 weights are needed in the tail.</p>
 <p><strong>Truncation sensitivity (<code>"trunc"</code>).</strong> For
 each level
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
@@ -1289,7 +1302,7 @@ example, the propensity score balance and the targets:</p>
 <span>                 ATE <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">stabilized</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">n0</span>, <span class="va">n1</span><span class="op">)</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">n</span><span class="op">)</span>,</span>
 <span>                 ATT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">n1</span>, <span class="va">n1</span><span class="op">)</span>, ATC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">n0</span>, <span class="va">n0</span><span class="op">)</span>, ATO <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Hill estimate of the tail index</span></span>
+<span><span class="co"># Hill estimate from the top k weights (descriptive)</span></span>
 <span><span class="va">ws</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">w</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">ws</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">k</span><span class="op">]</span> <span class="op">/</span> <span class="va">ws</span><span class="op">[</span><span class="va">k</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The plots use base graphics only, so <code><a href="../reference/ipwdiag.html">ipwdiag()</a></code> adds no
@@ -1305,8 +1318,8 @@ each needs a different check.</li>
 <li>
 <strong>What it does:</strong> one call runs the standard checks and
 prints a short summary with rules of thumb (SMD below 0.1, sums close to
-their targets, a tail index above 4, a stable estimate under
-truncation).</li>
+their targets, no few people holding much of the weight, a stable
+estimate under truncation).</li>
 <li>
 <strong>Why these checks:</strong> they follow the steps taught for
 IPW: check positivity (overlap), check that the weights balance the

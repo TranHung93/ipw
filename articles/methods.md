@@ -624,27 +624,34 @@ the weights as known. Estimating the weights usually *reduces* the
 variance of an ATE estimate, so these standard errors are conservative
 for the ATE, but for the ATT, ATC and ATO they can be too small. The
 stacked estimating equations account for this exactly (asymptotically)
-and need no resampling. The bread uses expected (Fisher) information.
-For canonical links (logit, gaussian identity) this equals the observed
-information, so the sandwich is exact; for other links the two are only
-asymptotically equivalent, and in the tests a probit or cloglog exposure
-model gave standard errors up to 2% away from the exact
+and need no resampling. The blocks of the exposure models use expected
+(Fisher) information. For canonical links (logit) this equals the
+observed information, so the sandwich is exact; for other links the two
+are only asymptotically equivalent, and in the tests a probit or cloglog
+exposure model gave standard errors up to 2% away from the exact
 (numerical-Jacobian) sandwich.
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
 therefore requires logistic exposure models. For the marginal structural
-model any [`glm()`](https://rdrr.io/r/stats/glm.html) link is accepted.
-For a saturated model such as `y ~ a` with a binary exposure, the
-expected and observed information are exactly equal in any sample,
-whatever the link: the fitted mean in each exposure group is that
-group’s weighted mean of `y`, so the extra term of the observed
-information, $`\sum_i w_i X_i X_i^T (y_i - \mu_i)\, c(\eta_i)`$ with
-$`c`$ the derivative of $`(d\mu/d\eta)/V(\mu)`$ with respect to
-$`\eta`$, sums to zero within each group, where $`\eta_i`$ and hence
-$`c(\eta_i)`$ are constant. For other MSMs with a non-canonical link
-(for example a log link with covariates) the two are asymptotically
-equivalent when the model is correctly specified. Dispersion parameters
-cancel. No small-sample correction is applied. The package tests compare
-the result with a numerical Jacobian of the stacked equations and with
+model any [`glm()`](https://rdrr.io/r/stats/glm.html) family and link is
+accepted, and its block is the observed information,
+
+``` math
+A_{\beta\beta} = \sum_i w_i X_i X_i^T \Big[\frac{\mu'(\eta_i)^2}{V(\mu_i)} -
+(y_i - \mu_i)\, c'(\eta_i)\Big], \qquad c(\eta) = \frac{\mu'(\eta)}{V(\mu(\eta))},
+```
+
+so the sandwich is exact for any link, also when the MSM is
+misspecified, which is when a sandwich is needed. For a canonical link
+$`c`$ is constant and the second term is zero. For the common
+non-canonical links (log, probit and cloglog for `binomial`, log for
+`gaussian` and `Gamma`, identity for `poisson`) $`c'`$ is written out;
+for other links it is a central difference in $`\eta`$. (ipw 1.4.0
+development versions before December 2026 used the expected information
+here too. With a log-link Gaussian MSM `y ~ a + v` whose true mean
+depends on $`v^2`$, that gave a mean standard error for `v` about half
+the empirical standard deviation.) Dispersion parameters cancel. No
+small-sample correction is applied. The package tests compare the result
+with a numerical Jacobian of the stacked equations and with
 `glm_weightit(vcov = "asympt")` from the WeightIt package.
 
 **Cox marginal structural models.** For
@@ -767,30 +774,28 @@ on the long data with one parameter per non-last row (so that only the
 last rows carry information) has the same coefficients and variance as
 WeightIt’s person-level model (agreement $`10^{-6}`$).
 
-**Heavy-tailed weights.** Cumulative weights are products of many
-factors. When some people have a very low probability of their observed
-exposure history (a near-violation of positivity), the weights have a
-heavy right tail: P(W \> x) falls off like $`x^{-\gamma}`$ for a tail
-index $`\gamma`$. The weighted estimating equations then have a finite
-variance only if $`\gamma > 2`$. The usual normal approximation also
-relies on a finite third moment ($`\gamma > 3`$), and estimating the
-variance well, from the sandwich or from the bootstrap, relies on a
-finite fourth moment ($`\gamma > 4`$).
+**Skewed weights.** Cumulative weights are products of many factors.
+When some people have a very low probability of their observed exposure
+history (a near-violation of positivity), a few people get very large
+weights. In finite samples the weighted estimate is then driven by those
+few people, and its distribution is skewed, so a normal-theory interval
+can cover poorly even when its standard error is right on average.
 
 Simulations with individual visit times (see the comparison article)
-estimated $`\gamma`$ with the Hill estimator on the top 5% of the final
-cumulative weights. The more strongly treatment depended on the
-confounder and on the previous treatment, the smaller the tail index:
-about 3.9, 2.8 and 2.3 in three scenarios. Coverage of 95% intervals
-from
+described the top of the final cumulative weights with the Hill estimate
+on the top 5% (a descriptive measure of how heavy the top is, not an
+estimate of which moments exist). The more strongly treatment depended
+on the confounder and on the previous treatment, the more skewed the
+weights: the Hill estimate was about 3.9, 2.8 and 2.3 in three
+scenarios. Coverage of 95% intervals from
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
-followed the tail index: 95.8%, 93.4 to 94.6% and 91.6 to 93.2%. On the
-variance scale, the mean estimated variance from
+fell as the weights became more skewed: 95.8%, 93.4 to 94.6% and 91.6 to
+93.2%. On the variance scale, the mean estimated variance from
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) was
 1.05 times the empirical variance of the estimates in the moderate
-scenario, but 0.89 to 0.90 and 0.84 to 0.93 times it in the two
-heavy-tailed ones (relative error in the model-based standard error -8
-to -3%, MCSE 2 to 4 points). Neither the variance ratio nor the coverage
+scenario, but 0.89 to 0.90 and 0.84 to 0.93 times it in the two more
+skewed ones (relative error in the model-based standard error -8 to -3%,
+MCSE 2 to 4 points). Neither the variance ratio nor the coverage
 improved between 300 and 4800 people, while the largest weight kept
 growing with *n*. The cluster bootstrap did no better: its variance
 ratio was 0.81 to 1.00, but on 100 to 200 data sets this is too
@@ -1013,10 +1018,10 @@ sample size
 n_{\text{eff}} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}.
 ```
 
-**Tail index (`"tail"`).** For the $`k = \lfloor 0.05 n \rfloor`$
-largest weights (`top`), $`\log(j / n)`$ against $`\log w_{(j)}`$. A
-Pareto-type tail, $`P(W > x) \propto x^{-\alpha}`$, gives a line with
-slope $`-\alpha`$. The Hill (1975) estimate is
+**Tail (`"tail"`).** For the $`k = \lfloor 0.05 n \rfloor`$ largest
+weights (`top`), $`\log(j / n)`$ against $`\log w_{(j)}`$. A Pareto-type
+top, $`P(W > x) \propto x^{-\alpha}`$, gives a line with slope
+$`-\alpha`$. The Hill (1975) estimate is
 
 ``` math
 \hat\alpha = \Big\{\frac{1}{k} \sum_{j=1}^{k}
@@ -1024,13 +1029,20 @@ slope $`-\alpha`$. The Hill (1975) estimate is
 ```
 
 and the drawn line is
-$`\log(k/n) - \hat\alpha\{\log x - \log w_{(k+1)}\}`$. With
-$`\alpha < 2`$ the weights have an infinite variance; with
-$`2 \le \alpha < 4`$ the variance is finite but higher moments are not,
-and normal-theory intervals, from
-[`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) or
-the bootstrap, can be too narrow (section 8). At least 20 weights are
-needed in the tail.
+$`\log(k/n) - \hat\alpha\{\log x - \log w_{(k+1)}\}`$. It is a
+descriptive measure of how heavy the top of the weight distribution is
+(smaller is heavier). Because $`k`$ is a fixed fraction of $`n`$, it is
+not a consistent estimate of a tail index, and it says nothing about
+which moments of the weights exist: bounded weights, with all moments
+finite, can give $`\hat\alpha \approx 2`$ at every $`n`$. (In 500 data
+sets of $`n = 2000`$ with a uniform confounder on $`(-2, 2)`$, exposure
+probability $`\text{expit}(1.5\,l)`$, logistic ATE weights and an
+[`lm()`](https://rdrr.io/r/stats/lm.html) MSM, 55% had
+$`\hat\alpha < 2`$ and all had $`\hat\alpha < 4`$, yet 95% intervals
+from
+[`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
+covered 95.2% of the time, with a variance ratio of 1.07.) No warning is
+attached to it. At least 20 weights are needed in the tail.
 
 **Truncation sensitivity (`"trunc"`).** For each level $`q`$ the weights
 are truncated at their $`q`$ and $`1 - q`$ quantiles,
@@ -1066,7 +1078,7 @@ target <- switch(estimand,
                  ATE = if (stabilized) c(n0, n1) else c(n, n),
                  ATT = c(n1, n1), ATC = c(n0, n0), ATO = c(NA, NA))
 
-# Hill estimate of the tail index
+# Hill estimate from the top k weights (descriptive)
 ws <- sort(w, decreasing = TRUE)
 alpha <- 1 / mean(log(ws[1:k] / ws[k + 1]))
 ```
@@ -1084,7 +1096,8 @@ adds no dependencies.
   or make its interval too narrow, and each needs a different check.
 - **What it does:** one call runs the standard checks and prints a short
   summary with rules of thumb (SMD below 0.1, sums close to their
-  targets, a tail index above 4, a stable estimate under truncation).
+  targets, no few people holding much of the weight, a stable estimate
+  under truncation).
 - **Why these checks:** they follow the steps taught for IPW: check
   positivity (overlap), check that the weights balance the propensity
   score (overlap after weighting), look at the distribution and sum of

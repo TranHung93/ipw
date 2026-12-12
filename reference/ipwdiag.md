@@ -239,22 +239,27 @@ was drawn, holding its data, and an element `summary`.
   For the largest `top` fraction of the weights (the same weights as for
   `"share"`), the log of the rank divided by `n` (the empirical
   probability of a weight at least this large) against the log of the
-  weight. A Pareto-type tail, \\P(W \> x) \propto x^{-\alpha}\\, gives a
-  straight line with slope \\-\alpha\\. The Hill estimate of the tail
-  index uses the \\k\\ largest weights \\w\_{(1)} \ge \dots \ge
-  w\_{(k)}\\: \\\hat\alpha = 1 / \\k^{-1} \sum\_{i=1}^{k} \log(w\_{(i)}
-  / w\_{(k+1)})\\\\, with \\k\\ = `floor(top * n)`; its line is drawn.
-  At least 20 weights are needed in the tail, otherwise the plot is
-  skipped with a message. \\\alpha \< 2\\ means that the weights have an
-  infinite variance. With \\\alpha\\ between 2 and 4 the variance is
-  finite but the third or fourth moment is not, and normal-theory
-  confidence intervals, with standard errors from
-  [`ipwvcov`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) and
-  from the bootstrap alike, can be too narrow (see "Heavy-tailed
-  weights" in
-  [`ipwvcov`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) and
-  in the article "ipw and WeightIt" on the package website). The summary
-  warns when \\\hat\alpha \< 4\\.
+  weight. A straight line means a Pareto-type top of the distribution,
+  \\P(W \> x) \propto x^{-\alpha}\\ with slope \\-\alpha\\; a curve that
+  bends down means a lighter top. The Hill estimate uses the \\k\\
+  largest weights \\w\_{(1)} \ge \dots \ge w\_{(k)}\\: \\\hat\alpha = 1
+  / \\k^{-1} \sum\_{i=1}^{k} \log(w\_{(i)} / w\_{(k+1)})\\\\, with \\k\\
+  = `floor(top * n)`; its line is drawn. At least 20 weights are needed
+  in the tail, otherwise the plot is skipped with a message.
+  \\\hat\alpha\\ is a descriptive measure of how heavy the top of the
+  weight distribution is (smaller is heavier): it is computed from a
+  fixed fraction of the weights, so it is not a consistent estimate of a
+  tail index and says nothing about which moments of the weights exist.
+  Bounded weights, which have all moments, can give values around 2 at
+  every sample size (for example, logistic weights with a uniform
+  confounder and a largest weight of about 20), and weights from
+  logistic models with normally distributed confounders have all moments
+  too. Use it, with the share of the total weight and the effective
+  sample size, to compare weights (for example before and after changing
+  the exposure model) and to spot a few very large weights; in
+  simulations, confidence intervals had poor coverage when the weights
+  were very skewed (see "Skewed weights" in
+  [`ipwvcov`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)).
 
 - `"trunc"`:
 
@@ -287,6 +292,13 @@ was drawn, holding its data, and an element `summary`.
   proper intervals with truncated weights use the bootstrap,
   re-estimating and truncating the weights in each sample (section 5 of
   [`vignette("ipw")`](https://tranhung93.github.io/ipw/articles/ipw.md)).
+  For ATT and ATC weights from one
+  [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md)
+  result with a binomial exposure, the focal group keeps its weights of
+  1 and only the other people's weights are truncated, at quantiles of
+  their own weights, as `ipwpoint(trunc = )` does. For a categorical
+  `"ATT"` (with `focal`) all weights are truncated here, unlike in
+  [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md).
   With a list of weight objects the product of the weights is truncated,
   which differs from truncating each set of weights with its own `trunc`
   argument.
@@ -348,10 +360,8 @@ d
 #> Weights:    mean 0.909, largest 74.7
 #> Share:      top 1% hold 21.4%, top 5% hold 37.2% of the total weight
 #> Kish ESS:   84.6 (8.5% of n)
-#> Tail index: 1.22 (Hill estimate from the largest 50 weights)
-#>             Warning: tail index < 2: the weights have an infinite variance;
-#>             no normal-theory interval can be trusted (see ?ipwvcov,
-#>             "Heavy-tailed weights").
+#> Tail:       Hill estimate 1.22 from the largest 50 weights (descriptive;
+#>             smaller means a heavier top of the weight distribution)
 #> 
 #> Weights by exposure group (sum: size of the weighted group; target: the sum expected for these weights):
 #>  group   n  mean median   min  max sum target

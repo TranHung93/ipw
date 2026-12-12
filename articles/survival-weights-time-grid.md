@@ -694,18 +694,18 @@ hazard of the row (line 513).
 
 ### This version
 
-     612      # Hazard over each row's own interval (tstart, timevar]: L0(timevar) - L0(tstart).
-     613      # (Up to ipw 1.3.x the increment between consecutive time points of the whole
-     614      # data set was used, which is only right when all subjects share one time grid.)
-     615      bh <- survival::basehaz(mod, centered = TRUE)
-     616      cum_haz_at <- function(t) {
-     617        out <- stats::approx(bh$time, bh$hazard, xout = t, method = "constant", rule = 2)$y
-     618        out[t < min(bh$time)] <- 0
-     619        out
-     620      }
-     621      risk <- rep(NA_real_, nrow(data))
-     622      risk[data$.ipw_selvar == 1] <- stats::predict(mod, type = "risk", centered = TRUE)
-     623      inst_haz <- (cum_haz_at(data[[time_col]]) - cum_haz_at(data[[start_col]])) * risk
+     634      # Hazard over each row's own interval (tstart, timevar]: L0(timevar) - L0(tstart).
+     635      # (Up to ipw 1.3.x the increment between consecutive time points of the whole
+     636      # data set was used, which is only right when all subjects share one time grid.)
+     637      bh <- survival::basehaz(mod, centered = TRUE)
+     638      cum_haz_at <- function(t) {
+     639        out <- stats::approx(bh$time, bh$hazard, xout = t, method = "constant", rule = 2)$y
+     640        out[t < min(bh$time)] <- 0
+     641        out
+     642      }
+     643      risk <- rep(NA_real_, nrow(data))
+     644      risk[data$.ipw_selvar == 1] <- stats::predict(mod, type = "risk", centered = TRUE)
+     645      inst_haz <- (cum_haz_at(data[[time_col]]) - cum_haz_at(data[[start_col]])) * risk
 
 The cumulative baseline hazard is now evaluated at both ends of each
 row’s own interval, `timevar` and `tstart`, and the difference is the

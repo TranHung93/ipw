@@ -678,9 +678,8 @@ treatment that switches back and forth and depends on the confounder and
 on the previous treatment; an outcome at every visit with an effect of
 current treatment of 1). In the “moderate” scenario treatment depends
 moderately on the confounder and on the previous treatment; in the
-“strong” scenario twice as strongly, which gives cumulative weights with
-a heavy right tail (see the median of the largest weight). The weights
-are
+“strong” scenario twice as strongly, which gives very skewed cumulative
+weights (see the median of the largest weight). The weights are
 <code>ipwtm(type = "all", numerator = ~ blag, denominator = ~ blag + l)</code>
 and the MSM is <code>lm(y ~ b)</code> on all rows. The robust standard
 error is clustered by person (HC0) and treats the weights as known; the
@@ -803,45 +802,41 @@ are much less precise. The robust standard error is conservative in both
 scenarios here, but that is not guaranteed; the package’s simulation
 study found settings where it was too small as well.</p>
 <div class="section level4">
-<h4 id="heavy-tailed-weights">Heavy-tailed weights<a class="anchor" aria-label="anchor" href="#heavy-tailed-weights"></a>
+<h4 id="skewed-weights">Skewed weights<a class="anchor" aria-label="anchor" href="#skewed-weights"></a>
 </h4>
 <p>Why do both methods fall short in the strong scenario? Cumulative
 weights are products of many factors. When some people have a very low
 probability of their observed treatment history (a near-violation of
-positivity), the weights have a heavy right tail: P(W &gt; x) falls off
-like
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mrow><mi>−</mi><mi>γ</mi></mrow></msup><annotation encoding="application/x-tex">x^{-\gamma}</annotation></semantics></math>
-for a tail index
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>.
-The weights have a finite variance only if
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma &gt; 2</annotation></semantics></math>.
-The normal approximation also relies on a finite third moment
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>&gt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\gamma &gt; 3</annotation></semantics></math>),
-and estimating the variance well, by the sandwich or by the bootstrap,
-relies on a finite fourth moment
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>&gt;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\gamma &gt; 4</annotation></semantics></math>).</p>
-<p>To check this explanation, the strong scenario and a milder version
-of it (dependence on the confounder and on the previous treatment three
-quarters as strong) were run with 300, 1200 and 4800 people. The weight
-distribution refers to the final cumulative weight of each person: the
-largest weight and the 99.9th percentile (medians over data sets), the
-Kish effective sample size as a fraction of <em>n</em> (mean), and the
-Hill estimate of the tail index from the top 5% (median). There were
-1000, 1000 and 500 data sets for <em>n</em> = 300, 1200 and 4800, of
-which 200, 200 and 100 were bootstrapped (B = 200).</p>
+positivity), a few people get very large weights. In a finite sample the
+estimate then hinges on those few people, its distribution is skewed,
+and normal-theory intervals can cover poorly.</p>
+<p>To see how this depends on the weights, the strong scenario and a
+milder version of it (dependence on the confounder and on the previous
+treatment three quarters as strong) were run with 300, 1200 and 4800
+people. The weight distribution refers to the final cumulative weight of
+each person: the largest weight and the 99.9th percentile (medians over
+data sets), the Kish effective sample size as a fraction of <em>n</em>
+(mean), and the Hill estimate from the top 5% (median), a descriptive
+measure of how heavy the top of the weight distribution is (smaller is
+heavier). The Hill estimate from a fixed top fraction is not a
+consistent estimate of a tail index and says nothing about which moments
+of the weights exist: bounded weights can give values around 2 at every
+<em>n</em>. There were 1000, 1000 and 500 data sets for <em>n</em> =
+300, 1200 and 4800, of which 200, 200 and 100 were bootstrapped (B =
+200).</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">tm_tail</span><span class="op">$</span><span class="va">weights</span>,</span>
 <span>                      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Scenario"</span>, <span class="st">"n"</span>, <span class="st">"Largest weight"</span>, <span class="st">"99.9th percentile"</span>,</span>
-<span>                        <span class="st">"ESS fraction"</span>, <span class="st">"Hill tail index"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                        <span class="st">"ESS fraction"</span>, <span class="st">"Hill estimate"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>             digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<table class="table">
 <colgroup>
-<col width="11%">
+<col width="12%">
 <col width="6%">
-<col width="19%">
-<col width="23%">
+<col width="20%">
+<col width="24%">
 <col width="17%">
-<col width="21%">
+<col width="18%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Scenario</th>
@@ -849,7 +844,7 @@ which 200, 200 and 100 were bootstrapped (B = 200).</p>
 <th align="right">Largest weight</th>
 <th align="right">99.9th percentile</th>
 <th align="right">ESS fraction</th>
-<th align="right">Hill tail index</th>
+<th align="right">Hill estimate</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -1195,30 +1190,29 @@ above):</p>
 </tr>
 </tbody>
 </table>
-<p>The tail index is above 2 in every scenario, so the weights have a
-finite variance and the intervals are valid in the limit. It is,
-however, about 2.3 in the strong scenario and 2.8 in the milder one,
-compared with 3.9 in the moderate scenario. The variance from
-<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> is too small in both heavy-tailed scenarios, and
-by about the same amount at every sample size: its ratio to the
-empirical variance is 0.84 to 0.93 in the strong scenario and 0.89 to
-0.90 in the milder one (relative error in model SE -8 to -3% and -5%,
-with MCSEs of 2 to 4 points), against 1.05 in the moderate scenario.
-Coverage follows the tail index: about 96% (moderate), 93.4 to 94.6%
-(milder) and 91.6 to 93.2% (strong). Neither the variance ratio nor the
-coverage improves from 300 to 4800 people, while the largest weight
-roughly doubles with every fourfold increase in <em>n</em> and the
-effective sample size fraction keeps falling. The cluster bootstrap does
-no better: its variance ratio ranges from 0.81 to 1.00, but it rests on
-100 to 200 data sets, so the MCSE of its relative error in model SE is 2
-to 12 points and that of its coverage 1.5 to 3.0 percentage points; it
+<p>The Hill estimate is about 2.3 in the strong scenario and 2.8 in the
+milder one, compared with 3.9 in the moderate scenario: the weights are
+more skewed in the first two. The variance from <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>
+is too small in both more skewed scenarios, and by about the same amount
+at every sample size: its ratio to the empirical variance is 0.84 to
+0.93 in the strong scenario and 0.89 to 0.90 in the milder one (relative
+error in model SE -8 to -3% and -5%, with MCSEs of 2 to 4 points),
+against 1.05 in the moderate scenario. Coverage falls as the weights
+become more skewed: about 96% (moderate), 93.4 to 94.6% (milder) and
+91.6 to 93.2% (strong). Neither the variance ratio nor the coverage
+improves from 300 to 4800 people, while the largest weight roughly
+doubles with every fourfold increase in <em>n</em> and the effective
+sample size fraction keeps falling. The cluster bootstrap does no
+better: its variance ratio ranges from 0.81 to 1.00, but it rests on 100
+to 200 data sets, so the MCSE of its relative error in model SE is 2 to
+12 points and that of its coverage 1.5 to 3.0 percentage points; it
 cannot be told apart from <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>. The robust variance is
 1.30 to 1.65 times the empirical variance, so its intervals over-cover
 (97.0 to 99.6%).</p>
-<p>Heavy-tailed weights therefore make normal-theory intervals
-unreliable for any method, the bootstrap included. The variance formula
-is not the cause: it matches the numerical Jacobian of the estimating
-equations exactly. Check the weight distribution
+<p>Very skewed weights therefore make normal-theory intervals unreliable
+in finite samples for any method, the bootstrap included. The variance
+formula is not the cause: it matches the numerical Jacobian of the
+estimating equations exactly. Check the weight distribution
 (<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="../reference/ipwplot.html">ipwplot()</a></code>, the effective sample
 size) before trusting any standard error. If a few people carry much of
 the weight, consider truncation, a less extreme weight model or a

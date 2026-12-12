@@ -83,7 +83,12 @@ ipwtm(
 - corstr:
 
   Correlation structure for GEE when `family = "gaussian"` (default:
-  `"ar1"`).
+  `"ar1"`). The working correlation is defined on the visit number
+  within each subject (the rank of `timevar`), so the weights do not
+  depend on how time is coded. With time-varying covariates, a working
+  correlation other than independence can bias the mean model of the
+  exposure (Pepe & Anderson 1994), so `"independence"` is the safer
+  choice.
 
 - trunc:
 
@@ -91,7 +96,10 @@ ipwtm(
 
 - ...:
 
-  Additional arguments passed to model fitting engines.
+  Additional arguments passed to model fitting engines. `subset`,
+  `na.action`, `data`, `formula` and `family` are not allowed here (an
+  error): `ipwtm()` chooses the rows each model is fitted on. To use
+  part of the data, subset `data` before calling `ipwtm()`.
 
 ## Value
 
@@ -186,6 +194,13 @@ Austin, P.C. (2016). Variance estimation when using inverse probability
 of treatment weighting (IPTW) with survival analysis. *Statistics in
 Medicine*, **35**, 5642-5655.
 [doi:10.1002/sim.7084](https://doi.org/10.1002/sim.7084) .
+
+Pepe, M.S. & Anderson, G.L. (1994). A cautionary note on inference for
+marginal regression models with longitudinal data and general correlated
+response data. *Communications in Statistics - Simulation and
+Computation*, **23**(4), 939-951.
+[doi:10.1080/03610919408813210](https://doi.org/10.1080/03610919408813210)
+.
 
 ## Examples
 

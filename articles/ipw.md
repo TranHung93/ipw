@@ -41,7 +41,7 @@ An analysis has three steps:
 | [`ipwprobtm()`](https://tranhung93.github.io/ipw/reference/ipwprobtm.md) | Time-varying weights from probabilities you estimated yourself **(new)** |
 | [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) | Standard errors for the MSM that account for the estimated weights (binary exposures, logistic models) **(new, experimental)** |
 | [`ipwplot()`](https://tranhung93.github.io/ipw/reference/ipwplot.md) | Plot the distribution of the weights |
-| [`ipwdiag()`](https://tranhung93.github.io/ipw/reference/ipwdiag.md) | Diagnostic plots: overlap before and after weighting, weights by exposure group, weight share, tail index, truncation sensitivity **(new, experimental)** |
+| [`ipwdiag()`](https://tranhung93.github.io/ipw/reference/ipwdiag.md) | Diagnostic plots: overlap before and after weighting, weights by exposure group, weight share, tail (Hill estimate), truncation sensitivity **(new, experimental)** |
 | [`tstartfun()`](https://tranhung93.github.io/ipw/reference/tstartfun.md) | Interval start times for counting-process (Cox) data |
 
 > **New in ipw 1.4.0.** Sections marked **New** describe features added
@@ -618,7 +618,7 @@ therefore extreme weights. Check the weights and consider `trunc`.
 new in ipw 1.4.0: its interface and output may change in future
 versions, and the methods are still being evaluated. The bootstrap with
 the weights re-estimated in each sample (next subsection) remains the
-established way to obtain standard errors, especially with heavy-tailed
+established way to obtain standard errors, especially with very skewed
 weights.
 
 **What a variance-covariance matrix is.** The variance-covariance matrix
@@ -647,12 +647,12 @@ does not cover Cox exposure models (`family = "survival"`), links other
 than logit, truncated weights, smooth terms (mgcv), exposures that are
 not binary (categorical, ordinal, continuous, counts), or Cox MSMs with
 [`strata()`](https://rdrr.io/pkg/survival/man/strata.html). For these,
-use the bootstrap (next subsection). With heavy-tailed weights, where a
-few people carry much of the weight, neither
+use the bootstrap (next subsection). With very skewed weights, where a
+few people carry much of the weight, intervals from neither
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) nor
-the bootstrap can be trusted. Check the weights with
+the bootstrap can be trusted in finite samples. Check the weights with
 [`ipwdiag()`](https://tranhung93.github.io/ipw/reference/ipwdiag.md)
-(section 6) first (see “Heavy-tailed weights” in the [methods
+(section 6) first (see “Skewed weights” in the [methods
 article](https://tranhung93.github.io/ipw/articles/methods.html)).
 
 The `simdat` weights of section 1 are too extreme for that (see
@@ -674,11 +674,12 @@ diag.good <- ipwdiag(w.good, which = c("share", "tail"))
 
 ![](ipw_files/figure-html/simdat-good-1.png)
 
-These weights pass the checks: the tail index is 4.9 (above 4), Kish’s
-effective sample size is 89% of n, the largest weight is 3.2, and none
-of the 1000 estimated probabilities are below 0.05 or above 0.95. The
-confounding still matters: the unweighted regression of `y` on `a` gives
-1.40, the weighted one 0.93 (true effect 1).
+These weights pass the checks: the Hill estimate of the top of the
+weights is 4.9 (a light top), Kish’s effective sample size is 89% of n,
+the largest weight is 3.2, and none of the 1000 estimated probabilities
+are below 0.05 or above 0.95. The confounding still matters: the
+unweighted regression of `y` on `a` gives 1.40, the weighted one 0.93
+(true effect 1).
 
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
 handles a binary point treatment with an MSM fitted with
@@ -958,10 +959,8 @@ diag.point
 #> Weights:    mean 0.909, largest 74.7
 #> Share:      top 1% hold 21.4%, top 5% hold 37.2% of the total weight
 #> Kish ESS:   84.6 (8.5% of n)
-#> Tail index: 1.22 (Hill estimate from the largest 50 weights)
-#>             Warning: tail index < 2: the weights have an infinite variance;
-#>             no normal-theory interval can be trusted (see ?ipwvcov,
-#>             "Heavy-tailed weights").
+#> Tail:       Hill estimate 1.22 from the largest 50 weights (descriptive;
+#>             smaller means a heavier top of the weight distribution)
 #> 
 #> Weights by exposure group (sum: size of the weighted group; target: the sum expected for these weights):
 #>  group   n  mean median   min  max sum target
@@ -1020,21 +1019,24 @@ What to look for in each plot:
   overlap: the rare people who would get very large weights are mostly
   missing from the sample (ATT, ATC and overlap weights have no such
   target).
-- **Tail index.** For the largest 5% of the weights, the log of rank / n
-  (the proportion of weights at least this large) against the log of the
-  weight. A straight line means a Pareto-type tail, P(W \> x)
+- **Tail.** For the largest 5% of the weights, the log of rank / n (the
+  proportion of weights at least this large) against the log of the
+  weight. A straight line means a Pareto-type top, P(W \> x)
   proportional to $`x^{-\alpha}`$; the Hill estimate of $`\alpha`$ is
-  drawn as a dashed line with slope $`-\alpha`$. With $`\alpha < 2`$ the
-  weights have an infinite variance; with $`\alpha`$ between 2 and 4,
-  normal-theory intervals can be too narrow, whether the standard error
-  comes from
+  drawn as a dashed line with slope $`-\alpha`$. The Hill estimate is
+  descriptive: smaller means a heavier top. It is computed from a fixed
+  fraction of the weights, so it is not a consistent tail-index estimate
+  and says nothing about which moments exist (bounded weights can give
+  about 2). Use it to compare sets of weights and alongside the weight
+  share. Here the estimate is 1.22, together with a few people who carry
+  much of the weight: the weights are very skewed, and in simulations
+  with such weights intervals covered poorly whether the standard error
+  came from
   [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
-  or from the bootstrap (see “Heavy-tailed weights” in
+  or from the bootstrap (see “Skewed weights” in
   [`?ipwvcov`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
   and in the article [ipw, WeightIt and PSweight side by
   side](https://tranhung93.github.io/ipw/articles/ipw-and-weightit.html)).
-  Here the estimate is 1.22, and no standard error for this MSM can be
-  trusted.
 - **Truncation sensitivity.** The MSM is refitted with the weights
   truncated at their q and 1 - q quantiles (as
   `ipwpoint(..., trunc = q)` would), and the estimate is shown with a
@@ -1068,7 +1070,8 @@ diag.haart
 #> Weights:    mean 1.01, largest 5.26
 #> Share:      top 1% hold 3.0%, top 5% hold 10.3% of the total weight
 #> Kish ESS:   1076.4 (89.7% of n)
-#> Tail index: 4.01 (Hill estimate from the largest 60 weights)
+#> Tail:       Hill estimate 4.01 from the largest 60 weights (descriptive;
+#>             smaller means a heavier top of the weight distribution)
 #> 
 #> Truncation sensitivity for 'haartind' (95% CI: robust, weights treated as known):
 #>      q estimate    se lower   upper
@@ -1081,16 +1084,15 @@ diag.haart
 
 These weights are well behaved: the mean is 1.01, the largest weight
 5.3, the top 1% of the patients carry 3.0% of the total weight, and the
-effective sample size is 90% of the 1200 patients. The tail index, 4.0,
-is at the border of the range where intervals may be too narrow. The log
-hazard ratio of HAART moves from -0.94 to -0.90 with 1% truncation and
-to -0.72 with 10% truncation, changes of up to half its standard error
-of 0.45. For a list of weight objects the product of the weights is
-truncated. The overlap plot needs a binomial exposure model, for example
-`ipwtm(..., family = "binomial")` (pooled logistic regression). Its
-probabilities are per interval, and small when the intervals are short,
-so look at whether the two groups overlap rather than at the proportion
-below 0.05.
+effective sample size is 90% of the 1200 patients. The Hill estimate of
+the top of the weights is 4.0. The log hazard ratio of HAART moves from
+-0.94 to -0.90 with 1% truncation and to -0.72 with 10% truncation,
+changes of up to half its standard error of 0.45. For a list of weight
+objects the product of the weights is truncated. The overlap plot needs
+a binomial exposure model, for example `ipwtm(..., family = "binomial")`
+(pooled logistic regression). Its probabilities are per interval, and
+small when the intervals are short, so look at whether the two groups
+overlap rather than at the proportion below 0.05.
 
 **Calibration of the exposure model.** A complementary check, not part
 of [`ipwdiag()`](https://tranhung93.github.io/ipw/reference/ipwdiag.md),

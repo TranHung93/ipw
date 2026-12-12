@@ -574,10 +574,10 @@ treatment that switches back and forth and depends on the confounder and
 on the previous treatment; an outcome at every visit with an effect of
 current treatment of 1). In the “moderate” scenario treatment depends
 moderately on the confounder and on the previous treatment; in the
-“strong” scenario twice as strongly, which gives cumulative weights with
-a heavy right tail (see the median of the largest weight). The weights
-are `ipwtm(type = "all", numerator = ~ blag, denominator = ~ blag + l)`
-and the MSM is `lm(y ~ b)` on all rows. The robust standard error is
+“strong” scenario twice as strongly, which gives very skewed cumulative
+weights (see the median of the largest weight). The weights are
+`ipwtm(type = "all", numerator = ~ blag, denominator = ~ blag + l)` and
+the MSM is `lm(y ~ b)` on all rows. The robust standard error is
 clustered by person (HC0) and treats the weights as known; the cluster
 bootstrap (200 samples of persons, weights re-estimated in each) was run
 on a subset of the data sets.
@@ -615,44 +615,45 @@ standard error is conservative in both scenarios here, but that is not
 guaranteed; the package’s simulation study found settings where it was
 too small as well.
 
-#### Heavy-tailed weights
+#### Skewed weights
 
 Why do both methods fall short in the strong scenario? Cumulative
 weights are products of many factors. When some people have a very low
 probability of their observed treatment history (a near-violation of
-positivity), the weights have a heavy right tail: P(W \> x) falls off
-like $`x^{-\gamma}`$ for a tail index $`\gamma`$. The weights have a
-finite variance only if $`\gamma > 2`$. The normal approximation also
-relies on a finite third moment ($`\gamma > 3`$), and estimating the
-variance well, by the sandwich or by the bootstrap, relies on a finite
-fourth moment ($`\gamma > 4`$).
+positivity), a few people get very large weights. In a finite sample the
+estimate then hinges on those few people, its distribution is skewed,
+and normal-theory intervals can cover poorly.
 
-To check this explanation, the strong scenario and a milder version of
-it (dependence on the confounder and on the previous treatment three
-quarters as strong) were run with 300, 1200 and 4800 people. The weight
-distribution refers to the final cumulative weight of each person: the
-largest weight and the 99.9th percentile (medians over data sets), the
-Kish effective sample size as a fraction of *n* (mean), and the Hill
-estimate of the tail index from the top 5% (median). There were 1000,
-1000 and 500 data sets for *n* = 300, 1200 and 4800, of which 200, 200
-and 100 were bootstrapped (B = 200).
+To see how this depends on the weights, the strong scenario and a milder
+version of it (dependence on the confounder and on the previous
+treatment three quarters as strong) were run with 300, 1200 and 4800
+people. The weight distribution refers to the final cumulative weight of
+each person: the largest weight and the 99.9th percentile (medians over
+data sets), the Kish effective sample size as a fraction of *n* (mean),
+and the Hill estimate from the top 5% (median), a descriptive measure of
+how heavy the top of the weight distribution is (smaller is heavier).
+The Hill estimate from a fixed top fraction is not a consistent estimate
+of a tail index and says nothing about which moments of the weights
+exist: bounded weights can give values around 2 at every *n*. There were
+1000, 1000 and 500 data sets for *n* = 300, 1200 and 4800, of which 200,
+200 and 100 were bootstrapped (B = 200).
 
 ``` r
 
 knitr::kable(setNames(tm_tail$weights,
                       c("Scenario", "n", "Largest weight", "99.9th percentile",
-                        "ESS fraction", "Hill tail index")),
+                        "ESS fraction", "Hill estimate")),
              digits = c(0, 0, 1, 1, 2, 2), row.names = FALSE)
 ```
 
-| Scenario |    n | Largest weight | 99.9th percentile | ESS fraction | Hill tail index |
-|:---------|-----:|---------------:|------------------:|-------------:|----------------:|
-| strong   |  300 |            9.2 |               8.5 |         0.48 |            2.34 |
-| strong   | 1200 |           17.2 |              11.5 |         0.44 |            2.29 |
-| strong   | 4800 |           33.1 |              13.2 |         0.39 |            2.26 |
-| milder   |  300 |            6.6 |               6.2 |         0.63 |            2.87 |
-| milder   | 1200 |           10.7 |               7.6 |         0.61 |            2.83 |
-| milder   | 4800 |           18.0 |               8.5 |         0.60 |            2.81 |
+| Scenario |    n | Largest weight | 99.9th percentile | ESS fraction | Hill estimate |
+|:---------|-----:|---------------:|------------------:|-------------:|--------------:|
+| strong   |  300 |            9.2 |               8.5 |         0.48 |          2.34 |
+| strong   | 1200 |           17.2 |              11.5 |         0.44 |          2.29 |
+| strong   | 4800 |           33.1 |              13.2 |         0.39 |          2.26 |
+| milder   |  300 |            6.6 |               6.2 |         0.63 |          2.87 |
+| milder   | 1200 |           10.7 |               7.6 |         0.61 |          2.83 |
+| milder   | 4800 |           18.0 |               8.5 |         0.60 |          2.81 |
 
 The standard errors, judged as above:
 
@@ -700,32 +701,32 @@ knitr::kable(tm_tail$hill_big, digits = 2)
 | max.weight   | 144.66 |  58.92 |    24.48 |
 | ess.fraction |   0.40 |   0.59 |     0.80 |
 
-The tail index is above 2 in every scenario, so the weights have a
-finite variance and the intervals are valid in the limit. It is,
-however, about 2.3 in the strong scenario and 2.8 in the milder one,
-compared with 3.9 in the moderate scenario. The variance from
+The Hill estimate is about 2.3 in the strong scenario and 2.8 in the
+milder one, compared with 3.9 in the moderate scenario: the weights are
+more skewed in the first two. The variance from
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md) is
-too small in both heavy-tailed scenarios, and by about the same amount
-at every sample size: its ratio to the empirical variance is 0.84 to
-0.93 in the strong scenario and 0.89 to 0.90 in the milder one (relative
+too small in both more skewed scenarios, and by about the same amount at
+every sample size: its ratio to the empirical variance is 0.84 to 0.93
+in the strong scenario and 0.89 to 0.90 in the milder one (relative
 error in model SE -8 to -3% and -5%, with MCSEs of 2 to 4 points),
-against 1.05 in the moderate scenario. Coverage follows the tail index:
-about 96% (moderate), 93.4 to 94.6% (milder) and 91.6 to 93.2% (strong).
-Neither the variance ratio nor the coverage improves from 300 to 4800
-people, while the largest weight roughly doubles with every fourfold
-increase in *n* and the effective sample size fraction keeps falling.
-The cluster bootstrap does no better: its variance ratio ranges from
-0.81 to 1.00, but it rests on 100 to 200 data sets, so the MCSE of its
-relative error in model SE is 2 to 12 points and that of its coverage
-1.5 to 3.0 percentage points; it cannot be told apart from
+against 1.05 in the moderate scenario. Coverage falls as the weights
+become more skewed: about 96% (moderate), 93.4 to 94.6% (milder) and
+91.6 to 93.2% (strong). Neither the variance ratio nor the coverage
+improves from 300 to 4800 people, while the largest weight roughly
+doubles with every fourfold increase in *n* and the effective sample
+size fraction keeps falling. The cluster bootstrap does no better: its
+variance ratio ranges from 0.81 to 1.00, but it rests on 100 to 200 data
+sets, so the MCSE of its relative error in model SE is 2 to 12 points
+and that of its coverage 1.5 to 3.0 percentage points; it cannot be told
+apart from
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md).
 The robust variance is 1.30 to 1.65 times the empirical variance, so its
 intervals over-cover (97.0 to 99.6%).
 
-Heavy-tailed weights therefore make normal-theory intervals unreliable
-for any method, the bootstrap included. The variance formula is not the
-cause: it matches the numerical Jacobian of the estimating equations
-exactly. Check the weight distribution
+Very skewed weights therefore make normal-theory intervals unreliable in
+finite samples for any method, the bootstrap included. The variance
+formula is not the cause: it matches the numerical Jacobian of the
+estimating equations exactly. Check the weight distribution
 ([`summary()`](https://rdrr.io/r/base/summary.html),
 [`ipwplot()`](https://tranhung93.github.io/ipw/reference/ipwplot.md),
 the effective sample size) before trusting any standard error. If a few

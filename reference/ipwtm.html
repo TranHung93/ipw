@@ -128,7 +128,12 @@ stopping (on the rows on treatment).</p></dd>
 
 
 <dt id="arg-corstr">corstr<a class="anchor" aria-label="anchor" href="#arg-corstr"></a></dt>
-<dd><p>Correlation structure for GEE when <code>family = "gaussian"</code> (default: <code>"ar1"</code>).</p></dd>
+<dd><p>Correlation structure for GEE when <code>family = "gaussian"</code> (default: <code>"ar1"</code>).
+The working correlation is defined on the visit number within each
+subject (the rank of <code>timevar</code>), so the weights do not depend on how
+time is coded. With time-varying covariates, a working correlation other
+than independence can bias the mean model of the exposure (Pepe &amp;
+Anderson 1994), so <code>"independence"</code> is the safer choice.</p></dd>
 
 
 <dt id="arg-trunc">trunc<a class="anchor" aria-label="anchor" href="#arg-trunc"></a></dt>
@@ -136,7 +141,11 @@ stopping (on the rows on treatment).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to model fitting engines.</p></dd>
+<dd><p>Additional arguments passed to model fitting engines.
+<code>subset</code>, <code>na.action</code>, <code>data</code>, <code>formula</code> and
+<code>family</code> are not allowed here (an error): <code>ipwtm()</code> chooses
+the rows each model is fitted on. To use part of the data, subset
+<code>data</code> before calling <code>ipwtm()</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -209,6 +218,11 @@ Weighting. <em>Journal of Statistical Software</em>, <b>43</b>(13), 1-23.
 <a href="https://doi.org/10.18637/jss.v043.i13" class="external-link">doi:10.18637/jss.v043.i13</a>
 .</p>
 <p>Austin, P.C. (2016). Variance estimation when using inverse probability of treatment weighting (IPTW) with survival analysis. <em>Statistics in Medicine</em>, <b>35</b>, 5642-5655. <a href="https://doi.org/10.1002/sim.7084" class="external-link">doi:10.1002/sim.7084</a>
+.</p>
+<p>Pepe, M.S. &amp; Anderson, G.L. (1994). A cautionary note on inference for
+marginal regression models with longitudinal data and general correlated
+response data. <em>Communications in Statistics - Simulation and
+Computation</em>, <b>23</b>(4), 939-951. <a href="https://doi.org/10.1080/03610919408813210" class="external-link">doi:10.1080/03610919408813210</a>
 .</p>
     </div>
 

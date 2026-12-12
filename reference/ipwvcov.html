@@ -3,7 +3,7 @@
 and output may change in future versions, and the methods are still being
 evaluated. The bootstrap, re-estimating the weights in
 each bootstrap sample, remains the established alternative, especially
-with heavy-tailed weights.
+with very skewed weights.
 Variance-covariance matrix of the coefficients
 of a marginal structural model fitted with lm(), glm() or
 survival::coxph() and
@@ -17,7 +17,7 @@ structural model is returned."><meta property="og:description" content="Experime
 and output may change in future versions, and the methods are still being
 evaluated. The bootstrap, re-estimating the weights in
 each bootstrap sample, remains the established alternative, especially
-with heavy-tailed weights.
+with very skewed weights.
 Variance-covariance matrix of the coefficients
 of a marginal structural model fitted with lm(), glm() or
 survival::coxph() and
@@ -76,7 +76,7 @@ structural model is returned."></head><body>
 and output may change in future versions, and the methods are still being
 evaluated. The bootstrap, re-estimating the weights in
 each bootstrap sample, remains the established alternative, especially
-with heavy-tailed weights.</p>
+with very skewed weights.</p>
 <p>Variance-covariance matrix of the coefficients
 of a marginal structural model fitted with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or
 <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code> and
@@ -102,15 +102,16 @@ structural model is returned.</p>
 <dd><p>Result of <code><a href="ipwpoint.html">ipwpoint</a></code> with <code>family = "binomial"</code>
 and <code>link = "logit"</code>; or result of <code><a href="ipwtm.html">ipwtm</a></code> with
 <code>family = "binomial"</code> and <code>link = "logit"</code>; or a list of
-<code><a href="ipwtm.html">ipwtm()</a></code> (and <code><a href="ipwpoint.html">ipwpoint()</a></code>) results whose weights multiply to
+<code><a href="ipwtm.html">ipwtm()</a></code> and/or <code><a href="ipwpoint.html">ipwpoint()</a></code> results whose weights multiply to
 the weights of <code>msm</code>.</p></dd>
 
 
 <dt id="arg-msm">msm<a class="anchor" aria-label="anchor" href="#arg-msm"></a></dt>
 <dd><p>Marginal structural model: an <code>lm</code>, <code>glm</code> or
-<code>coxph</code> fit with weights equal to <code>object$ipw.weights</code> (or their
-product for a list), on the same rows in the same order as the data given
-to <code><a href="ipwpoint.html">ipwpoint()</a></code> or <code><a href="ipwtm.html">ipwtm()</a></code>.</p></dd>
+<code>coxph</code> fit with weights equal (or proportional) to
+<code>object$ipw.weights</code> (or their product for a list), on the same rows
+in the same order as the data given to <code><a href="ipwpoint.html">ipwpoint()</a></code> or
+<code><a href="ipwtm.html">ipwtm()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -132,20 +133,28 @@ the variance is \(A^{-1} B A^{-T}\) with \(A = -\sum_i \partial
 \psi_i / \partial \theta\) and \(B = \sum_i \psi_i \psi_i^T\), evaluated
 at the estimates. The derivative of each weight with respect to the
 exposure-model coefficients is worked out for each estimand (ATE, ATT,
-ATC, ATO). The exposure models must use the logit link: the information
+ATC, ATO). The exposure models must use the logit link: their information
 matrices use the expected (Fisher) information, which equals the observed
-information, and so gives the exact sandwich, only for canonical links. For
-the marginal structural model any <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> link is accepted. With a
-non-canonical link (for example a log link for risk ratios) and a
-saturated model such as <code>y ~ a</code> for the binary exposure, the expected
-and observed information are exactly equal in any sample: the fitted mean
-in each exposure group is that group's weighted mean of <code>y</code>, so the
-extra term of the observed information, a weighted sum of residuals times
-a factor that is constant within each group, sums to zero within each
-group. For other models with a non-canonical link the two are
-asymptotically equivalent when the model is correctly specified.
+information only for canonical links. For the marginal structural model
+any <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> family and link is accepted, and its block of \(A\) is
+the observed information, \(\sum_i w_i x_i x_i^T [\mu'(\eta_i)^2 /
+V(\mu_i) - (y_i - \mu_i) c'(\eta_i)]\) with \(c(\eta) = \mu'(\eta) /
+V(\mu(\eta))\), so the result is the exact sandwich for any link, whether
+or not the marginal structural model is correctly specified. For a
+canonical link (identity for <code>gaussian</code>, logit for <code>binomial</code>,
+log for <code>poisson</code>) \(c\) is constant and the second term is zero;
+for the common non-canonical links \(c'\) is computed analytically, and
+for other links by a central difference in \(\eta\).
 No small-sample correction is applied. Proportional rescaling of the
-weights does not change the result.</p>
+weights does not change the result: <code>msm</code> may be fitted with weights
+proportional to <code>object$ipw.weights</code> (for example normalized to
+sum to \(n\)).</p>
+<p><strong>Several point-treatment weights.</strong> <code>object</code> can also be a
+list of <code><a href="ipwpoint.html">ipwpoint()</a></code> results whose <code>ipw.weights</code> multiply to the
+weights of <code>msm</code>, for example treatment weights times censoring
+weights for a point treatment. Each model is a separate parameter block,
+every row is one person, and a <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> model must use
+right-censored data, as for a single <code><a href="ipwpoint.html">ipwpoint()</a></code> result.</p>
 <p><strong>Cox models.</strong> For a <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> marginal structural model the
 weighted partial likelihood score is used as the estimating equation
 (Binder 1992; Lin &amp; Wei 1989), with the Breslow form for tied event
@@ -204,23 +213,25 @@ truncation, made with this version of ipw; <code>msm</code> fitted with
 <code><a href="https://rdrr.io/pkg/survival/man/cluster.html" class="external-link">cluster()</a></code> is allowed, <code>ties = "breslow"</code> when event times are
 tied) on all rows of the long data, in the same order, with weights equal
 to the product of the weights in <code>object</code>.</p>
-<p><strong>Heavy-tailed weights.</strong> Cumulative weights can have a heavy right
-tail when some people have a very low probability of their observed
-exposure history (a near-violation of positivity). Normal-theory intervals
-are then unreliable whatever method gives the standard error, the
-bootstrap included. In simulations where treatment depended strongly on the
-confounder and on past treatment, the tail index of the final cumulative
-weights was about 2.3 (the weights have a finite variance, but not a
-finite third or fourth moment). The mean variance from <code>ipwvcov()</code>
-was then 0.84 to 0.93 times the true variance of the estimates (the
-standard error 3 to 8% too small), and 95% intervals covered 92 to 93%
-of the time, with no trend towards 95% between 300 and 4800 people. The
-cluster bootstrap did no better (variance ratio 0.86 to 1.00 on fewer data
-sets, coverage 90 to 95%). With a tail index of about 3.9 the variance
-ratios were 1.05 (<code>ipwvcov()</code>) and 1.04 (bootstrap), and both
-covered 95.8% and 96.5% of the time. Check the weight distribution
-(<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="ipwplot.html">ipwplot</a></code> and the effective sample size
-<code>sum(w)^2 / sum(w^2)</code>) before trusting any standard error.</p>
+<p><strong>Skewed weights.</strong> Cumulative weights can be very skewed, with a few
+very large weights, when some people have a very low probability of their
+observed exposure history (a near-violation of positivity). In finite
+samples normal-theory intervals are then unreliable whatever method gives
+the standard error, the bootstrap included. In simulations where treatment
+depended strongly on the confounder and on past treatment (Hill estimate
+of the top 5% of the final cumulative weights about 2.3, a descriptive
+measure of how heavy the top is; see <code><a href="ipwdiag.html">ipwdiag</a></code>), the mean
+variance from <code>ipwvcov()</code> was 0.84 to 0.93 times the true variance
+of the estimates (the standard error 3 to 8% too small), and 95%
+intervals covered 92 to 93% of the time, with no trend towards 95%
+between 300 and 4800 people. The cluster bootstrap did no better
+(variance ratio 0.86 to 1.00 on fewer data sets, coverage 90 to 95%).
+With less skewed weights (Hill estimate about 3.9) the variance ratios
+were 1.05 (<code>ipwvcov()</code>) and 1.04 (bootstrap), and both covered
+95.8% and 96.5% of the time. Check the weight distribution
+(<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="ipwdiag.html">ipwdiag</a></code>, <code><a href="ipwplot.html">ipwplot</a></code> and the
+effective sample size <code>sum(w)^2 / sum(w^2)</code>) before trusting any
+standard error.</p>
 <p>Not supported, and an error: other exposure families or links, smooth terms
 (GAMs), truncated weights (truncation at estimated percentiles is not a
 smooth function of the model coefficients), <code><a href="ipwtm.html">ipwtm()</a></code> weights from Cox
@@ -234,7 +245,12 @@ each bootstrap sample (see <code><a href="ipwpoint.html">ipwpoint</a></code> and
 for long data, the cluster bootstrap that resamples subjects).</p>
 <p>This is the same kind of standard error as <code>vcov = "asympt"</code> in
 <code><a href="https://ngreifer.github.io/WeightIt/reference/glm_weightit.html" class="external-link">WeightIt::glm_weightit()</a></code>; in the package tests the two agree for
-binary treatments. For Cox models, <code>ipwvcov()</code> agrees with a
+binary treatments with canonical-link or saturated marginal structural
+models. With a non-canonical link and a misspecified model they can
+differ: in a test with a log-link Gaussian model <code>y ~ a + v</code> whose
+mean depends on \(v^2\), WeightIt 2.2.0 gave a standard error for <code>v</code>
+close to the one from the expected information, about half the
+numerical-Jacobian value that <code>ipwvcov()</code> matches. For Cox models, <code>ipwvcov()</code> agrees with a
 numerical Jacobian of the stacked estimating equations to about
 \(10^{-7}\). From WeightIt 2.2.0 on,
 <code>WeightIt::coxph_weightit(vcov = "asympt")</code> agrees with

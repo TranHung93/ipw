@@ -71,7 +71,13 @@ ipwpoint(
 - trunc:
 
   Optional truncation percentile between 0 and 0.5 (e.g., 0.01 for
-  1st/99th percentiles).
+  1st/99th percentiles). The weights are set to the `trunc` quantile
+  where they are below it and to the `1 - trunc` quantile where they are
+  above it. For `"ATE"` and `"ATO"` the quantiles are those of all
+  weights. For `"ATT"` and `"ATC"` (and a categorical `"ATT"` with
+  `focal`) the focal group keeps its weights of 1: the quantiles are
+  computed over the other people only, and only their weights are
+  truncated.
 
 - estimand:
 
@@ -102,7 +108,11 @@ ipwpoint(
 - ...:
 
   Additional arguments passed to model fitting functions (`glm`,
-  `multinom`, `polr`, `glm.nb`, `gam`).
+  `multinom`, `polr`, `glm.nb`, `gam`). `subset`, `na.action`, `data`,
+  `formula` and `family` are not allowed here (an error): the models
+  must be fitted on all rows of `data`, because there is one weight per
+  row. To use part of the data, subset `data` before calling
+  `ipwpoint()`.
 
 ## Value
 
@@ -503,7 +513,8 @@ if (requireNamespace("survey", quietly = TRUE)) {
 #> 
 
 # Check the weights before trusting any standard error. These weights are
-# extreme (poor overlap): ipwdiag(temp) shows a tail index below 2. For
+# extreme (poor overlap): ipwdiag(temp) shows a few people holding much of
+# the total weight and a small effective sample size. For
 # standard errors that take the estimation of the weights into account
 # (ipwvcov(), M-estimation), see the example on well-behaved weights in
 # ?ipwvcov.

@@ -48,6 +48,7 @@ change in future versions, and the methods are still being evaluated.
   the variance-covariance matrix of the coefficients of a marginal
   structural model, taking the estimation of the weights into account
   (M-estimation with stacked estimating equations). Supported:
+
   - [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md)
     weights for a binary exposure with a logistic model (any
     `estimand`), with an [`lm()`](https://rdrr.io/r/stats/lm.html),
@@ -64,13 +65,32 @@ change in future versions, and the methods are still being evaluated.
     [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model on
     the long data. Scores are summed within subject.
 
+  For a [`glm()`](https://rdrr.io/r/stats/glm.html) model the bread uses
+  the observed information, so the sandwich is exact for any link, also
+  when the marginal structural model is misspecified. (Development
+  versions before December 2026 used the expected information, which
+  with a non-canonical link and a misspecified model gave standard
+  errors that were too small; results for canonical links,
+  [`lm()`](https://rdrr.io/r/stats/lm.html) and
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) are
+  unchanged.)
+
+  A list of
+  [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md)
+  results only (e.g. treatment times censoring weights for a point
+  treatment) is supported too, and the MSM may be fitted with weights
+  proportional to the `ipw.weights` (a constant factor does not change
+  the result).
+
   Other cases (other families or links, truncated weights, smooth terms)
   give an error; use the bootstrap there. Checked against numerical
   derivatives of the estimating equations,
   [`WeightIt::glm_weightit()`](https://ngreifer.github.io/WeightIt/reference/glm_weightit.html)
-  and PSweight. With heavy-tailed weights no normal-theory interval is
-  reliable, whichever method gives the standard error (see
+  and PSweight. With very skewed weights, normal-theory intervals can
+  cover poorly in finite samples, whichever method gives the standard
+  error (see
   [`?ipwvcov`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)).
+
 - New
   [`ipwdiag()`](https://tranhung93.github.io/ipw/reference/ipwdiag.md):
   diagnostic plots for the weights of
@@ -84,14 +104,21 @@ change in future versions, and the methods are still being evaluated.
   group in the weighted sample, and the sum expected for these weights),
   the share of the total weight held by the people with the largest
   weights (with the mean weight and Kish’s effective sample size), the
-  tail of the weights with the Hill estimate of the tail index, and the
-  sensitivity of a marginal structural model’s estimate
+  tail of the weights with a Hill estimate, and the sensitivity of a
+  marginal structural model’s estimate
   ([`lm()`](https://rdrr.io/r/stats/lm.html),
   [`glm()`](https://rdrr.io/r/stats/glm.html) or
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html)) to
   truncating the weights. The numbers behind every plot are returned.
   See “Checking the weights” in
   [`vignette("ipw")`](https://tranhung93.github.io/ipw/articles/ipw.md).
+  The Hill estimate, from a fixed top fraction of the weights, is a
+  descriptive measure of how heavy the top of the weight distribution
+  is. It is not a consistent tail-index estimate and says nothing about
+  which moments of the weights exist (bounded weights can give about 2),
+  so [`print()`](https://rdrr.io/r/base/print.html) no longer warns
+  about an infinite variance or missing third or fourth moments, as
+  development versions before December 2026 did.
 
 ### Changes
 
@@ -141,7 +168,45 @@ change in future versions, and the methods are still being evaluated.
   `c("1", "0")` the probabilities of the two exposure values were
   swapped, giving **wrong weights**.
 - [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md):
-  `denominator = ~ .` works again, as in ipw 1.2.1.1. In
+  `subset` passed through `...` fitted the exposure models on the subset
+  but still returned one weight per row of `data`, with the fitted
+  probabilities recycled: **wrong weights without an error**.
+  [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md)
+  and [`ipwtm()`](https://tranhung93.github.io/ipw/reference/ipwtm.md)
+  now stop when `...` contains `subset`, `na.action`, `data`, `formula`
+  or `family` (subset the data before the call instead), and check that
+  every exposure model was fitted on the expected rows.
+- `ipwtm(family = "gaussian")`: **the weights change** when visit times
+  are not 1, 2, 3, … within each subject. The raw follow-up times were
+  passed to
+  [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) as
+  `waves`, so the working correlation depended on how time was coded:
+  with real-valued times an AR(1) correlation was estimated as exactly 0
+  (independence). The visit number within each subject (the rank of
+  `timevar`) is now used, so the weights no longer change when time is
+  rescaled or shifted. In a test with irregular visit times the AR(1)
+  correlation went from 0 to 0.80 and the weights changed by factors of
+  0.41 to 4.5. Data with visits coded 1, 2, 3, … give the same weights
+  as before.
+  [`?ipwtm`](https://tranhung93.github.io/ipw/reference/ipwtm.md) now
+  notes that with time-varying covariates a non-independence working
+  correlation can bias the exposure mean model (Pepe & Anderson 1994),
+  so `corstr = "independence"` is the safer choice; the default is
+  unchanged.
+- `ipwpoint(trunc = )` with `estimand = "ATT"` or `"ATC"` (and a
+  categorical `"ATT"` with `focal`): the quantiles were taken over all
+  weights, so the focal group’s weights of 1 could be clipped (with a
+  rare treatment, the treated got truncated ATT weights of about 0.06).
+  Now the quantiles are computed over the non-focal rows only, only
+  those rows are truncated, and the focal group keeps weights of 1
+  (`weights.trunc` changes; `ipw.weights` and ATE/ATO truncation are
+  unchanged). The `"trunc"` plot of
+  [`ipwdiag()`](https://tranhung93.github.io/ipw/reference/ipwdiag.md)
+  does the same for binomial ATT/ATC weights.
+- [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md):
+  `denominator = ~ .` works again, as in ipw 1.2.1.1. Because `.` also
+  takes the outcome and every other column of `data`, a message lists
+  the columns it uses. In
   [`ipwtm()`](https://tranhung93.github.io/ipw/reference/ipwtm.md) a `.`
   is an error, because it would include the id, time and exposure
   columns.
@@ -159,10 +224,10 @@ change in future versions, and the methods are still being evaluated.
   duplicated `id`/`timevar` combinations in
   [`ipwtm()`](https://tranhung93.github.io/ipw/reference/ipwtm.md),
   `tstart >= timevar`, an exposure that takes one value, infinite values
-  in model variables, a non-numeric gaussian exposure, `den`/`num` above
-  1 in
-  [`ipwprobtm()`](https://tranhung93.github.io/ipw/reference/ipwprobtm.md),
-  missing or non-positive weights in
+  in model variables, a non-numeric gaussian exposure, missing, infinite
+  or non-positive `den`/`num` in
+  [`ipwprobtm()`](https://tranhung93.github.io/ipw/reference/ipwprobtm.md)
+  (densities above 1 are allowed), missing or non-positive weights in
   [`ipwplot()`](https://tranhung93.github.io/ipw/reference/ipwplot.md).
   [`tstartfun()`](https://tranhung93.github.io/ipw/reference/tstartfun.md)
   warns when follow-up times are \<= -1.

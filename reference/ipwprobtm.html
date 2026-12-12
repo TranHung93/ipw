@@ -70,13 +70,17 @@ cumulatively over time within each subject, as in <code><a href="ipwtm.html">ipw
 
 <dl><dt id="arg-den">den<a class="anchor" aria-label="anchor" href="#arg-den"></a></dt>
 <dd><p>Numeric vector: for each row, the probability (or density) of the
-observed exposure given the covariates of the denominator model.</p></dd>
+observed exposure given the covariates of the denominator model.
+Probabilities must be in (0, 1]; densities (for a continuous exposure)
+must be positive and may exceed 1. Missing and infinite values are an
+error.</p></dd>
 
 
 <dt id="arg-num">num<a class="anchor" aria-label="anchor" href="#arg-num"></a></dt>
 <dd><p>Optional numeric vector of the same length: the probability (or
 density) of the observed exposure given the covariates of the numerator
-model. If <code>NULL</code>, unstabilized weights (numerator = 1) are computed.</p></dd>
+model, with the same requirements as <code>den</code>. If <code>NULL</code>,
+unstabilized weights (numerator = 1) are computed.</p></dd>
 
 
 <dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>

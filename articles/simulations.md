@@ -460,10 +460,10 @@ Neither method is adequate here: the variance ratio is 0.49 for the
 bootstrap and 0.60 for the robust standard error (model SE -30% (MCSE 3)
 and -22% (MCSE 3)), with coverage of 74% and 80%. The weights are
 products over 4 visits, so a few people get very large weights and the
-estimate has a heavy-tailed distribution that 500 people do not
-represent well, the same problem as in 7b. Truncation, a larger sample
-or a better-balanced design would be needed; the bootstrap does not
-repair it.
+estimate has a skewed distribution that 500 people do not represent
+well, the same problem as in 7b. Truncation, a larger sample or a
+better-balanced design would be needed; the bootstrap does not repair
+it.
 
 ## Conclusions
 
