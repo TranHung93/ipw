@@ -84,6 +84,18 @@ test_that("ipwprobtm cumulates within subjects over time, in input order", {
                c(2, 8))
 })
 
+test_that("ipwprobtm accepts densities above 1 (continuous exposure)", {
+  # Gaussian densities with a small SD exceed 1; the help page allows densities
+  set.seed(8)
+  long <- data.frame(id = rep(1:40, each = 3), time = rep(1:3, 40), l = rnorm(120))
+  long$a <- 0.5 * long$l + rnorm(120, sd = 0.2)
+  den <- dnorm(long$a, mean = 0.5 * long$l, sd = 0.2)
+  num <- dnorm(long$a, mean = mean(long$a), sd = sd(long$a))
+  expect_true(any(den > 1))
+  w <- ipwprobtm(den = den, num = num, id = long$id, timevar = long$time)
+  expect_equal(w$ipw.weights, stats::ave(num / den, long$id, FUN = cumprod))
+})
+
 test_that("ipwprobtm truncates and rejects invalid input", {
   den <- c(0.1, 0.2, 0.5, 0.9, 0.95)
   w <- ipwprobtm(den = den, id = 1:5, timevar = rep(1, 5), trunc = 0.2)$weights.trunc
@@ -93,6 +105,10 @@ test_that("ipwprobtm truncates and rejects invalid input", {
 
   expect_error(ipwprobtm(den = c(0.5, 0), id = 1:2, timevar = c(1, 1)), "positive")
   expect_error(ipwprobtm(den = c(0.5, NA), id = 1:2, timevar = c(1, 1)), "positive")
+  expect_error(ipwprobtm(den = c(0.5, -1), id = 1:2, timevar = c(1, 1)), "positive")
+  expect_error(ipwprobtm(den = c(0.5, Inf), id = 1:2, timevar = c(1, 1)), "finite")
+  expect_error(ipwprobtm(den = c(0.5, 0.4), num = c(0.5, NaN), id = 1:2, timevar = c(1, 1)),
+               "positive")
   expect_error(ipwprobtm(den = c(0.5, 0.4), num = 0.5, id = 1:2, timevar = c(1, 1)),
                "same length")
   expect_error(ipwprobtm(den = c(0.5, 0.4)), "'id' is required")

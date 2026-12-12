@@ -9,9 +9,13 @@
 #'
 #' @param den Numeric vector: for each row, the probability (or density) of the
 #'   observed exposure given the covariates of the denominator model.
+#'   Probabilities must be in (0, 1]; densities (for a continuous exposure)
+#'   must be positive and may exceed 1. Missing and infinite values are an
+#'   error.
 #' @param num Optional numeric vector of the same length: the probability (or
 #'   density) of the observed exposure given the covariates of the numerator
-#'   model. If \code{NULL}, unstabilized weights (numerator = 1) are computed.
+#'   model, with the same requirements as \code{den}. If \code{NULL},
+#'   unstabilized weights (numerator = 1) are computed.
 #' @param id Vector of subject identifiers, same length as \code{den}.
 #' @param timevar Numeric vector of follow-up times, same length as \code{den}.
 #'   It sets the order in which the ratios are multiplied within a subject, so
@@ -70,9 +74,11 @@ ipwprobtm <- function(den, num = NULL, id, timevar, trunc = NULL) {
     if (!is.numeric(x) || length(x) == 0) {
       stop("'", name, "' must be a non-empty numeric vector.", call. = FALSE)
     }
-    if (anyNA(x) || any(!is.finite(x)) || any(x <= 0) || any(x > 1)) {
-      stop("'", name, "' must contain positive probabilities (at most 1) without missing values.",
-           call. = FALSE)
+    # probabilities are in (0, 1]; densities of a continuous exposure may
+    # exceed 1, so only positive, finite and non-missing values are required
+    if (anyNA(x) || any(!is.finite(x)) || any(x <= 0)) {
+      stop("'", name, "' must contain positive, finite values (probabilities or ",
+           "densities) without missing values.", call. = FALSE)
     }
   }
   .check_prob(den, "den")

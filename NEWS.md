@@ -151,7 +151,8 @@ in future versions, and the methods are still being evaluated.
 * Clearer errors instead of wrong results or obscure messages: duplicated
   `id`/`timevar` combinations in `ipwtm()`, `tstart >= timevar`, an exposure
   that takes one value, infinite values in model variables, a non-numeric
-  gaussian exposure, `den`/`num` above 1 in `ipwprobtm()`, missing or
+  gaussian exposure, missing, infinite or non-positive `den`/`num` in
+  `ipwprobtm()` (densities above 1 are allowed), missing or
   non-positive weights in `ipwplot()`. `tstartfun()` warns when follow-up
   times are <= -1.
 * The `ipwtm()` examples no longer call `graphics.off()`, which closed all of

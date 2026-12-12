@@ -8,11 +8,15 @@ ipwprobtm(den, num = NULL, id, timevar, trunc = NULL)
 }
 \arguments{
 \item{den}{Numeric vector: for each row, the probability (or density) of the
-observed exposure given the covariates of the denominator model.}
+observed exposure given the covariates of the denominator model.
+Probabilities must be in (0, 1]; densities (for a continuous exposure)
+must be positive and may exceed 1. Missing and infinite values are an
+error.}
 
 \item{num}{Optional numeric vector of the same length: the probability (or
 density) of the observed exposure given the covariates of the numerator
-model. If \code{NULL}, unstabilized weights (numerator = 1) are computed.}
+model, with the same requirements as \code{den}. If \code{NULL},
+unstabilized weights (numerator = 1) are computed.}
 
 \item{id}{Vector of subject identifiers, same length as \code{den}.}
 

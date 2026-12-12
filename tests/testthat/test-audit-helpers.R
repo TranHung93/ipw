@@ -1,7 +1,9 @@
 # Audit tests for the helper functions ipwprobtm(), tstartfun() and ipwplot().
 
-test_that("ipwprobtm rejects values that cannot be probabilities", {
-  expect_error(ipwprobtm(den = c(2, 3), id = c(1, 1), timevar = 1:2), regexp = "1")
+test_that("ipwprobtm rejects values that cannot be probabilities or densities", {
+  # densities may exceed 1 (changed: values above 1 used to be an error)
+  expect_equal(ipwprobtm(den = c(2, 3), id = c(1, 1), timevar = 1:2)$ipw.weights,
+               c(1 / 2, 1 / 6))
   expect_error(ipwprobtm(den = c(0, .5), id = c(1, 1), timevar = 1:2), regexp = "positive")
   expect_error(ipwprobtm(den = c(.5, .5), id = c(1, 1), timevar = c(1, 1)), regexp = "only once")
 })
