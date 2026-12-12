@@ -143,7 +143,9 @@ in future versions, and the methods are still being evaluated.
   truncated, and the focal group keeps weights of 1 (`weights.trunc`
   changes; `ipw.weights` and ATE/ATO truncation are unchanged). The
   `"trunc"` plot of `ipwdiag()` does the same for binomial ATT/ATC weights.
-* `ipwpoint()`: `denominator = ~ .` works again, as in ipw 1.2.1.1. In
+* `ipwpoint()`: `denominator = ~ .` works again, as in ipw 1.2.1.1. Because
+  `.` also takes the outcome and every other column of `data`, a message
+  lists the columns it uses. In
   `ipwtm()` a `.` is an error, because it would include the id, time and
   exposure columns.
 * `ipwtm()`, `family = "survival"`: `ties` passed through `...` to `coxph()`

@@ -263,6 +263,16 @@ test_that("subset, na.action, data, formula or family in '...' is an error", {
   expect_length(w$ipw.weights, sum(d$v == 1))
 })
 
+test_that("denominator = ~ . gives a message listing the columns it uses", {
+  set.seed(9)
+  d <- data.frame(a = rbinom(100, 1, 0.5), l = rnorm(100), y = rnorm(100))
+  expect_message(ipwpoint(a, "binomial", "logit", denominator = ~ ., data = d),
+                 "'\\.' in the denominator formula uses .*: l, y\\. This includes the outcome")
+  expect_message(ipwpoint(a, "binomial", "logit", numerator = ~ ., denominator = ~ l, data = d),
+                 "numerator formula")
+  expect_no_message(ipwpoint(a, "binomial", "logit", denominator = ~ l, data = d))
+})
+
 test_that("a model fitted on fewer rows than the data is an error", {
   set.seed(2)
   d <- data.frame(l = rnorm(50)); d$a <- rbinom(50, 1, 0.5)

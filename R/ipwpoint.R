@@ -297,6 +297,16 @@ ipwpoint <- function(
          call. = FALSE)
   }
   .check_infinite(data, model_vars)
+  # '.' takes every other column of 'data', the outcome included: say which
+  dot_in <- c(denominator = "." %in% all.vars(denominator),
+              numerator = !is.null(numerator) && "." %in% all.vars(numerator))
+  if (any(dot_in)) {
+    message("ipwpoint(): '.' in the ", paste(names(dot_in)[dot_in], collapse = " and "),
+            " formula uses all columns of 'data' except the exposure: ",
+            paste(setdiff(names(data), exp_name), collapse = ", "),
+            ". This includes the outcome and any other column in 'data'; list the ",
+            "covariates instead if that is not intended.")
+  }
   if (family == "binomial" && (is.factor(exp_vec) || is.character(exp_vec))) {
     exp_vec <- .as_binary01(exp_vec)
     data <- as.data.frame(data)
