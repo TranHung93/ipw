@@ -10,13 +10,14 @@ ipwvcov(object, msm)
 \item{object}{Result of \code{\link{ipwpoint}} with \code{family = "binomial"}
 and \code{link = "logit"}; or result of \code{\link{ipwtm}} with
 \code{family = "binomial"} and \code{link = "logit"}; or a list of
-\code{ipwtm()} (and \code{ipwpoint()}) results whose weights multiply to
+\code{ipwtm()} and/or \code{ipwpoint()} results whose weights multiply to
 the weights of \code{msm}.}
 
 \item{msm}{Marginal structural model: an \code{lm}, \code{glm} or
-\code{coxph} fit with weights equal to \code{object$ipw.weights} (or their
-product for a list), on the same rows in the same order as the data given
-to \code{ipwpoint()} or \code{ipwtm()}.}
+\code{coxph} fit with weights equal (or proportional) to
+\code{object$ipw.weights} (or their product for a list), on the same rows
+in the same order as the data given to \code{ipwpoint()} or
+\code{ipwtm()}.}
 }
 \value{
 Variance-covariance matrix of the coefficients of \code{msm}, with
@@ -66,7 +67,16 @@ log for \code{poisson}) \eqn{c} is constant and the second term is zero;
 for the common non-canonical links \eqn{c'} is computed analytically, and
 for other links by a central difference in \eqn{\eta}.
 No small-sample correction is applied. Proportional rescaling of the
-weights does not change the result.
+weights does not change the result: \code{msm} may be fitted with weights
+proportional to \code{object$ipw.weights} (for example normalized to
+sum to \eqn{n}).
+
+\strong{Several point-treatment weights.} \code{object} can also be a
+list of \code{ipwpoint()} results whose \code{ipw.weights} multiply to the
+weights of \code{msm}, for example treatment weights times censoring
+weights for a point treatment. Each model is a separate parameter block,
+every row is one person, and a \code{coxph()} model must use
+right-censored data, as for a single \code{ipwpoint()} result.
 
 \strong{Cox models.} For a \code{coxph()} marginal structural model the
 weighted partial likelihood score is used as the estimating equation

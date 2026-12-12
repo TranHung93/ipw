@@ -323,8 +323,9 @@ test_that("ipwvcov with ipwtm weights gives clear errors for unsupported input",
                                               weights = w$all$ipw.weights, ties = "breslow")),
                "strata\\(\\)")
   wp <- ipwpoint(B, "binomial", "logit", denominator = ~ l, data = d)
-  expect_error(ipwvcov(list(wp), stats::lm(y ~ B, data = d, weights = wp$ipw.weights)),
-               "needs at least one ipwtm\\(\\) result")
+  # a list of ipwpoint() results alone is supported (test-ipwvcov.R)
+  msm_p <- stats::lm(y ~ B, data = d, weights = wp$ipw.weights)
+  expect_equal(ipwvcov(list(wp), msm_p), ipwvcov(wp, msm_p))
   d2 <- d[d$id <= 80, ]
   w_other <- ipwtm(exposure = C, family = "binomial", link = "logit", denominator = ~ l,
                    id = id, timevar = time, type = "cens", data = d2)

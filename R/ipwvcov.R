@@ -43,7 +43,16 @@
 #' for the common non-canonical links \eqn{c'} is computed analytically, and
 #' for other links by a central difference in \eqn{\eta}.
 #' No small-sample correction is applied. Proportional rescaling of the
-#' weights does not change the result.
+#' weights does not change the result: \code{msm} may be fitted with weights
+#' proportional to \code{object$ipw.weights} (for example normalized to
+#' sum to \eqn{n}).
+#'
+#' \strong{Several point-treatment weights.} \code{object} can also be a
+#' list of \code{ipwpoint()} results whose \code{ipw.weights} multiply to the
+#' weights of \code{msm}, for example treatment weights times censoring
+#' weights for a point treatment. Each model is a separate parameter block,
+#' every row is one person, and a \code{coxph()} model must use
+#' right-censored data, as for a single \code{ipwpoint()} result.
 #'
 #' \strong{Cox models.} For a \code{coxph()} marginal structural model the
 #' weighted partial likelihood score is used as the estimating equation
@@ -157,12 +166,13 @@
 #' @param object Result of \code{\link{ipwpoint}} with \code{family = "binomial"}
 #'   and \code{link = "logit"}; or result of \code{\link{ipwtm}} with
 #'   \code{family = "binomial"} and \code{link = "logit"}; or a list of
-#'   \code{ipwtm()} (and \code{ipwpoint()}) results whose weights multiply to
+#'   \code{ipwtm()} and/or \code{ipwpoint()} results whose weights multiply to
 #'   the weights of \code{msm}.
 #' @param msm Marginal structural model: an \code{lm}, \code{glm} or
-#'   \code{coxph} fit with weights equal to \code{object$ipw.weights} (or their
-#'   product for a list), on the same rows in the same order as the data given
-#'   to \code{ipwpoint()} or \code{ipwtm()}.
+#'   \code{coxph} fit with weights equal (or proportional) to
+#'   \code{object$ipw.weights} (or their product for a list), on the same rows
+#'   in the same order as the data given to \code{ipwpoint()} or
+#'   \code{ipwtm()}.
 #'
 #' @return Variance-covariance matrix of the coefficients of \code{msm}, with
 #'   the coefficient names as row and column names. It can be passed, for
@@ -279,16 +289,19 @@ ipwvcov <- function(object, msm) {
   msm_w <- if (inherits(msm, "glm")) msm$prior.weights else msm$weights
   if (is.null(msm_w)) msm_w <- rep(1, n)
   msm_w <- as.numeric(msm_w)
-  if (!isTRUE(all.equal(msm_w, as.numeric(w)))) {
+  if (!.proportional_weights(msm_w, w)) {
     if (!is.null(object$weights.trunc) &&
         isTRUE(all.equal(msm_w, as.numeric(object$weights.trunc)))) {
       stop("Truncated weights are not supported: truncation at estimated percentiles ",
            "is not a smooth function of the model coefficients. Use the bootstrap, ",
            "re-estimating and truncating the weights in each sample.", call. = FALSE)
     }
-    stop("The weights of 'msm' must equal object$ipw.weights, on the same rows in ",
-         "the same order (fit it with weights = object$ipw.weights).", call. = FALSE)
+    stop("The weights of 'msm' must equal object$ipw.weights (or be proportional to ",
+         "them), on the same rows in the same order (fit it with ",
+         "weights = object$ipw.weights).", call. = FALSE)
   }
+  # the MSM's own weights; a constant factor cancels in the sandwich
+  w <- msm_w
 
   # 2. Marginal structural model: scores U_i and information A_bb --------------
   parts <- if (is_cox) .coxph_parts(msm, w, X) else .glm_msm_parts(msm, w, X)
@@ -339,6 +352,18 @@ ipwvcov <- function(object, msm) {
   V <- V[seq_len(k), seq_len(k), drop = FALSE]
   dimnames(V) <- list(names(stats::coef(msm)), names(stats::coef(msm)))
   V
+}
+
+# TRUE when the weights of the MSM equal the weights w, or are a constant
+# multiple of them. Multiplying all weights by c > 0 multiplies the MSM's
+# scores and its rows of A by c, which cancels in A^-1 B A^-T, and leaves
+# d log w / d alpha unchanged, so the result is the same.
+.proportional_weights <- function(msm_w, w) {
+  w <- as.numeric(w)
+  if (length(msm_w) != length(w)) return(FALSE)
+  if (isTRUE(all.equal(msm_w, w))) return(TRUE)
+  r <- msm_w / w
+  all(is.finite(r)) && r[1] > 0 && isTRUE(all.equal(r, rep(r[1], length(r))))
 }
 
 # Scores U_i and bread A_bb of an lm() or glm() marginal structural model with

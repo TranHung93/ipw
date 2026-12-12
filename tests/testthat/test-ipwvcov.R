@@ -341,3 +341,51 @@ test_that("simulation: 95% intervals from ipwvcov cover the ATE about 95% of the
   expect_gt(mean(covered), 0.92)
   expect_lt(mean(covered), 0.98)
 })
+
+test_that("weights proportional to ipw.weights give the same variance", {
+  d <- vc_data()
+  w <- ipwpoint(a, "binomial", "logit", numerator = ~ 1, denominator = ~ l + v, data = d)
+  ref <- ipwvcov(w, stats::lm(y ~ a + l, data = d, weights = w$ipw.weights))
+  ws <- w$ipw.weights * 2.5
+  expect_equal(ipwvcov(w, stats::lm(y ~ a + l, data = d, weights = ws)), ref, tolerance = 1e-10)
+  refb <- ipwvcov(w, suppressWarnings(stats::glm(yb ~ a, data = d, weights = w$ipw.weights,
+                                                 family = stats::binomial(link = "log"))))
+  expect_equal(ipwvcov(w, suppressWarnings(stats::glm(yb ~ a, data = d, family = stats::binomial(link = "log"),
+                                                      weights = w$ipw.weights / mean(w$ipw.weights)))),
+               refb, tolerance = 1e-8)
+  # not proportional: still an error
+  expect_error(ipwvcov(w, stats::lm(y ~ a, data = d, weights = w$ipw.weights + 1)),
+               "must equal object\\$ipw.weights \\(or be proportional")
+})
+
+test_that("a list of ipwpoint() results (treatment x censoring) equals the numDeriv sandwich", {
+  skip_if_not_installed("numDeriv")
+  d <- vc_data(1000, seed = 14)
+  set.seed(15)
+  d$obs <- stats::rbinom(nrow(d), 1, stats::plogis(1.5 - 0.5 * d$l + 0.4 * d$a))
+  wa <- ipwpoint(a, "binomial", "logit", numerator = ~ 1, denominator = ~ l + v, data = d)
+  wc <- ipwpoint(obs, "binomial", "logit", numerator = ~ a, denominator = ~ a + l, data = d)
+  # the comparison is of the variance formula: everyone keeps the outcome
+  msm <- stats::lm(y ~ a, data = d, weights = wa$ipw.weights * wc$ipw.weights)
+  V <- ipwvcov(list(wa, wc), msm)
+  X <- stats::model.matrix(~ a, d)
+  Za <- stats::model.matrix(~ l + v, d); Zc <- stats::model.matrix(~ a + l, d)
+  one <- matrix(1, nrow(d), 1)
+  kb <- 2
+  psi <- function(th) {
+    p <- stats::plogis(drop(Za %*% th[3:5])); q <- stats::plogis(th[6])
+    pc <- stats::plogis(drop(Zc %*% th[7:9])); qc <- stats::plogis(th[10] + th[11] * d$a)
+    w <- ifelse(d$a == 1, q / p, (1 - q) / (1 - p)) *
+      ifelse(d$obs == 1, qc / pc, (1 - qc) / (1 - pc))
+    cbind(X * (w * (d$y - drop(X %*% th[1:2]))), Za * (d$a - p), one * (d$a - q),
+          Zc * (d$obs - pc), cbind(1, d$a) * (d$obs - qc))
+  }
+  th <- c(stats::coef(msm), stats::coef(wa$den.mod), stats::coef(wa$num.mod),
+          stats::coef(wc$den.mod), stats::coef(wc$num.mod))
+  A <- -numDeriv::jacobian(function(t) colSums(psi(t)), th)
+  ref <- (solve(A) %*% crossprod(psi(th)) %*% t(solve(A)))[1:2, 1:2]
+  expect_equal(unname(V), unname(ref), tolerance = 1e-6)
+  # a list with one ipwpoint() result equals the result itself
+  msm1 <- stats::lm(y ~ a, data = d, weights = wa$ipw.weights)
+  expect_equal(ipwvcov(list(wa), msm1), ipwvcov(wa, msm1))
+})

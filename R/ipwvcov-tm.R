@@ -16,10 +16,9 @@
 .ipwvcov_tm <- function(objects, msm) {
   if (inherits(objects, "ipwtm")) objects <- list(objects)
   is_tm <- vapply(objects, inherits, logical(1), what = "ipwtm")
-  if (!any(is_tm)) {
-    stop("A list for 'object' needs at least one ipwtm() result; for ipwpoint() ",
-         "weights alone, pass the ipwpoint() result itself.", call. = FALSE)
-  }
+  # only ipwpoint() results (e.g. treatment times censoring weights for a
+  # point treatment): one row per person, and a right-censored Cox MSM
+  point_only <- !any(is_tm)
   for (o in objects[is_tm]) .check_tm_object(o)
   for (o in objects[!is_tm]) {
     if (is.null(attr(o, "estimand"))) {
@@ -31,7 +30,9 @@
   }
 
   # Persons: the id of the ipwtm() data, the same for every ipwtm() object
-  id <- attr(objects[[which(is_tm)[1]]], "id")
+  # (each row is a person when there are only ipwpoint() results)
+  id <- if (point_only) seq_along(objects[[1]]$ipw.weights) else
+    attr(objects[[which(is_tm)[1]]], "id")
   for (o in objects[is_tm]) {
     if (!identical(attr(o, "id"), id)) {
       stop("The ipwtm() results in 'object' must come from the same long data ",
@@ -50,12 +51,15 @@
   is_cox <- !missing(msm) && inherits(msm, "coxph")
   if (missing(msm) || !(is_cox || inherits(msm, "lm")) || inherits(msm, c("mlm", "gam"))) {
     stop("'msm' must be a model fitted with lm() or glm(), or with coxph() for ",
-         "counting-process data Surv(tstart, time, event).", call. = FALSE)
+         if (point_only) "right-censored survival data." else
+           "counting-process data Surv(tstart, time, event).", call. = FALSE)
   }
   if (anyNA(stats::coef(msm))) {
     stop("'msm' has aliased (NA) coefficients; remove them from the model.", call. = FALSE)
   }
-  if (is_cox) .check_coxph_msm_tm(msm)
+  if (is_cox) {
+    if (point_only) .check_coxph_msm(msm) else .check_coxph_msm_tm(msm)
+  }
   X <- stats::model.matrix(msm)
   if (nrow(X) != N) {
     stop("'msm' was fitted on ", nrow(X), " rows but the long data have ", N,
@@ -65,7 +69,7 @@
   msm_w <- if (inherits(msm, "glm")) msm$prior.weights else msm$weights
   if (is.null(msm_w)) msm_w <- rep(1, N)
   msm_w <- as.numeric(msm_w)
-  if (!isTRUE(all.equal(msm_w, as.numeric(w)))) {
+  if (!.proportional_weights(msm_w, w)) {
     has_trunc <- vapply(objects, function(o) !is.null(o$weights.trunc), logical(1))
     if (any(has_trunc)) {
       w_tr <- Reduce(`*`, lapply(objects, function(o)
@@ -77,11 +81,15 @@
       }
     }
     stop("The weights of 'msm' must equal the product of the ipw.weights of the ",
-         "objects in 'object', on the same rows in the same order.", call. = FALSE)
+         "objects in 'object' (or be proportional to it), on the same rows in the ",
+         "same order.", call. = FALSE)
   }
+  # the MSM's own weights; a constant factor cancels in the sandwich
+  w <- msm_w
 
   # MSM scores (rows) and information
-  parts <- if (is_cox) .coxph_parts_counting(msm, w, X) else .glm_msm_parts(msm, w, X)
+  parts <- if (!is_cox) .glm_msm_parts(msm, w, X) else
+    if (point_only) .coxph_parts(msm, w, X) else .coxph_parts_counting(msm, w, X)
   U <- parts$U
   A_bb <- parts$A
 

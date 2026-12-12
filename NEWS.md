@@ -51,6 +51,11 @@ in future versions, and the methods are still being evaluated.
   standard errors that were too small; results for canonical links, `lm()`
   and `coxph()` are unchanged.)
 
+  A list of `ipwpoint()` results only (e.g. treatment times censoring
+  weights for a point treatment) is supported too, and the MSM may be
+  fitted with weights proportional to the `ipw.weights` (a constant factor
+  does not change the result).
+
   Other cases (other families or links, truncated weights, smooth terms)
   give an error; use the bootstrap there. Checked against numerical
   derivatives of the estimating equations, `WeightIt::glm_weightit()` and
