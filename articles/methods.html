@@ -29,16 +29,32 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/ipw.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/point-treatment.html">Point treatment</a></li>
+    <li><a class="dropdown-item" href="../articles/time-varying.html">Exposures that change over time</a></li>
+    <li><a class="dropdown-item" href="../articles/checking-weights.html">Checking the weights</a></li>
+    <li><a class="dropdown-item" href="../articles/standard-errors.html">Standard errors</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
+<li><h6 class="dropdown-header" data-toc-skip>ipw and other packages</h6></li>
+    <li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
     <li><a class="dropdown-item" href="../articles/ipw-and-weightit.html">ipw, WeightIt and PSweight side by side</a></li>
-    <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features: formulas, code and rationale</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Methods and validation</h6></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features</a></li>
     <li><a class="dropdown-item" href="../articles/simulations.html">Simulation study: do the weights recover known effects?</a></li>
-    <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid: a caution for ipw 1.3.2 and earlier</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>For users of older versions</h6></li>
     <li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
+    <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -79,8 +95,9 @@ et al. 2018), section 7 <code><a href="../reference/ipwprobtm.html">ipwprobtm()
 probabilities you estimated yourself into time-varying weights, section
 8 the standard errors of <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> (experimental), and
 section 9 the diagnostic plots of <code><a href="../reference/ipwdiag.html">ipwdiag()</a></code> (experimental).
-How to use the features is shown in the <a href="ipw.html">main
-vignette</a>; whether they recover known effects is checked in the <a href="simulations.html">simulation study</a>.</p>
+How to use the features is shown in <a href="ipw.html">Get started</a>
+and the guides it links to; whether they recover known effects is
+checked in the <a href="simulations.html">simulation study</a>.</p>
 <div class="section level2">
 <h2 id="notation-and-the-shared-formula">Notation and the shared formula<a class="anchor" aria-label="anchor" href="#notation-and-the-shared-formula"></a>
 </h2>
@@ -949,13 +966,13 @@ bootstrap remains the advice there.</p>
 <div class="section level3">
 <h3 id="how-the-simulations-judge-a-standard-error">How the simulations judge a standard error<a class="anchor" aria-label="anchor" href="#how-the-simulations-judge-a-standard-error"></a>
 </h3>
-<p>The main vignette and the <a href="ipw-and-weightit.html">comparison
-article</a> say that, in a simulation, <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> gave
-correct standard errors and the robust standard error did not. This
-section explains how such a simulation works and how to read its
-numbers, following Morris, White &amp; Crowther (2019). The example is
-the Cox simulation of the comparison article (section “A Cox outcome
-model”).</p>
+<p>The guide <a href="standard-errors.html">Standard errors</a> and the
+<a href="ipw-and-weightit.html">comparison article</a> say that, in a
+simulation, <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> gave correct standard errors and the
+robust standard error did not. This section explains how such a
+simulation works and how to read its numbers, following Morris, White
+&amp; Crowther (2019). The example is the Cox simulation of the
+comparison article (section “A Cox outcome model”).</p>
 <p><strong>What a simulation does.</strong> We set up a world in which
 the true effect is known: how the confounder is generated, how treatment
 depends on it and how the outcome depends on both. Then we repeat the
@@ -1039,8 +1056,8 @@ follows the checks recommended for inverse probability weighting (Cole
 propensity score, the size and spread of the weights, and how much the
 result depends on the largest weights. Each check is one plot, chosen
 with <code>which</code>; the numbers behind every plot are returned. How
-to read the plots is shown in the <a href="ipw.html#ipwdiag">main
-vignette</a>; this section gives the formulas.</p>
+to read the plots is shown in the guide <a href="checking-weights.html#ipwdiag">Checking the weights</a>; this
+section gives the formulas.</p>
 <p>Below,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><mover><mi>P</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>∣</mo><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e_i = \hat P(A_i = 1 \mid L_i)</annotation></semantics></math>
 is the propensity score from the denominator model,
@@ -1330,10 +1347,10 @@ hinge on a few people (share, tail, truncation).</li>
 <strong>Why the propensity score, not every covariate:</strong>
 balance of each covariate depends on how covariates are coded (factor
 levels, interactions, transformations), and cobalt already does it well
-for any weights (see “Covariate balance” in the <a href="ipw.html">main
-vignette</a>). The propensity score needs only the fitted denominator
-model, which every <code><a href="../reference/ipwpoint.html">ipwpoint()</a></code> result carries, so this check
-always works.</li>
+for any weights (see <a href="checking-weights.html#covariate-balance">Covariate balance</a> in
+the guide Checking the weights). The propensity score needs only the
+fitted denominator model, which every <code><a href="../reference/ipwpoint.html">ipwpoint()</a></code> result
+carries, so this check always works.</li>
 <li>
 <strong>Why the sum of the weights:</strong> it is a check that
 needs no outcome and no extra assumption. A sum far from its target
@@ -1357,7 +1374,8 @@ unbalanced on purpose (they must be adjusted for in the MSM), so then
 the weighted densities need not coincide. For <code><a href="../reference/ipwtm.html">ipwtm()</a></code> the
 overlap plot shows probabilities per interval, which are small when
 intervals are short, and balance should be checked at each time point
-among those at risk, as in the main vignette.</p>
+among those at risk, as in the guide <a href="checking-weights.html#covariate-balance">Checking the
+weights</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

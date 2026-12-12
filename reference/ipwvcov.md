@@ -212,7 +212,7 @@ model must have right-censored data (one row per person) and no
 it must have counting-process data. Use the bootstrap there,
 re-estimating the weights in each bootstrap sample (see
 [`ipwpoint`](https://tranhung93.github.io/ipw/reference/ipwpoint.md) and
-[`vignette("ipw")`](https://tranhung93.github.io/ipw/articles/ipw.md);
+[`vignette("standard-errors", package = "ipw")`](https://tranhung93.github.io/ipw/articles/standard-errors.md);
 for long data, the cluster bootstrap that resamples subjects).
 
 This is the same kind of standard error as `vcov = "asympt"` in

@@ -164,8 +164,8 @@ longitudinal data in long format the bootstrap must resample subjects,
 not rows: keep all rows of a sampled subject, give each sampled copy a
 new id, re-run `ipwtm` (for treatment and, if used, censoring weights)
 on the bootstrap sample and refit the marginal structural model. See the
-cluster bootstrap in section 5 of
-[`vignette("ipw")`](https://tranhung93.github.io/ipw/articles/ipw.md).
+cluster bootstrap in
+[`vignette("standard-errors", package = "ipw")`](https://tranhung93.github.io/ipw/articles/standard-errors.md).
 About 200 bootstrap samples are usually enough to estimate a standard
 error. Time-varying weights are products over time, so a few subjects
 can get very large weights. In the package's simulation study (500
@@ -298,8 +298,8 @@ summary(coxph(Surv(tstart, fuptime, event) ~ haartind, data = haartdat))
 #> 
 
 #For a bootstrap standard error that re-estimates the weights in each
-#bootstrap sample (resampling patients, not rows), see section 5 of
-#vignette("ipw").
+#bootstrap sample (resampling patients, not rows), see
+#vignette("standard-errors", package = "ipw").
 
 ########################################################################
 #EXAMPLE 2

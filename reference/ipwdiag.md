@@ -195,7 +195,7 @@ was drawn, holding its data, and an element `summary`.
   structural model), so then the weighted densities need not coincide.
   This checks one summary of the confounders; check the balance of each
   confounder with cobalt (see "Covariate balance" in
-  [`vignette("ipw")`](https://tranhung93.github.io/ipw/articles/ipw.md)).
+  [`vignette("checking-weights", package = "ipw")`](https://tranhung93.github.io/ipw/articles/checking-weights.md)).
 
 - `"weights"`:
 
@@ -290,8 +290,8 @@ was drawn, holding its data, and an element `summary`.
   [`ipwtm()`](https://tranhung93.github.io/ipw/reference/ipwtm.md) id is
   used). Truncation at estimated quantiles is not accounted for; for
   proper intervals with truncated weights use the bootstrap,
-  re-estimating and truncating the weights in each sample (section 5 of
-  [`vignette("ipw")`](https://tranhung93.github.io/ipw/articles/ipw.md)).
+  re-estimating and truncating the weights in each sample (see
+  [`vignette("standard-errors", package = "ipw")`](https://tranhung93.github.io/ipw/articles/standard-errors.md)).
   For ATT and ATC weights from one
   [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md)
   result with a binomial exposure, the focal group keeps its weights of
@@ -305,7 +305,7 @@ was drawn, holding its data, and an element `summary`.
 
 Covariate balance is checked with the cobalt package (see "Covariate
 balance" in
-[`vignette("ipw")`](https://tranhung93.github.io/ipw/articles/ipw.md)),
+[`vignette("checking-weights", package = "ipw")`](https://tranhung93.github.io/ipw/articles/checking-weights.md)),
 and [`ipwplot`](https://tranhung93.github.io/ipw/reference/ipwplot.md)
 shows the distribution of time-varying weights over follow-up. The
 diagnostics use the untruncated weights (`ipw.weights`).

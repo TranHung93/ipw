@@ -238,11 +238,23 @@ change in future versions, and the methods are still being evaluated.
 
 ### Documentation
 
-- New vignette, “Inverse probability weighting with ipw”
+- New vignettes: “Inverse probability weighting with ipw”
   ([`vignette("ipw")`](https://tranhung93.github.io/ipw/articles/ipw.md)),
-  covering every function, with sections on standard errors (bootstrap,
-  [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)),
-  covariate balance with cobalt and the effective sample size.
+  a first analysis step by step, and four guides by task: “Point
+  treatment”
+  ([`vignette("point-treatment")`](https://tranhung93.github.io/ipw/articles/point-treatment.md)),
+  “Exposures that change over time”
+  ([`vignette("time-varying")`](https://tranhung93.github.io/ipw/articles/time-varying.md)),
+  “Checking the weights”
+  ([`vignette("checking-weights")`](https://tranhung93.github.io/ipw/articles/checking-weights.md),
+  with covariate balance with cobalt and the effective sample size) and
+  “Standard errors”
+  ([`vignette("standard-errors")`](https://tranhung93.github.io/ipw/articles/standard-errors.md):
+  [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md),
+  robust standard errors and the bootstrap).
+- The website has a Guides menu, articles grouped by topic (ipw and
+  other packages, methods and validation, notes for users of older
+  versions) and a reference index grouped by task.
 - “Standard errors” paragraphs in
   [`?ipwpoint`](https://tranhung93.github.io/ipw/reference/ipwpoint.md)
   and [`?ipwtm`](https://tranhung93.github.io/ipw/reference/ipwtm.md):

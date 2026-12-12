@@ -38,15 +38,29 @@ package."></head><body>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/ipw.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/point-treatment.html">Point treatment</a></li>
+    <li><a class="dropdown-item" href="../articles/time-varying.html">Exposures that change over time</a></li>
+    <li><a class="dropdown-item" href="../articles/checking-weights.html">Checking the weights</a></li>
+    <li><a class="dropdown-item" href="../articles/standard-errors.html">Standard errors</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>ipw and other packages</h6></li>
+    <li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
     <li><a class="dropdown-item" href="../articles/ipw-and-weightit.html">ipw, WeightIt and PSweight side by side</a></li>
-    <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features: formulas, code and rationale</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Methods and validation</h6></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features</a></li>
     <li><a class="dropdown-item" href="../articles/simulations.html">Simulation study: do the weights recover known effects?</a></li>
-    <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid: a caution for ipw 1.3.2 and earlier</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>For users of older versions</h6></li>
     <li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
+    <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -246,7 +260,7 @@ the plots are drawn, e.g. <code>cex = 0.8</code>.</p></dd>
   purpose (they must be adjusted for in the marginal structural model),
   so then the weighted densities need not coincide. This checks one
   summary of the confounders; check the balance of each confounder with
-  cobalt (see "Covariate balance" in <code><a href="../articles/ipw.html">vignette("ipw")</a></code>).</p></dd>
+  cobalt (see "Covariate balance" in <code><a href="../articles/checking-weights.html">vignette("checking-weights", package = "ipw")</a></code>).</p></dd>
 
 <dt><code>"weights"</code></dt>
 <dd><p>Histograms (density scale) of the weights in each
@@ -325,8 +339,8 @@ the plots are drawn, e.g. <code>cex = 0.8</code>.</p></dd>
   an existing <code><a href="https://rdrr.io/pkg/survival/man/cluster.html" class="external-link">cluster()</a></code> term is kept, otherwise the <code><a href="ipwtm.html">ipwtm()</a></code>
   id is used). Truncation at estimated quantiles is not accounted for;
   for proper intervals with truncated weights use the bootstrap,
-  re-estimating and truncating the weights in each sample (section 5 of
-  <code><a href="../articles/ipw.html">vignette("ipw")</a></code>). For ATT and ATC weights from one
+  re-estimating and truncating the weights in each sample (see
+  <code><a href="../articles/standard-errors.html">vignette("standard-errors", package = "ipw")</a></code>). For ATT and ATC weights from one
   <code><a href="ipwpoint.html">ipwpoint()</a></code> result with a binomial exposure, the focal group keeps
   its weights of 1 and only the other people's weights are truncated, at
   quantiles of their own weights, as <code>ipwpoint(trunc = )</code> does. For
@@ -337,7 +351,7 @@ the plots are drawn, e.g. <code>cex = 0.8</code>.</p></dd>
 
 
 </dl><p>Covariate balance is checked with the cobalt package (see "Covariate
-balance" in <code><a href="../articles/ipw.html">vignette("ipw")</a></code>), and <code><a href="ipwplot.html">ipwplot</a></code> shows the
+balance" in <code><a href="../articles/checking-weights.html">vignette("checking-weights", package = "ipw")</a></code>), and <code><a href="ipwplot.html">ipwplot</a></code> shows the
 distribution of time-varying weights over follow-up. The diagnostics use
 the untruncated weights (<code>ipw.weights</code>).</p>
     </div>

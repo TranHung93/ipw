@@ -12,9 +12,10 @@ weights, section 8 the standard errors of
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
 (experimental), and section 9 the diagnostic plots of
 [`ipwdiag()`](https://tranhung93.github.io/ipw/reference/ipwdiag.md)
-(experimental). How to use the features is shown in the [main
-vignette](https://tranhung93.github.io/ipw/articles/ipw.md); whether
-they recover known effects is checked in the [simulation
+(experimental). How to use the features is shown in [Get
+started](https://tranhung93.github.io/ipw/articles/ipw.md) and the
+guides it links to; whether they recover known effects is checked in the
+[simulation
 study](https://tranhung93.github.io/ipw/articles/simulations.md).
 
 ## Notation and the shared formula
@@ -820,7 +821,9 @@ remains the advice there.
 
 ### How the simulations judge a standard error
 
-The main vignette and the [comparison
+The guide [Standard
+errors](https://tranhung93.github.io/ipw/articles/standard-errors.md)
+and the [comparison
 article](https://tranhung93.github.io/ipw/articles/ipw-and-weightit.md)
 say that, in a simulation,
 [`ipwvcov()`](https://tranhung93.github.io/ipw/reference/ipwvcov.md)
@@ -923,8 +926,8 @@ Austin & Stuart 2015): positivity, balance of the propensity score, the
 size and spread of the weights, and how much the result depends on the
 largest weights. Each check is one plot, chosen with `which`; the
 numbers behind every plot are returned. How to read the plots is shown
-in the [main
-vignette](https://tranhung93.github.io/ipw/articles/ipw.html#ipwdiag);
+in the guide [Checking the
+weights](https://tranhung93.github.io/ipw/articles/checking-weights.html#ipwdiag);
 this section gives the formulas.
 
 Below, $`e_i = \hat P(A_i = 1 \mid L_i)`$ is the propensity score from
@@ -1106,9 +1109,10 @@ adds no dependencies.
 - **Why the propensity score, not every covariate:** balance of each
   covariate depends on how covariates are coded (factor levels,
   interactions, transformations), and cobalt already does it well for
-  any weights (see “Covariate balance” in the [main
-  vignette](https://tranhung93.github.io/ipw/articles/ipw.md)). The
-  propensity score needs only the fitted denominator model, which every
+  any weights (see [Covariate
+  balance](https://tranhung93.github.io/ipw/articles/checking-weights.html#covariate-balance)
+  in the guide Checking the weights). The propensity score needs only
+  the fitted denominator model, which every
   [`ipwpoint()`](https://tranhung93.github.io/ipw/reference/ipwpoint.md)
   result carries, so this check always works.
 - **Why the sum of the weights:** it is a check that needs no outcome
@@ -1129,7 +1133,8 @@ then the weighted densities need not coincide. For
 [`ipwtm()`](https://tranhung93.github.io/ipw/reference/ipwtm.md) the
 overlap plot shows probabilities per interval, which are small when
 intervals are short, and balance should be checked at each time point
-among those at risk, as in the main vignette.
+among those at risk, as in the guide [Checking the
+weights](https://tranhung93.github.io/ipw/articles/checking-weights.html#covariate-balance).
 
 ## References
 

@@ -29,16 +29,32 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/ipw.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/point-treatment.html">Point treatment</a></li>
+    <li><a class="dropdown-item" href="../articles/time-varying.html">Exposures that change over time</a></li>
+    <li><a class="dropdown-item" href="../articles/checking-weights.html">Checking the weights</a></li>
+    <li><a class="dropdown-item" href="../articles/standard-errors.html">Standard errors</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
+<li><h6 class="dropdown-header" data-toc-skip>ipw and other packages</h6></li>
+    <li><a class="dropdown-item" href="../articles/how-ipw-and-weightit-work.html">How ipw and WeightIt work</a></li>
     <li><a class="dropdown-item" href="../articles/ipw-and-weightit.html">ipw, WeightIt and PSweight side by side</a></li>
-    <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features: formulas, code and rationale</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Methods and validation</h6></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods behind the new features</a></li>
     <li><a class="dropdown-item" href="../articles/simulations.html">Simulation study: do the weights recover known effects?</a></li>
-    <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid: a caution for ipw 1.3.2 and earlier</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>For users of older versions</h6></li>
     <li><a class="dropdown-item" href="../articles/bug-fixes.html">Bugs fixed after ipw 1.3.2</a></li>
+    <li><a class="dropdown-item" href="../articles/survival-weights-time-grid.html">Survival weights and the time grid</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -91,11 +107,10 @@ over time), or from your own probabilities with
 <strong>Check the weights</strong> with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>,
 <code><a href="../reference/ipwplot.html">ipwplot()</a></code> and <code><a href="../reference/ipwdiag.html">ipwdiag()</a></code>.</li>
 <li>
-<strong>Fit the MSM</strong> with the weights, and get
-<strong>standard errors</strong>: with <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> for binary
-exposures with logistic models (point treatment or time-varying),
-otherwise with a bootstrap that re-estimates the weights when they are
-well behaved (section 5).</li>
+<strong>Fit the MSM</strong> with the weights, using whichever
+function suits the outcome (<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>,
+<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code>, <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm()</a></code>, …), and get standard errors
+that account for the estimated weights.</li>
 </ol>
 <table class="table">
 <colgroup>
@@ -118,26 +133,21 @@ weights</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/ipwprobtm.html">ipwprobtm()</a></code></td>
-<td>Time-varying weights from probabilities you estimated yourself
-<strong>(new)</strong>
+<td>Time-varying weights from probabilities you estimated yourself</td>
+</tr>
+<tr class="even">
+<td><code><a href="../reference/ipwplot.html">ipwplot()</a></code></td>
+<td>Plot the distribution of the weights</td>
+</tr>
+<tr class="odd">
+<td><code><a href="../reference/ipwdiag.html">ipwdiag()</a></code></td>
+<td>Diagnostic plots for the weights <em>(experimental)</em>
 </td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/ipwvcov.html">ipwvcov()</a></code></td>
 <td>Standard errors for the MSM that account for the estimated weights
-(binary exposures, logistic models) <strong>(new,
-experimental)</strong>
-</td>
-</tr>
-<tr class="odd">
-<td><code><a href="../reference/ipwplot.html">ipwplot()</a></code></td>
-<td>Plot the distribution of the weights</td>
-</tr>
-<tr class="even">
-<td><code><a href="../reference/ipwdiag.html">ipwdiag()</a></code></td>
-<td>Diagnostic plots: overlap before and after weighting, weights by
-exposure group, weight share, tail (Hill estimate), truncation
-sensitivity <strong>(new, experimental)</strong>
+<em>(experimental)</em>
 </td>
 </tr>
 <tr class="odd">
@@ -146,32 +156,49 @@ sensitivity <strong>(new, experimental)</strong>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>New in ipw 1.4.0.</strong> Sections marked
-<strong>New</strong> describe features added after ipw 1.3.2: count,
-gamma and log-normal exposures, smooth terms with mgcv, ATT, ATC and
-overlap weights (also for categorical exposures), standard errors that
-account for the estimated weights (<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>,
-experimental), <code>type = "all"</code> for categorical and survival
-exposures in <code><a href="../reference/ipwtm.html">ipwtm()</a></code>, <code><a href="../reference/ipwprobtm.html">ipwprobtm()</a></code>, and
-diagnostic plots for the weights (<code><a href="../reference/ipwdiag.html">ipwdiag()</a></code>, experimental).
-Existing calls give the same results as before. The formulas, code and
-rationale behind each new feature are in the <a href="https://tranhung93.github.io/ipw/articles/methods.html">methods
-article</a>.</p>
-</blockquote>
-<p><strong>ipw or WeightIt?</strong> For point treatments, <a href="https://ngreifer.github.io/WeightIt/" class="external-link">WeightIt</a> offers many
-more weighting methods (machine learning, entropy and energy balancing,
-CBPS, …), estimands, balance diagnostics through cobalt and outcome
-models with M-estimation standard errors. <a href="https://tranhung93.github.io/ipw/">ipw</a> is designed for
-exposures that change over time in long data with each person’s own
-visit times, Cox models for the time to the first switch or to
-censoring, exposures that switch back and forth or recur, count and
-skewed continuous exposures, and analyses with few dependencies. See the
-README and the article <a href="https://tranhung93.github.io/ipw/articles/ipw-and-weightit.html">ipw,
-WeightIt and PSweight side by side</a> for a side-by-side
-comparison.</p>
+<p>This page walks through one example of each kind. The guides go
+further:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Guide</th>
+<th>Covers</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><a href="point-treatment.html">Point treatment</a></td>
+<td>Binary, categorical, ordinal, continuous (normal, gamma, log-normal)
+and count exposures; stabilization and truncation; ATT, ATC and overlap
+weights; smooth terms; your own probabilities</td>
+</tr>
+<tr class="even">
+<td><a href="time-varying.html">Exposures that change over time</a></td>
+<td>
+<code><a href="../reference/ipwtm.html">ipwtm()</a></code> with <code>type = "first"</code>,
+<code>"cens"</code> and <code>"all"</code>; Cox, pooled logistic,
+multinomial, ordinal and GEE models; recurrent exposure events;
+<code><a href="../reference/ipwprobtm.html">ipwprobtm()</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td><a href="checking-weights.html">Checking the weights</a></td>
+<td>
+<code><a href="../reference/ipwdiag.html">ipwdiag()</a></code>, calibration, covariate balance with cobalt,
+effective sample size</td>
+</tr>
+<tr class="even">
+<td><a href="standard-errors.html">Standard errors</a></td>
+<td>
+<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>, robust standard errors and the
+bootstrap</td>
+</tr>
+</tbody>
+</table>
 <div class="section level2">
-<h2 id="point-treatment-a-binary-exposure">1. Point treatment: a binary exposure<a class="anchor" aria-label="anchor" href="#point-treatment-a-binary-exposure"></a>
+<h2 id="a-point-treatment">1. A point treatment<a class="anchor" aria-label="anchor" href="#a-point-treatment"></a>
 </h2>
 <p>We simulate a confounder <code>l</code>, a binary exposure
 <code>a</code> that is more likely at high <code>l</code>, and an
@@ -213,270 +240,27 @@ the causal effect; the unweighted regression is confounded by
 <span><span class="co">#&gt;   13.87050   10.64661</span></span></code></pre></div>
 <p>For inference, the weighted model is usually fitted with robust
 standard errors, for example with the survey package as in the JSS
-paper; see section 5 for <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>, which also accounts for
-the estimation of the weights, and the bootstrap.</p>
+paper; see <a href="standard-errors.html">Standard errors</a> for
+standard errors that also account for the estimation of the weights.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">msm</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, design <span class="op">=</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span><span class="op">~</span> <span class="fl">1</span>, weights <span class="op">=</span> <span class="op">~</span> <span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span>,</span>
 <span>                                                        data <span class="op">=</span> <span class="va">simdat</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">msm</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">msm</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"a"</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt;  estimate     2.5 %    97.5 % </span></span>
 <span><span class="co">#&gt; 10.646610  8.311695 12.981525</span></span></code></pre></div>
-<p><strong>Unstabilized weights</strong> use
-<code>numerator = NULL</code> (the default), and
-<strong>truncation</strong> caps extreme weights at chosen
-percentiles:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w.unstab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">a</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                     denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">simdat</span><span class="op">)</span></span>
-<span><span class="va">w.trunc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">a</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                    numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">simdat</span>, trunc <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>unstabilized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.unstab</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span>,</span>
-<span>      stabilized   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span>,</span>
-<span>      truncated    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.trunc</span><span class="op">$</span><span class="va">weights.trunc</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                   Min.   1st Qu.    Median      Mean  3rd Qu.       Max.</span></span>
-<span><span class="co">#&gt; unstabilized 1.0000000 1.0046903 1.0482683 1.8260844 1.242464 155.300216</span></span>
-<span><span class="co">#&gt; stabilized   0.4810000 0.5127181 0.5284768 0.9094652 0.631794  74.699404</span></span>
-<span><span class="co">#&gt; truncated    0.4810092 0.5127181 0.5284768 0.7772294 0.631794   6.274768</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="new-att-atc-and-overlap-weights">New: ATT, ATC and overlap weights<a class="anchor" aria-label="anchor" href="#new-att-atc-and-overlap-weights"></a>
-</h3>
-<p>The weights above target the <strong>average treatment effect
-(ATE)</strong>: the effect if everyone versus no one were exposed. With
-<code>estimand = "ATT"</code> the weights target the effect <strong>in
-the exposed</strong> (exposed get weight 1, unexposed p/(1 - p)); with
-<code>estimand = "ATC"</code> the effect <strong>in the
-unexposed</strong> (the controls: exposed (1 - p)/p, unexposed 1); with
-<code>estimand = "ATO"</code>, <strong>overlap weights</strong>, the
-effect in the people whose exposure was most uncertain (exposed 1 - p,
-unexposed p, all between 0 and 1). Here p is the fitted probability of
-exposure.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit.estimand</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">estimand</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">wt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">a</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                 denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">simdat</span>, estimand <span class="op">=</span> <span class="va">estimand</span><span class="op">)</span><span class="op">$</span><span class="va">ipw.weights</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">simdat</span>, weights <span class="op">=</span> <span class="va">wt</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"a"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    max.weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">wt</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ATE <span class="op">=</span> <span class="st">"ATE"</span>, ATT <span class="op">=</span> <span class="st">"ATT"</span>, ATC <span class="op">=</span> <span class="st">"ATC"</span>, ATO <span class="op">=</span> <span class="st">"ATO"</span><span class="op">)</span>, <span class="va">fit.estimand</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                  ATE        ATT      ATC        ATO</span></span>
-<span><span class="co">#&gt; effect      10.64661   9.044102 11.95244 10.5137145</span></span>
-<span><span class="co">#&gt; max.weight 155.30022 154.300216 19.88275  0.9935609</span></span></code></pre></div>
-<p>The effect was simulated as constant, so all four estimands are 10 in
-truth, and the differences between the estimates are sampling noise. The
-ATT weights show why: unexposed people with a high probability of
-exposure get weights above 100, which makes that estimate unstable, and
-the ATC weights do the same for exposed people with a low probability of
-exposure. Overlap weights never exceed 1, which helps when some people
-are almost always or almost never exposed. With an effect that differs
-between people, the three estimands differ in truth as well.</p>
-</div>
+<p>Other kinds of exposure (categorical, continuous, counts),
+unstabilized and truncated weights, and other estimands are in the <a href="point-treatment.html">Point treatment</a> guide.</p>
 </div>
 <div class="section level2">
-<h2 id="point-treatment-other-kinds-of-exposure">2. Point treatment: other kinds of exposure<a class="anchor" aria-label="anchor" href="#point-treatment-other-kinds-of-exposure"></a>
+<h2 id="an-exposure-that-changes-over-time">2. An exposure that changes over time<a class="anchor" aria-label="anchor" href="#an-exposure-that-changes-over-time"></a>
 </h2>
-<div class="section level3">
-<h3 id="categorical-and-ordered-exposures">Categorical and ordered exposures<a class="anchor" aria-label="anchor" href="#categorical-and-ordered-exposures"></a>
-</h3>
-<p>For an exposure with more than two categories,
-<code>family = "multinomial"</code> fits a multinomial logistic model
-and <code>family = "ordinal"</code> a proportional-odds model (with
-<code>link = "logit"</code>, <code>"probit"</code>,
-<code>"cauchit"</code> or <code>"cloglog"</code>).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
-<span><span class="va">cat.dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">800</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">eta</span> <span class="op">&lt;-</span> <span class="fl">0.9</span> <span class="op">*</span> <span class="va">cat.dat</span><span class="op">$</span><span class="va">l</span></span>
-<span><span class="va">cat.dat</span><span class="op">$</span><span class="va">dose</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">eta</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">rlogis</a></span><span class="op">(</span><span class="fl">800</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.8</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
-<span>                    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span><span class="op">)</span>, ordered_result <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">w.ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">dose</span>, family <span class="op">=</span> <span class="st">"ordinal"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                  numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">cat.dat</span><span class="op">)</span></span>
-<span><span class="va">w.mult</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">dose</span>, family <span class="op">=</span> <span class="st">"multinomial"</span>,</span>
-<span>                   numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">cat.dat</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>ordinal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.ord</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span>, multinomial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.mult</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                  Min.   1st Qu.    Median      Mean  3rd Qu.     Max.</span></span>
-<span><span class="co">#&gt; ordinal     0.3728385 0.7198835 0.8864612 0.9986363 1.095597 5.308914</span></span>
-<span><span class="co">#&gt; multinomial 0.3563447 0.7223290 0.8959666 1.0031794 1.063840 7.484257</span></span></code></pre></div>
-<div class="section level4">
-<h4 id="new-att-and-overlap-weights-for-categorical-exposures">New: ATT and overlap weights for categorical exposures<a class="anchor" aria-label="anchor" href="#new-att-and-overlap-weights-for-categorical-exposures"></a>
-</h4>
-<p>For a categorical exposure, <code>estimand = "ATT"</code> targets the
-effect in the people at one level, the <strong>focal</strong> level:
-each person gets P(focal) / P(observed level), so people at the focal
-level keep weight 1 and the others are reweighted to look like them.
-<code>estimand = "ATO"</code> gives <strong>generalized overlap
-weights</strong> (Li &amp; Li 2019): (1 / P(observed level)) / sum over
-all levels k of 1 / P(k). Both need <code>numerator = NULL</code>. For
-two levels they are the binomial ATT and ATO weights; for the effect in
-the controls of a categorical exposure, use <code>"ATT"</code> with
-<code>focal</code> set to the control level.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w.cat.att</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">dose</span>, family <span class="op">=</span> <span class="st">"multinomial"</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>,</span>
-<span>                  data <span class="op">=</span> <span class="va">cat.dat</span>, estimand <span class="op">=</span> <span class="st">"ATT"</span>, focal <span class="op">=</span> <span class="st">"high"</span><span class="op">)</span></span>
-<span><span class="va">w.cat.ato</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">dose</span>, family <span class="op">=</span> <span class="st">"multinomial"</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>,</span>
-<span>                  data <span class="op">=</span> <span class="va">cat.dat</span>, estimand <span class="op">=</span> <span class="st">"ATO"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>ATT.high <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">w.cat.att</span><span class="op">$</span><span class="va">ipw.weights</span>, <span class="va">cat.dat</span><span class="op">$</span><span class="va">dose</span>, <span class="va">mean</span><span class="op">)</span>,</span>
-<span>      ATO <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">w.cat.ato</span><span class="op">$</span><span class="va">ipw.weights</span>, <span class="va">cat.dat</span><span class="op">$</span><span class="va">dose</span>, <span class="va">mean</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                low    medium      high</span></span>
-<span><span class="co">#&gt; ATT.high 0.8280057 1.1601986 1.0000000</span></span>
-<span><span class="co">#&gt; ATO      0.2287016 0.3283241 0.2797272</span></span></code></pre></div>
-</div>
-</div>
-<div class="section level3">
-<h3 id="continuous-exposures">Continuous exposures<a class="anchor" aria-label="anchor" href="#continuous-exposures"></a>
-</h3>
-<p><code>healthdat</code> contains IQ, monthly income and a health score
-for 1000 simulated people; IQ confounds the effect of income on health.
-For a continuous exposure the weights use densities instead of
-probabilities, so a numerator model is required.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">healthdat</span><span class="op">)</span></span>
-<span><span class="va">w.gauss</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">income</span>, family <span class="op">=</span> <span class="st">"gaussian"</span>,</span>
-<span>                    numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">iq</span>, data <span class="op">=</span> <span class="va">healthdat</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.gauss</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. </span></span>
-<span><span class="co">#&gt;  0.01669  0.55729  0.72481  0.96870  0.93367 58.09496</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">health</span> <span class="op">~</span> <span class="va">income</span>, data <span class="op">=</span> <span class="va">healthdat</span>, weights <span class="op">=</span> <span class="va">w.gauss</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  (Intercept)       income </span></span>
-<span><span class="co">#&gt; 47.167435110  0.008022911</span></span></code></pre></div>
-<div class="section level4">
-<h4 id="new-skewed-continuous-exposures-gamma-and-log-normal">New: skewed continuous exposures (gamma and log-normal)<a class="anchor" aria-label="anchor" href="#new-skewed-continuous-exposures-gamma-and-log-normal"></a>
-</h4>
-<p>Many exposures are positive with a long right tail, such as a dose or
-a duration: most values are small and a few are very large. A normal
-model is symmetric and fits that tail poorly, and the tail is where
-weights become large. <code>family = "gamma"</code> (log link) and
-<code>family = "lognormal"</code> (a normal model for the log of the
-exposure) are meant for such exposures; both require positive values.
-Below, the dose is log-normal given <code>l</code>, and the true effect
-of one unit of <code>dose</code> on <code>y</code> is 1.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
-<span><span class="va">n.sk</span> <span class="op">&lt;-</span> <span class="fl">2000</span></span>
-<span><span class="va">sk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n.sk</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sk</span><span class="op">$</span><span class="va">dose</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">sk</span><span class="op">$</span><span class="va">l</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n.sk</span>, <span class="fl">0</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sk</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">sk</span><span class="op">$</span><span class="va">dose</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">sk</span><span class="op">$</span><span class="va">l</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n.sk</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">sk</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">sk</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span>   <span class="co"># right-skewed</span></span>
-<span><span class="co">#&gt;     mean   median </span></span>
-<span><span class="co">#&gt; 2.311130 1.655365</span></span>
-<span></span>
-<span><span class="co"># weighted correlation of the dose (or log dose) with the confounder l</span></span>
-<span><span class="va">wcor</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">w</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/cov.wt.html" class="external-link">cov.wt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">sk</span><span class="op">$</span><span class="va">l</span><span class="op">)</span>, wt <span class="op">=</span> <span class="va">w</span>, cor <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">cor</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span></span>
-<span></span>
-<span><span class="va">fit.dose</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">family</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">dose</span>, family <span class="op">=</span> <span class="va">family</span>, numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>,</span>
-<span>                denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">sk</span>, trunc <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
-<span>  <span class="va">wt</span> <span class="op">&lt;-</span> <span class="va">w</span><span class="op">$</span><span class="va">weights.trunc</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cor.dose.l <span class="op">=</span> <span class="fu">wcor</span><span class="op">(</span><span class="va">sk</span><span class="op">$</span><span class="va">dose</span>, <span class="va">wt</span><span class="op">)</span>, cor.logdose.l <span class="op">=</span> <span class="fu">wcor</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sk</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span>, <span class="va">wt</span><span class="op">)</span>,</span>
-<span>    effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">dose</span>, data <span class="op">=</span> <span class="va">sk</span>, weights <span class="op">=</span> <span class="va">wt</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"dose"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    max.weight.untruncated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
-<span>  unweighted <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">wcor</span><span class="op">(</span><span class="va">sk</span><span class="op">$</span><span class="va">dose</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">n.sk</span><span class="op">)</span><span class="op">)</span>, <span class="fu">wcor</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">sk</span><span class="op">$</span><span class="va">dose</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">n.sk</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                 <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">dose</span>, data <span class="op">=</span> <span class="va">sk</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"dose"</span><span class="op">]</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>gaussian <span class="op">=</span> <span class="st">"gaussian"</span>, gamma <span class="op">=</span> <span class="st">"gamma"</span>, lognormal <span class="op">=</span> <span class="st">"lognormal"</span><span class="op">)</span>, <span class="va">fit.dose</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                        unweighted gaussian   gamma lognormal</span></span>
-<span><span class="co">#&gt; cor.dose.l                  0.564    0.333   0.256     0.171</span></span>
-<span><span class="co">#&gt; cor.logdose.l               0.649    0.441   0.320     0.185</span></span>
-<span><span class="co">#&gt; effect                      1.529    1.265   1.244     1.172</span></span>
-<span><span class="co">#&gt; max.weight.untruncated      1.000 1825.069 491.946    37.537</span></span></code></pre></div>
-<p>Good weights make the exposure unrelated to the confounders, so the
-table shows the weighted correlation of the dose (and of the log dose)
-with <code>l</code>, next to the effect estimate and the largest weight.
-The weights are truncated at the 1st and 99th percentiles
-(<code>trunc = 0.01</code>), because a few extreme weights would
-otherwise dominate a single estimate.</p>
-<p>Without weights, the dose is strongly correlated with <code>l</code>
-(about 0.56) and the estimate (about 1.53) is badly confounded. The
-log-normal model, which matches how the dose was generated, removes most
-of that correlation (about 0.17), gives the estimate closest to 1 (about
-1.17) and has by far the most moderate weights: its largest untruncated
-weight is about 38, against about 1800 for the gaussian model. The
-gaussian model puts almost no probability on the long right tail, so the
-few people with a high dose get huge weights; the gamma model lies in
-between. None of the models removes the correlation completely here,
-partly because truncation trades a little bias for stability.</p>
-<p>Choose the family by looking at the exposure: if it is right-skewed
-and looks bell-shaped after taking logs, use <code>"lognormal"</code>;
-if its spread grows with its mean, <code>"gamma"</code>. Do not use them
-for an exposure that is roughly symmetric: income in
-<code>healthdat</code> (mean and median both about 2700) is modelled
-well by <code>"gaussian"</code>, and a log-normal model there gives a
-few people with very low income enormous weights.</p>
-</div>
-<div class="section level4">
-<h4 id="new-count-exposures-poisson-and-negative-binomial">New: count exposures (Poisson and negative binomial)<a class="anchor" aria-label="anchor" href="#new-count-exposures-poisson-and-negative-binomial"></a>
-</h4>
-<p>For counts, such as a number of visits,
-<code>family = "poisson"</code> fits a Poisson model and
-<code>family = "negbin"</code> a negative binomial model (via
-<code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>) that allows more spread than the Poisson.
-Here the true effect of each extra visit on <code>y</code> is 0.5.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span></span>
-<span><span class="va">cnt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cnt</span><span class="op">$</span><span class="va">visits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html" class="external-link">rnbinom</a></span><span class="op">(</span><span class="fl">1000</span>, size <span class="op">=</span> <span class="fl">2</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">cnt</span><span class="op">$</span><span class="va">l</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cnt</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">cnt</span><span class="op">$</span><span class="va">visits</span> <span class="op">+</span> <span class="va">cnt</span><span class="op">$</span><span class="va">l</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">cnt</span><span class="op">$</span><span class="va">visits</span><span class="op">)</span>, variance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">cnt</span><span class="op">$</span><span class="va">visits</span><span class="op">)</span><span class="op">)</span>   <span class="co"># variance &gt; mean</span></span>
-<span><span class="co">#&gt;     mean variance </span></span>
-<span><span class="co">#&gt; 1.853000 4.483875</span></span>
-<span><span class="va">w.pois</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">visits</span>, family <span class="op">=</span> <span class="st">"poisson"</span>,</span>
-<span>                   numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">cnt</span><span class="op">)</span></span>
-<span><span class="va">w.nb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">visits</span>, family <span class="op">=</span> <span class="st">"negbin"</span>,</span>
-<span>                 numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">cnt</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>poisson <span class="op">=</span> <span class="va">w.pois</span>, negbin <span class="op">=</span> <span class="va">w.nb</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">visits</span>, data <span class="op">=</span> <span class="va">cnt</span>, weights <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"visits"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>    max.weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;               poisson    negbin</span></span>
-<span><span class="co">#&gt; effect      0.3779291 0.5500115</span></span>
-<span><span class="co">#&gt; max.weight 20.1565447 5.9796435</span></span></code></pre></div>
-<p>The variance is clearly larger than the mean, so the negative
-binomial model is the better choice for these data.</p>
-</div>
-</div>
-<div class="section level3">
-<h3 id="new-smooth-terms-with-mgcv">New: smooth terms with mgcv<a class="anchor" aria-label="anchor" href="#new-smooth-terms-with-mgcv"></a>
-</h3>
-<p>A regression assumes a straight-line effect of each confounder on the
-logit of the exposure probability. When the true relation is curved, the
-weights leave residual confounding. Writing <code>s(l)</code> in a
-formula fits the exposure model as a generalized additive model with
-mgcv, which estimates the shape of the curve from the data. Smooth terms
-work in <code><a href="../reference/ipwpoint.html">ipwpoint()</a></code> for the binomial, gaussian and Poisson
-families and in <code><a href="../reference/ipwtm.html">ipwtm()</a></code> for the binomial family. The true
-effect below is 2.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
-<span><span class="va">nl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">nl</span><span class="op">$</span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">1.5</span> <span class="op">*</span> <span class="va">nl</span><span class="op">$</span><span class="va">l</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">nl</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">nl</span><span class="op">$</span><span class="va">a</span> <span class="op">+</span> <span class="fl">3</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">1.5</span> <span class="op">*</span> <span class="va">nl</span><span class="op">$</span><span class="va">l</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">2000</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">w.lin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">a</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                  numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">nl</span><span class="op">)</span></span>
-<span><span class="va">w.gam</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">a</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                  numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">l</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">nl</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>unweighted   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">nl</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"a"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  linear.model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">nl</span>, weights <span class="op">=</span> <span class="va">w.lin</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"a"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  smooth.model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">nl</span>, weights <span class="op">=</span> <span class="va">w.gam</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"a"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   unweighted linear.model smooth.model </span></span>
-<span><span class="co">#&gt;     4.437406     2.682710     2.084703</span></span></code></pre></div>
-<p><code>plot(w.gam$den.mod)</code> shows the fitted curve. A covariate
-that is simply named <code>s</code>, <code>te</code>, <code>ti</code> or
-<code>t2</code> is treated as an ordinary variable.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="exposure-that-changes-over-time">3. Exposure that changes over time<a class="anchor" aria-label="anchor" href="#exposure-that-changes-over-time"></a>
-</h2>
-<div class="section level3">
-<h3 id="haart-and-mortality-haartdat">HAART and mortality (<code>haartdat</code>)<a class="anchor" aria-label="anchor" href="#haart-and-mortality-haartdat"></a>
-</h3>
 <p><code>haartdat</code> contains simulated follow-up of 1200
 HIV-infected patients from seroconversion, one row per 100 days.
 Patients can start HAART (<code>haartind</code> becomes 1 and stays 1).
 CD4 count is a time-varying confounder: low CD4 leads to starting HAART
 and to death, and HAART raises CD4. Ordinary adjustment for CD4 would
 remove part of the effect of HAART; weighting does not.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">haartdat</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">haartdat</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"patient"</span>, <span class="st">"tstart"</span>, <span class="st">"fuptime"</span>, <span class="st">"haartind"</span>, <span class="st">"event"</span>, <span class="st">"cd4.sqrt"</span>, <span class="st">"dropout"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   patient tstart fuptime haartind event cd4.sqrt dropout</span></span>
@@ -491,7 +275,7 @@ models for the time to starting HAART. With <code>type = "first"</code>,
 each patient contributes until HAART is started, because afterwards
 starting is no longer a choice. A second set of weights corrects for
 <strong>informative censoring</strong>: dropout also depends on CD4.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w.haart</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwtm.html">ipwtm</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">haartind</span>, family <span class="op">=</span> <span class="st">"survival"</span>,</span>
 <span>                 numerator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">cd4.sqrt</span>,</span>
 <span>                 id <span class="op">=</span> <span class="va">patient</span>, tstart <span class="op">=</span> <span class="va">tstart</span>, timevar <span class="op">=</span> <span class="va">fuptime</span>,</span>
@@ -508,746 +292,73 @@ starting is no longer a choice. A second set of weights corrects for
 <p><img src="ipw_files/figure-html/ipwtm-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The MSM is a weighted Cox model for death with the product of the two
 weights:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">msm.haart</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">tstart</span>, <span class="va">fuptime</span>, <span class="va">event</span><span class="op">)</span> <span class="op">~</span> <span class="va">haartind</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/survival/man/cluster.html" class="external-link">cluster</a></span><span class="op">(</span><span class="va">patient</span><span class="op">)</span>,</span>
 <span>                   data <span class="op">=</span> <span class="va">haartdat</span>, weights <span class="op">=</span> <span class="va">w.haart</span><span class="op">$</span><span class="va">ipw.weights</span> <span class="op">*</span> <span class="va">w.cens</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">msm.haart</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span></span>
 <span><span class="co">#&gt;          exp(coef) exp(-coef) lower .95 upper .95</span></span>
 <span><span class="co">#&gt; haartind 0.3920629   2.550611 0.1614445 0.9521124</span></span></code></pre></div>
-<p><code><a href="../reference/tstartfun.html">tstartfun()</a></code> builds the interval start times needed for
-such data from the end times:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>patient <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">14</span>, <span class="fl">34</span>, <span class="fl">41</span>, <span class="fl">0</span>, <span class="fl">11</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">toy</span><span class="op">$</span><span class="va">tstart</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tstartfun.html">tstartfun</a></span><span class="op">(</span><span class="va">patient</span>, <span class="va">time</span>, <span class="va">toy</span><span class="op">)</span></span>
-<span><span class="va">toy</span></span>
-<span><span class="co">#&gt;   patient time tstart</span></span>
-<span><span class="co">#&gt; 1       1   14     -1</span></span>
-<span><span class="co">#&gt; 2       1   34     14</span></span>
-<span><span class="co">#&gt; 3       1   41     34</span></span>
-<span><span class="co">#&gt; 4       2    0     -1</span></span>
-<span><span class="co">#&gt; 5       2   11      0</span></span></code></pre></div>
-<p>Other families work in <code><a href="../reference/ipwtm.html">ipwtm()</a></code> as well:
-<code>"binomial"</code> (pooled logistic regression),
-<code>"multinomial"</code>, <code>"ordinal"</code> and
-<code>"gaussian"</code> (GEE, with <code>type = "all"</code>).</p>
-</div>
-<div class="section level3">
-<h3 id="new-categorical-exposures-that-switch-back-and-forth">New: categorical exposures that switch back and forth<a class="anchor" aria-label="anchor" href="#new-categorical-exposures-that-switch-back-and-forth"></a>
-</h3>
-<p>With <code>type = "all"</code>, every interval contributes the
-probability of the category observed in it, so an exposure can move
-between categories in both directions. This now works for multinomial
-and ordinal exposures. The models are pooled over time, so <strong>past
-exposure belongs in the formulas</strong>; here the previous dose level
-<code>dose.lag</code>.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">n.id</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
-<span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n.id</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, times <span class="op">=</span> <span class="va">n.id</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">long</span><span class="op">$</span><span class="va">l</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">long</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">long</span><span class="op">$</span><span class="va">dose</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span><span class="va">long</span><span class="op">$</span><span class="va">dose.lag</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">t</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">rows</span> <span class="op">&lt;-</span> <span class="va">long</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t</span></span>
-<span>  <span class="va">prev</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">t</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">n.id</span><span class="op">)</span> <span class="kw">else</span> <span class="va">long</span><span class="op">$</span><span class="va">dose</span><span class="op">[</span><span class="va">long</span><span class="op">$</span><span class="va">time</span> <span class="op">==</span> <span class="va">t</span> <span class="op">-</span> <span class="fl">1</span><span class="op">]</span></span>
-<span>  <span class="va">eta</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="va">long</span><span class="op">$</span><span class="va">l</span><span class="op">[</span><span class="va">rows</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.7</span> <span class="op">*</span> <span class="op">(</span><span class="va">prev</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n.id</span><span class="op">)</span></span>
-<span>  <span class="va">long</span><span class="op">$</span><span class="va">dose.lag</span><span class="op">[</span><span class="va">rows</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">prev</span></span>
-<span>  <span class="va">long</span><span class="op">$</span><span class="va">dose</span><span class="op">[</span><span class="va">rows</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">u</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">eta</span> <span class="op">-</span> <span class="fl">1.5</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">u</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">eta</span><span class="op">)</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">long</span><span class="op">$</span><span class="va">dose</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">long</span><span class="op">$</span><span class="va">dose</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span><span class="op">)</span>,</span>
-<span>                    ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">w.dose</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwtm.html">ipwtm</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">dose</span>, family <span class="op">=</span> <span class="st">"ordinal"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                numerator <span class="op">=</span> <span class="op">~</span> <span class="va">dose.lag</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">dose.lag</span> <span class="op">+</span> <span class="va">l</span>,</span>
-<span>                id <span class="op">=</span> <span class="va">id</span>, timevar <span class="op">=</span> <span class="va">time</span>, type <span class="op">=</span> <span class="st">"all"</span>, data <span class="op">=</span> <span class="va">long</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.dose</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
-<span><span class="co">#&gt;  0.1015  0.6728  0.8916  1.0009  1.1278  6.3704</span></span>
-<span><span class="fu"><a href="../reference/ipwplot.html">ipwplot</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="va">w.dose</span><span class="op">$</span><span class="va">ipw.weights</span>, timevar <span class="op">=</span> <span class="va">long</span><span class="op">$</span><span class="va">time</span>, binwidth <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>        main <span class="op">=</span> <span class="st">"Cumulative stabilized weights by visit"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ipw_files/figure-html/type-all-ordinal-1.png" class="r-plt" alt="" width="100%"></p>
-</div>
-<div class="section level3">
-<h3 id="new-recurrent-exposure-events-in-survival-models">New: recurrent exposure events in survival models<a class="anchor" aria-label="anchor" href="#new-recurrent-exposure-events-in-survival-models"></a>
-</h3>
-<p><code>family = "survival"</code> previously allowed only
-<code>type = "first"</code>. With <code>type = "all"</code> (Graffeo,
-Latouche, Geskus &amp; Chevret 2018), the exposure indicator marks an
-exposure event at the end of an interval, such as a new prescription,
-that may happen <strong>more than once</strong> per person. An
-Andersen-Gill Cox model is fitted on all rows, and each row contributes
-the probability of the observed status over its own interval. The
-intervals may be irregular and differ between people.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">21</span><span class="op">)</span></span>
-<span><span class="va">n.id</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
-<span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n.id</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">3</span><span class="op">:</span><span class="fl">6</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">cuts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">i</span>, tstart <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">cuts</span><span class="op">[</span><span class="op">-</span><span class="va">k</span><span class="op">]</span><span class="op">)</span>, fuptime <span class="op">=</span> <span class="va">cuts</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">rec</span><span class="op">$</span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n.id</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">rec</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>  <span class="co"># fixed covariate</span></span>
-<span><span class="va">rec</span><span class="op">$</span><span class="va">xt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">rec</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span>                                    <span class="co"># time-varying</span></span>
-<span><span class="va">rec</span><span class="op">$</span><span class="va">expo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">rec</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">rec</span><span class="op">$</span><span class="va">x</span> <span class="op">-</span> <span class="va">rec</span><span class="op">$</span><span class="va">xt</span><span class="op">)</span><span class="op">)</span>   <span class="co"># exposure events</span></span>
-<span></span>
-<span><span class="va">w.first</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwtm.html">ipwtm</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">expo</span>, family <span class="op">=</span> <span class="st">"survival"</span>, numerator <span class="op">=</span> <span class="op">~</span> <span class="va">x</span>,</span>
-<span>                 denominator <span class="op">=</span> <span class="op">~</span> <span class="va">x</span> <span class="op">+</span> <span class="va">xt</span>, id <span class="op">=</span> <span class="va">id</span>, tstart <span class="op">=</span> <span class="va">tstart</span>, timevar <span class="op">=</span> <span class="va">fuptime</span>,</span>
-<span>                 type <span class="op">=</span> <span class="st">"first"</span>, data <span class="op">=</span> <span class="va">rec</span><span class="op">)</span></span>
-<span><span class="va">w.all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwtm.html">ipwtm</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">expo</span>, family <span class="op">=</span> <span class="st">"survival"</span>, numerator <span class="op">=</span> <span class="op">~</span> <span class="va">x</span>,</span>
-<span>               denominator <span class="op">=</span> <span class="op">~</span> <span class="va">x</span> <span class="op">+</span> <span class="va">xt</span>, id <span class="op">=</span> <span class="va">id</span>, tstart <span class="op">=</span> <span class="va">tstart</span>, timevar <span class="op">=</span> <span class="va">fuptime</span>,</span>
-<span>               type <span class="op">=</span> <span class="st">"all"</span>, data <span class="op">=</span> <span class="va">rec</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rows.used.first <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">w.first</span><span class="op">$</span><span class="va">selvar</span><span class="op">)</span>, rows.used.all <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">w.all</span><span class="op">$</span><span class="va">selvar</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; rows.used.first   rows.used.all </span></span>
-<span><span class="co">#&gt;             832            1376</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>first <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.first</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span>, all <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.all</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            Min.   1st Qu.    Median      Mean  3rd Qu.     Max.</span></span>
-<span><span class="co">#&gt; first 0.6670722 0.8388009 0.9308970 0.9804538 1.066893 1.571507</span></span>
-<span><span class="co">#&gt; all   0.3741005 0.8114862 0.9444067 0.9815656 1.087444 2.394201</span></span></code></pre></div>
-<p>With <code>type = "first"</code>, the rows after a person’s first
-exposure event are ignored; with <code>type = "all"</code> they all
-count. For a treatment that is started and stopped, Graffeo et
-al. compute weights separately for starting (on the rows off treatment)
-and for stopping (on the rows on treatment).</p>
-</div>
+<p>More types and families for <code><a href="../reference/ipwtm.html">ipwtm()</a></code>, recurrent exposure
+events and <code><a href="../reference/ipwprobtm.html">ipwprobtm()</a></code> are in <a href="time-varying.html">Exposures that change over time</a>.</p>
 </div>
 <div class="section level2">
-<h2 id="new-weights-from-your-own-probabilities">4. New: weights from your own probabilities<a class="anchor" aria-label="anchor" href="#new-weights-from-your-own-probabilities"></a>
+<h2 id="checking-the-weights">3. Checking the weights<a class="anchor" aria-label="anchor" href="#checking-the-weights"></a>
 </h2>
-<p>If you estimated the exposure probabilities yourself, for example
-with a machine-learning model or SuperLearner, the weights are easy to
-form. For a point treatment no function is needed: the stabilized weight
-is the numerator probability divided by the probability of the exposure
-each person actually received. Below, a cubic logistic model stands in
-for a flexible learner.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p.flex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly</a></span><span class="op">(</span><span class="va">l</span>, <span class="fl">3</span><span class="op">)</span>, family <span class="op">=</span> <span class="va">binomial</span>, data <span class="op">=</span> <span class="va">simdat</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: glm.fit: fitted probabilities numerically 0 or 1 occurred</span></span>
-<span><span class="va">den.own</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">simdat</span><span class="op">$</span><span class="va">a</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">p.flex</span>, <span class="fl">1</span> <span class="op">-</span> <span class="va">p.flex</span><span class="op">)</span></span>
-<span><span class="va">num.own</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">simdat</span><span class="op">$</span><span class="va">a</span> <span class="op">==</span> <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">simdat</span><span class="op">$</span><span class="va">a</span><span class="op">)</span>, <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">simdat</span><span class="op">$</span><span class="va">a</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">w.own</span> <span class="op">&lt;-</span> <span class="va">num.own</span> <span class="op">/</span> <span class="va">den.own</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">w.own</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
-<span><span class="co">#&gt;  0.4810  0.5095  0.5301  0.8856  0.6332 58.5053</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">simdat</span>, weights <span class="op">=</span> <span class="va">w.own</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"a"</span><span class="op">]</span></span>
-<span><span class="co">#&gt;        a </span></span>
-<span><span class="co">#&gt; 10.92033</span></span></code></pre></div>
-<p>For time-varying data, <code><a href="../reference/ipwprobtm.html">ipwprobtm()</a></code> does the part that is
-easy to get wrong: it multiplies the ratios within each person in time
-order (the data need not be sorted), returns the weights in the order of
-the input and can truncate them.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.8</span>, <span class="fl">0.4</span>, <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ipwprobtm.html">ipwprobtm</a></span><span class="op">(</span>den <span class="op">=</span> <span class="va">toy</span><span class="op">$</span><span class="va">p</span>, id <span class="op">=</span> <span class="va">toy</span><span class="op">$</span><span class="va">id</span>, timevar <span class="op">=</span> <span class="va">toy</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">$</span><span class="va">ipw.weights</span></span>
-<span><span class="co">#&gt; [1] 2.000000 2.500000 2.500000 2.777778</span></span></code></pre></div>
-<p>For weights of <code>type = "first"</code> or <code>"cens"</code>,
-set the probabilities to 1 for the rows after the first switch. The
-warning from <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> above is a reminder of the main risk:
-flexible models can produce probabilities close to 0 or 1 and therefore
-extreme weights. Check the weights and consider <code>trunc</code>.</p>
+<p>Stabilized weights should have a mean close to 1, and very large
+weights point to <strong>positivity</strong> problems: some kinds of
+people (almost) never receive one of the exposures. The
+<code>simdat</code> weights above are a deliberately difficult case with
+poor overlap, which <code><a href="../reference/ipwdiag.html">ipwdiag()</a></code> <em>(experimental)</em> shows
+at a glance:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ipwdiag.html">ipwdiag</a></span><span class="op">(</span><span class="va">w</span>, msm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">simdat</span>, weights <span class="op">=</span> <span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ipw_files/figure-html/ipwdiag-1.png" class="r-plt" alt="" width="100%"></p>
+<p><a href="checking-weights.html">Checking the weights</a> explains
+each plot and adds covariate balance with cobalt and the effective
+sample size.</p>
 </div>
 <div class="section level2">
-<h2 id="standard-errors-m-estimation-robust-and-bootstrap">5. Standard errors: M-estimation, robust and bootstrap<a class="anchor" aria-label="anchor" href="#standard-errors-m-estimation-robust-and-bootstrap"></a>
+<h2 id="what-is-new-in-ipw-1-4-0">What is new in ipw 1.4.0<a class="anchor" aria-label="anchor" href="#what-is-new-in-ipw-1-4-0"></a>
 </h2>
-<div class="section level3">
-<h3 id="new-ipwvcov-for-a-binary-point-treatment-and-for-time-varying-weights-experimental">New: <code>ipwvcov()</code> for a binary point treatment and for
-time-varying weights (experimental)<a class="anchor" aria-label="anchor" href="#new-ipwvcov-for-a-binary-point-treatment-and-for-time-varying-weights-experimental"></a>
-</h3>
-<p><strong>Experimental.</strong> <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> is new in ipw
-1.4.0: its interface and output may change in future versions, and the
-methods are still being evaluated. The bootstrap with the weights
-re-estimated in each sample (next subsection) remains the established
-way to obtain standard errors, especially with very skewed weights.</p>
-<p><strong>What a variance-covariance matrix is.</strong> The
-variance-covariance matrix (vcov) <code>V</code> of a model describes
-the uncertainty of its coefficients. Its diagonal holds the variances of
-the coefficients, and <code>sqrt(diag(V))</code> gives their standard
-errors. The off-diagonal entries are covariances. You need them for
-combinations of coefficients, such as <code>a + a:sex</code>, the effect
-of <code>a</code> when <code>sex = 1</code> in a model with an
-interaction. Standard errors, confidence intervals and p-values all come
-from this matrix. <code>vcov(fit)</code> is R’s standard function for
-it, and tools such as <code>lmtest::coeftest(fit, vcov. = V)</code>,
-<code><a href="https://rdrr.io/pkg/lmtest/man/coeftest.html" class="external-link">lmtest::coefci()</a></code> and the marginaleffects package accept a
-vcov that you supply. <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> returns the vcov of the MSM
-coefficients, corrected for the estimation of the weights.</p>
-<p><strong>When you need it.</strong> Use it when you want standard
-errors and confidence intervals for an MSM that account for the weights
-being estimated. There are two alternatives. Robust standard errors
-treat the weights as known: for the ATE they are usually too large, and
-for the ATT, ATC and ATO they can be off in either direction. The
-bootstrap with the weights re-estimated in each sample is correct but
-slow. <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> does not cover Cox exposure models
-(<code>family = "survival"</code>), links other than logit, truncated
-weights, smooth terms (mgcv), exposures that are not binary
-(categorical, ordinal, continuous, counts), or Cox MSMs with
-<code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code>. For these, use the bootstrap (next subsection).
-With very skewed weights, where a few people carry much of the weight,
-intervals from neither <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> nor the bootstrap can be
-trusted in finite samples. Check the weights with <code><a href="../reference/ipwdiag.html">ipwdiag()</a></code>
-(section 6) first (see “Skewed weights” in the <a href="https://tranhung93.github.io/ipw/articles/methods.html">methods
-article</a>).</p>
-<p>The <code>simdat</code> weights of section 1 are too extreme for that
-(see <a href="#ipwdiag">Checking the weights</a>), so the examples below
-use a new data set with moderate confounding: a confounder
-<code>l</code>, a binary exposure <code>a</code> that depends on it, an
-outcome <code>y</code> with a true effect of 1, and a time to event
-further below.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
-<span><span class="va">simdat.good</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">simdat.good</span><span class="op">$</span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.2</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">simdat.good</span><span class="op">$</span><span class="va">l</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">simdat.good</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">*</span> <span class="va">simdat.good</span><span class="op">$</span><span class="va">a</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="va">simdat.good</span><span class="op">$</span><span class="va">l</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span></span>
-<span><span class="va">w.good</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">a</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                   numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">simdat.good</span><span class="op">)</span></span>
-<span><span class="va">diag.good</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwdiag.html">ipwdiag</a></span><span class="op">(</span><span class="va">w.good</span>, which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"share"</span>, <span class="st">"tail"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ipw_files/figure-html/simdat-good-1.png" class="r-plt" alt="" width="100%"></p>
-<p>These weights pass the checks: the Hill estimate of the top of the
-weights is 4.9 (a light top), Kish’s effective sample size is 89% of n,
-the largest weight is 3.2, and none of the 1000 estimated probabilities
-are below 0.05 or above 0.95. The confounding still matters: the
-unweighted regression of <code>y</code> on <code>a</code> gives 1.40,
-the weighted one 0.93 (true effect 1).</p>
-<p><code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> handles a binary point treatment with an MSM
-fitted with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or
-<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code>, and time-varying weights (below). The MSM and the
-exposure model(s) are solved together as one set of estimating equations
-(M-estimation, Lunceford &amp; Davidian 2004), and the sandwich variance
-of all parameters is computed. It works for every estimand (ATE, ATT,
-ATC, ATO), stabilized or not, and is the recommended option in this
-setting. Fit the MSM on the same rows as <code><a href="../reference/ipwpoint.html">ipwpoint()</a></code>, with
-<code>weights = w.good$ipw.weights</code>:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">msm.good</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">simdat.good</span>, weights <span class="op">=</span> <span class="va">w.good</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
-<span><span class="va">se.mest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="../reference/ipwvcov.html">ipwvcov</a></span><span class="op">(</span><span class="va">w.good</span>, <span class="va">msm.good</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">se.mest</span></span>
-<span><span class="co">#&gt; (Intercept)           a </span></span>
-<span><span class="co">#&gt;  0.04944754  0.06540414</span></span></code></pre></div>
-<p>For this model,
-<code>lmtest::coeftest(msm.good, vcov. = ipwvcov(w.good, msm.good))</code>
-gives the Wald tests.</p>
-<p>For a survival outcome, the MSM can be a weighted Cox model with one
-row per person and <code>Surv(time, status)</code>. Below, a time to
-event is simulated for <code>simdat.good</code> with a conditional
-hazard ratio of exp(-0.5) for <code>a</code> given <code>l</code>; a
-higher <code>l</code> also shortens the time to event, so <code>l</code>
-confounds the effect. The MSM estimates the marginal hazard ratio, which
-for a Cox model is closer to 1 even without confounding (hazard ratios
-are not collapsible), so the estimate is not expected to equal -0.5. The
-robust standard error of <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> treats the weights as
-known; <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> accounts for their estimation:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">simdat.good</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">0.1</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> <span class="va">simdat.good</span><span class="op">$</span><span class="va">a</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">simdat.good</span><span class="op">$</span><span class="va">l</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">simdat.good</span><span class="op">$</span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">simdat.good</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;</span> <span class="fl">10</span><span class="op">)</span>   <span class="co"># administrative censoring</span></span>
-<span><span class="va">simdat.good</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">simdat.good</span><span class="op">$</span><span class="va">time</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="va">msm.cox</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">simdat.good</span>, weights <span class="op">=</span> <span class="va">w.good</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>log.hr.unweighted <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">simdat.good</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  log.hr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">msm.cox</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  robust.se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">msm.cox</span><span class="op">$</span><span class="va">var</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  ipwvcov.se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="../reference/ipwvcov.html">ipwvcov</a></span><span class="op">(</span><span class="va">w.good</span>, <span class="va">msm.cox</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; log.hr.unweighted            log.hr         robust.se        ipwvcov.se </span></span>
-<span><span class="co">#&gt;       -0.22263950       -0.46511063        0.09194463        0.08754488</span></span></code></pre></div>
-<p>The <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> standard error (0.088) is 5% smaller than
-the robust one (0.092). For the ATE, theory predicts a smaller standard
-error: estimating the weights from the data reduces the variance of the
-effect estimate, and the robust standard error ignores that gain. The
-95% confidence intervals for the log hazard ratio (estimate ± 1.96 × SE)
-are (-0.65, -0.28) with the robust standard error and (-0.64, -0.29)
-with <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>. Both exclude 0, so the gain is precision,
-not a different conclusion. In other data, a difference of this size
-could decide whether an interval crosses 0. The MSM targets the marginal
-hazard ratio, not the conditional exp(-0.5); the marginal log hazard
-ratio is closer to 0, but with the moderate effect of <code>l</code>
-here the two differ little, and both intervals happen to contain
--0.5.</p>
-<p>One data set cannot show which standard error is right. That needs a
-simulation in which the true effect is known and the study is repeated
-on many data sets. In the Cox simulation of the article <a href="https://tranhung93.github.io/ipw/articles/ipw-and-weightit.html#a-cox-outcome-model">ipw,
-WeightIt and PSweight side by side</a> (1000 data sets of 500 people),
-the variance from <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> matched the true variance of
-the estimates on average (ratio 1.00 for both estimands studied) and its
-95% intervals covered the truth in about 95% of the data sets. The
-robust variance was 1.12 to 1.20 times the true variance (the standard
-error 6 to 10% too large). The <a href="https://tranhung93.github.io/ipw/articles/methods.html#how-the-simulations-judge-a-standard-error">methods
-article</a> explains how a simulation judges a standard error.</p>
-<p>With tied event times, fit the Cox model with
-<code>ties = "breslow"</code>.</p>
-<p><code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> also accepts <strong>time-varying
-weights</strong> from <code><a href="../reference/ipwtm.html">ipwtm()</a></code> with
-<code>family = "binomial"</code> and <code>link = "logit"</code> (pooled
-logistic models, any <code>type</code>), alone or as a list whose
-weights multiply, such as treatment times censoring weights. The MSM is
-fitted on all rows of the long data, with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>,
-<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or a Cox model on counting-process data; the scores
-are summed within each person. Below, the HAART analysis of section 3
-with pooled logistic models instead of Cox models for starting HAART and
-for dropout:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w.start.bin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwtm.html">ipwtm</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">haartind</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                     numerator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">cd4.sqrt</span>,</span>
-<span>                     id <span class="op">=</span> <span class="va">patient</span>, timevar <span class="op">=</span> <span class="va">fuptime</span>, type <span class="op">=</span> <span class="st">"first"</span>, data <span class="op">=</span> <span class="va">haartdat</span><span class="op">)</span></span>
-<span><span class="va">w.drop.bin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwtm.html">ipwtm</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">dropout</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                    numerator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">cd4.sqrt</span>,</span>
-<span>                    id <span class="op">=</span> <span class="va">patient</span>, timevar <span class="op">=</span> <span class="va">fuptime</span>, type <span class="op">=</span> <span class="st">"cens"</span>, data <span class="op">=</span> <span class="va">haartdat</span><span class="op">)</span></span>
-<span><span class="va">msm.bin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">tstart</span>, <span class="va">fuptime</span>, <span class="va">event</span><span class="op">)</span> <span class="op">~</span> <span class="va">haartind</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/survival/man/cluster.html" class="external-link">cluster</a></span><span class="op">(</span><span class="va">patient</span><span class="op">)</span>,</span>
-<span>                 data <span class="op">=</span> <span class="va">haartdat</span>, ties <span class="op">=</span> <span class="st">"breslow"</span>,</span>
-<span>                 weights <span class="op">=</span> <span class="va">w.start.bin</span><span class="op">$</span><span class="va">ipw.weights</span> <span class="op">*</span> <span class="va">w.drop.bin</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>log.hr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">msm.bin</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  robust.cluster.se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">msm.bin</span><span class="op">$</span><span class="va">var</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  ipwvcov.se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="../reference/ipwvcov.html">ipwvcov</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">w.start.bin</span>, <span class="va">w.drop.bin</span><span class="op">)</span>, <span class="va">msm.bin</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            log.hr robust.cluster.se        ipwvcov.se </span></span>
-<span><span class="co">#&gt;        -1.0277768         0.4633263         0.4585489</span></span></code></pre></div>
-<p>The robust standard error with <code>cluster(patient)</code> treats
-the weights as known; here the two are close. For the cases
-<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> does not cover (listed at the start of this
-subsection), such as the Cox exposure models of section 3, use the
-bootstrap below.</p>
-</div>
-<div class="section level3">
-<h3 id="robust-and-bootstrap-standard-errors">Robust and bootstrap standard errors<a class="anchor" aria-label="anchor" href="#robust-and-bootstrap-standard-errors"></a>
-</h3>
-<p>Robust (sandwich) standard errors treat the weights as known. In
-simulations of weighted Cox models, Austin (2016) found naive standard
-errors too small and robust standard errors too large; the bootstrap
-that <strong>re-estimates the weights in each bootstrap sample</strong>
-gave correct standard errors and confidence intervals. Robust standard
-errors are not always too large, though: they can be too small for a
-continuous exposure and for time-varying weights (see below), and the
-bootstrap is then preferred.</p>
-<p>A bootstrap takes a few lines: draw a sample with replacement,
-re-estimate the weights and the MSM on it, and repeat. Here for
-<code>simdat.good</code>, so that it can be compared with the
-<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> standard error above:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">msm.effect</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">wt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">a</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                 numerator <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span>, denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">$</span><span class="va">ipw.weights</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">d</span>, weights <span class="op">=</span> <span class="va">wt</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"a"</span><span class="op">]</span></span>
-<span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">boot.est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fu">msm.effect</span><span class="op">(</span><span class="va">simdat.good</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1000</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">msm.effect</span><span class="op">(</span><span class="va">simdat.good</span><span class="op">)</span><span class="op">)</span>, bootstrap.se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">boot.est</span><span class="op">)</span>,</span>
-<span>  m.estimation.se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">se.mest</span><span class="op">[</span><span class="st">"a"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        estimate    bootstrap.se m.estimation.se </span></span>
-<span><span class="co">#&gt;      0.93493428      0.06796690      0.06540414</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">boot.est</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.025</span>, <span class="fl">0.975</span><span class="op">)</span><span class="op">)</span>   <span class="co"># percentile 95% confidence interval</span></span>
-<span><span class="co">#&gt;     2.5%    97.5% </span></span>
-<span><span class="co">#&gt; 0.787695 1.049291</span></span></code></pre></div>
-<p>For data with several rows per person, resample
-<strong>people</strong>, not rows: keep all rows of a sampled person and
-give each sampled copy a new identifier, so that someone drawn twice
-counts as two people. Here both sets of weights for the HAART example of
-section 3, which use Cox exposure models and so are not covered by
-<code><a href="../reference/ipwvcov.html">ipwvcov()</a></code>, are re-estimated in each sample (use about 200
-samples in practice; 20 keep this vignette quick):</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">haart.effect</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">w1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwtm.html">ipwtm</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">haartind</span>, family <span class="op">=</span> <span class="st">"survival"</span>, numerator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>,</span>
-<span>              denominator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">cd4.sqrt</span>, id <span class="op">=</span> <span class="va">patient</span>,</span>
-<span>              tstart <span class="op">=</span> <span class="va">tstart</span>, timevar <span class="op">=</span> <span class="va">fuptime</span>, type <span class="op">=</span> <span class="st">"first"</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span>
-<span>  <span class="va">w2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwtm.html">ipwtm</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">dropout</span>, family <span class="op">=</span> <span class="st">"survival"</span>, numerator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>,</span>
-<span>              denominator <span class="op">=</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">cd4.sqrt</span>, id <span class="op">=</span> <span class="va">patient</span>,</span>
-<span>              tstart <span class="op">=</span> <span class="va">tstart</span>, timevar <span class="op">=</span> <span class="va">fuptime</span>, type <span class="op">=</span> <span class="st">"cens"</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">tstart</span>, <span class="va">fuptime</span>, <span class="va">event</span><span class="op">)</span> <span class="op">~</span> <span class="va">haartind</span>, data <span class="op">=</span> <span class="va">d</span>,</span>
-<span>             weights <span class="op">=</span> <span class="va">w1</span><span class="op">$</span><span class="va">ipw.weights</span> <span class="op">*</span> <span class="va">w2</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">rows.by.patient</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">haartdat</span><span class="op">)</span><span class="op">)</span>, <span class="va">haartdat</span><span class="op">$</span><span class="va">patient</span><span class="op">)</span></span>
-<span><span class="va">cluster.sample</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">pick</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">rows.by.patient</span><span class="op">)</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="va">rows</span> <span class="op">&lt;-</span> <span class="va">rows.by.patient</span><span class="op">[</span><span class="va">pick</span><span class="op">]</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">haartdat</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span>, <span class="op">]</span></span>
-<span>  <span class="va">d</span><span class="op">$</span><span class="va">patient</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">pick</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span><span class="op">)</span>   <span class="co"># new id per sampled copy</span></span>
-<span>  <span class="va">d</span></span>
-<span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">boot.haart</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fu">haart.effect</span><span class="op">(</span><span class="fu">cluster.sample</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>robust.se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">msm.haart</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, bootstrap.se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">boot.haart</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    robust.se bootstrap.se </span></span>
-<span><span class="co">#&gt;    0.4526924    0.3620001</span></span></code></pre></div>
-<p><strong>When does the bootstrap help?</strong> The <a href="https://tranhung93.github.io/ipw/articles/simulations.html">simulation
-study</a> gives a mixed answer:</p>
-<ul>
-<li>For a point treatment with <strong>good overlap</strong>, the
-bootstrap standard error was accurate, while the variance from robust
-standard errors was 1.25 times the true variance (the standard error 12%
-too large).</li>
-<li>For a <strong>weighted Cox model</strong> with good overlap, naive,
-robust and bootstrap standard errors were all close to correct.</li>
-<li>When some <strong>weights are extreme</strong>, through poor overlap
-(the <code>simdat</code> example of section 1; see section 6) or through
-products of time-varying weights over several visits, all standard
-errors were too small, the bootstrap ones included, and 95% confidence
-intervals covered the truth in only 57 to 80% of samples.</li>
-</ul>
-<p>So the bootstrap does not repair unstable weights. Check the weights
-first (section 6), and if some are extreme, consider truncation
-(<code>trunc</code>), overlap weights (<code>estimand = "ATO"</code>) or
-a better exposure model before relying on any standard error.</p>
-</div>
+<p>Existing calls give the same results as before. New are count, gamma
+and log-normal exposures, smooth terms with mgcv, ATT, ATC and overlap
+weights (also for categorical exposures) (<a href="point-treatment.html">Point treatment</a>);
+<code>type = "all"</code> for categorical and survival exposures in
+<code><a href="../reference/ipwtm.html">ipwtm()</a></code>, and <code><a href="../reference/ipwprobtm.html">ipwprobtm()</a></code> (<a href="time-varying.html">Exposures that change over time</a>);
+<code><a href="../reference/ipwdiag.html">ipwdiag()</a></code> (<a href="checking-weights.html">Checking the
+weights</a>); and <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> (<a href="standard-errors.html">Standard errors</a>). The formulas, code and
+rationale behind each new feature are in the <a href="https://tranhung93.github.io/ipw/articles/methods.html">methods
+article</a>, and the <a href="https://tranhung93.github.io/ipw/articles/simulations.html">simulation
+study</a> checks whether they recover known effects. If you used ipw
+1.3.2 or earlier, see <a href="https://tranhung93.github.io/ipw/articles/bug-fixes.html">Bugs
+fixed after ipw 1.3.2</a>.</p>
 </div>
 <div class="section level2">
-<h2 id="checking-the-weights">6. Checking the weights<a class="anchor" aria-label="anchor" href="#checking-the-weights"></a>
+<h2 id="ipw-or-weightit">ipw or WeightIt?<a class="anchor" aria-label="anchor" href="#ipw-or-weightit"></a>
 </h2>
-<ul>
-<li>
-<strong>Mean close to 1.</strong> Stabilized weights should average
-about 1; a mean far from 1 suggests a misspecified exposure model.</li>
-<li>
-<strong>Extreme weights.</strong> Very large weights point to
-<strong>positivity</strong> problems: some kinds of people (almost)
-never receive one of the exposures. Look at <code><a href="../reference/ipwdiag.html">ipwdiag()</a></code> and
-<code><a href="../reference/ipwplot.html">ipwplot()</a></code>, reconsider the model, use overlap weights
-(<code>estimand = "ATO"</code>) or truncate (<code>trunc</code>),
-keeping in mind that truncation slightly changes what is estimated.</li>
-<li>
-<strong>Assumptions.</strong> The weighted analysis assumes no
-unmeasured confounding, positivity, consistency and correctly specified
-exposure (and censoring) models.</li>
-</ul>
-<div class="section level3">
-<h3 id="ipwdiag">New: checking the weights with <code>ipwdiag()</code>
-(experimental)<a class="anchor" aria-label="anchor" href="#ipwdiag"></a>
-</h3>
-<p><strong>Experimental.</strong> <code><a href="../reference/ipwdiag.html">ipwdiag()</a></code> is new in ipw
-1.4.0: its interface and output may change in future versions, and the
-methods are still being evaluated. Covariate balance with cobalt (below)
-and <code><a href="../reference/ipwplot.html">ipwplot()</a></code> remain the established tools for checking the
-weights.</p>
-<p>Cole &amp; Hernán (2008) and Austin &amp; Stuart (2015) recommend
-looking closely at the weights before trusting a weighted analysis.
-<code><a href="../reference/ipwdiag.html">ipwdiag()</a></code> draws up to six plots for a result of
-<code><a href="../reference/ipwpoint.html">ipwpoint()</a></code> or <code><a href="../reference/ipwtm.html">ipwtm()</a></code> (or a list of them whose
-weights multiply, such as treatment and censoring weights), prints a
-short summary and returns the numbers behind every plot, so they can be
-redrawn with any graphics package. It checks the balance of the
-propensity score, the one-number summary of the confounders; checking
-that the weights balance each confounder is a separate step, done with
-cobalt (see <a href="#covariate-balance">Covariate balance</a> below);
-<code><a href="../reference/ipwplot.html">ipwplot()</a></code> shows how time-varying weights change over
-follow-up.</p>
-<p>For the point treatment of section 1 (<code>simdat</code>), a
-deliberately difficult case with poor overlap, and its weighted MSM
-(section 5 shows the well-behaved weights of <code>simdat.good</code>
-for comparison):</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">msm.lm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">a</span>, data <span class="op">=</span> <span class="va">simdat</span>, weights <span class="op">=</span> <span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span></span>
-<span><span class="va">diag.point</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwdiag.html">ipwdiag</a></span><span class="op">(</span><span class="va">w</span>, msm <span class="op">=</span> <span class="va">msm.lm</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ipw_files/figure-html/ipwdiag-point-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">diag.point</span></span>
-<span><span class="co">#&gt; Weight diagnostics for 1000 people </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Overlap:    51.9% of 1000 people have an estimated probability &lt; 0.05 or &gt; 0.95</span></span>
-<span><span class="co">#&gt; PS balance: SMD of the estimated probability 3.014 unweighted, 0.483 weighted</span></span>
-<span><span class="co">#&gt; Weights:    mean 0.909, largest 74.7</span></span>
-<span><span class="co">#&gt; Share:      top 1% hold 21.4%, top 5% hold 37.2% of the total weight</span></span>
-<span><span class="co">#&gt; Kish ESS:   84.6 (8.5% of n)</span></span>
-<span><span class="co">#&gt; Tail:       Hill estimate 1.22 from the largest 50 weights (descriptive;</span></span>
-<span><span class="co">#&gt;             smaller means a heavier top of the weight distribution)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Weights by exposure group (sum: size of the weighted group; target: the sum expected for these weights):</span></span>
-<span><span class="co">#&gt;  group   n  mean median   min  max sum target</span></span>
-<span><span class="co">#&gt;      0 481 1.007   0.51 0.481 74.7 484    481</span></span>
-<span><span class="co">#&gt;      1 519 0.819   0.54 0.519 10.8 425    519</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Truncation sensitivity for 'a' (95% CI: robust, weights treated as known):</span></span>
-<span><span class="co">#&gt;      q estimate    se lower upper</span></span>
-<span><span class="co">#&gt;  0.000     10.6 1.190  8.31  13.0</span></span>
-<span><span class="co">#&gt;  0.010     12.2 0.516 11.14  13.2</span></span>
-<span><span class="co">#&gt;  0.025     12.3 0.472 11.41  13.3</span></span>
-<span><span class="co">#&gt;  0.050     12.8 0.394 12.01  13.6</span></span>
-<span><span class="co">#&gt;  0.100     13.3 0.351 12.64  14.0</span></span></code></pre></div>
-<p>What to look for in each plot:</p>
-<ul>
-<li>
-<strong>Overlap (positivity).</strong> The densities of the
-estimated probability of exposure, from the denominator model, in the
-unexposed and the exposed. Shaded ranges contain people from one group
-only: they have (almost) no counterparts with the other exposure, and
-their weights become extreme. Here 52% of the people have a probability
-below 0.05 or above 0.95, which confirms the poor overlap that the large
-ATT weights showed in section 1. The plot needs a binomial exposure
-model; for other families it is skipped.</li>
-<li>
-<strong>Overlap after weighting.</strong> The same densities,
-weighted by the weights. Weighting should make the exposure independent
-of the confounders, and so of the propensity score that summarises them,
-so the two weighted densities should (almost) coincide. The standardized
-mean difference (SMD) of the propensity score between the exposed and
-the unexposed goes from 3.01 without weights to 0.48 with weights (the
-usual rule of thumb is an absolute SMD below 0.1). With covariates in
-the numerator model, stabilized weights leave those covariates
-unbalanced on purpose, and the weighted densities need not coincide. The
-plot needs weights from <code><a href="../reference/ipwpoint.html">ipwpoint()</a></code> with a binomial exposure
-model.</li>
-<li>
-<strong>Weights by exposure group.</strong> Histograms of the
-weights in the unexposed and the exposed. The largest weights belong to
-people whose exposure was unlikely given their covariates. The sum of
-the weights in a group is the size of that group in the weighted sample
-(the pseudo-population). For unstabilized ATE weights each group stands
-for the whole sample, so each sum should be close to n; for stabilized
-weights, as here, each sum should be close to the size of the group
-itself (for ATT weights, both sums should be close to the number
-exposed). Here the unexposed sum to 484 (target 481) and the exposed to
-425 (target 519). A sum far from its target points to the same problems
-as a mean weight far from 1.</li>
-<li>
-<strong>Weight share.</strong> The people sorted from the largest
-weight to the smallest, against the cumulative share of the total
-weight. With equal weights the curve lies on the diagonal. Here the top
-1% of the people carry 21% of the total weight and the top 5% carry 37%;
-Kish’s effective sample size is 85, 8% of the 1000 people. The summary
-also gives the <strong>mean</strong> weight, which should be close to 1
-for stabilized weights; here it is 0.91. A mean well below 1 is typical
-of poor overlap: the rare people who would get very large weights are
-mostly missing from the sample (ATT, ATC and overlap weights have no
-such target).</li>
-<li>
-<strong>Tail.</strong> For the largest 5% of the weights, the log of
-rank / n (the proportion of weights at least this large) against the log
-of the weight. A straight line means a Pareto-type top, P(W &gt; x)
-proportional to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mrow><mi>−</mi><mi>α</mi></mrow></msup><annotation encoding="application/x-tex">x^{-\alpha}</annotation></semantics></math>;
-the Hill estimate of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-is drawn as a dashed line with slope
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>α</mi></mrow><annotation encoding="application/x-tex">-\alpha</annotation></semantics></math>.
-The Hill estimate is descriptive: smaller means a heavier top. It is
-computed from a fixed fraction of the weights, so it is not a consistent
-tail-index estimate and says nothing about which moments exist (bounded
-weights can give about 2). Use it to compare sets of weights and
-alongside the weight share. Here the estimate is 1.22, together with a
-few people who carry much of the weight: the weights are very skewed,
-and in simulations with such weights intervals covered poorly whether
-the standard error came from <code><a href="../reference/ipwvcov.html">ipwvcov()</a></code> or from the
-bootstrap (see “Skewed weights” in <code><a href="../reference/ipwvcov.html">?ipwvcov</a></code> and in the
-article <a href="https://tranhung93.github.io/ipw/articles/ipw-and-weightit.html">ipw,
-WeightIt and PSweight side by side</a>).</li>
-<li>
-<strong>Truncation sensitivity.</strong> The MSM is refitted with
-the weights truncated at their q and 1 - q quantiles (as
-<code>ipwpoint(..., trunc = q)</code> would), and the estimate is shown
-with a 95% robust confidence interval for each q. A stable estimate
-means that the extreme weights do not drive the result. Here the
-estimate moves from 10.6 without truncation to 12.2 at q = 0.01 and 13.3
-at q = 0.1, while the true effect is 10: the few people with extreme
-weights are needed to remove the confounding, and truncating their
-weights brings bias back. The intervals treat the (truncated) weights as
-known; for proper intervals with truncated weights, use the bootstrap
-(section 5) and truncate the weights in each bootstrap sample.</li>
-</ul>
-<p>For <code><a href="../reference/ipwtm.html">ipwtm()</a></code> the weight share and the tail use each
-person’s final cumulative weight. For the HAART analysis of section 3
-(Cox models for starting HAART and for dropout, so there is no overlap
-plot), with the Cox MSM <code>msm.haart</code>:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">diag.haart</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwdiag.html">ipwdiag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">w.haart</span>, <span class="va">w.cens</span><span class="op">)</span>, which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"share"</span>, <span class="st">"tail"</span>, <span class="st">"trunc"</span><span class="op">)</span>,</span>
-<span>                      msm <span class="op">=</span> <span class="va">msm.haart</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ipw_files/figure-html/ipwdiag-haart-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">diag.haart</span></span>
-<span><span class="co">#&gt; Weight diagnostics for 1200 people (final cumulative weight of each person) </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Weights:    mean 1.01, largest 5.26</span></span>
-<span><span class="co">#&gt; Share:      top 1% hold 3.0%, top 5% hold 10.3% of the total weight</span></span>
-<span><span class="co">#&gt; Kish ESS:   1076.4 (89.7% of n)</span></span>
-<span><span class="co">#&gt; Tail:       Hill estimate 4.01 from the largest 60 weights (descriptive;</span></span>
-<span><span class="co">#&gt;             smaller means a heavier top of the weight distribution)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Truncation sensitivity for 'haartind' (95% CI: robust, weights treated as known):</span></span>
-<span><span class="co">#&gt;      q estimate    se lower   upper</span></span>
-<span><span class="co">#&gt;  0.000   -0.936 0.453 -1.82 -0.0491</span></span>
-<span><span class="co">#&gt;  0.010   -0.898 0.452 -1.78 -0.0123</span></span>
-<span><span class="co">#&gt;  0.025   -0.870 0.452 -1.76  0.0154</span></span>
-<span><span class="co">#&gt;  0.050   -0.794 0.447 -1.67  0.0816</span></span>
-<span><span class="co">#&gt;  0.100   -0.723 0.439 -1.58  0.1367</span></span></code></pre></div>
-<p>These weights are well behaved: the mean is 1.01, the largest weight
-5.3, the top 1% of the patients carry 3.0% of the total weight, and the
-effective sample size is 90% of the 1200 patients. The Hill estimate of
-the top of the weights is 4.0. The log hazard ratio of HAART moves from
--0.94 to -0.90 with 1% truncation and to -0.72 with 10% truncation,
-changes of up to half its standard error of 0.45. For a list of weight
-objects the product of the weights is truncated. The overlap plot needs
-a binomial exposure model, for example
-<code>ipwtm(..., family = "binomial")</code> (pooled logistic
-regression). Its probabilities are per interval, and small when the
-intervals are short, so look at whether the two groups overlap rather
-than at the proportion below 0.05.</p>
-<p><strong>Calibration of the exposure model.</strong> A complementary
-check, not part of <code><a href="../reference/ipwdiag.html">ipwdiag()</a></code>, compares the observed
-proportion exposed with the mean predicted probability within deciles of
-the prediction; the points should lie near the diagonal.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">den.mod</span><span class="op">)</span></span>
-<span><span class="va">decile</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">p</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">10</span> <span class="op">/</span> <span class="fl">10</span><span class="op">)</span>, include.lowest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">decile</span>, <span class="va">mean</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">simdat</span><span class="op">$</span><span class="va">a</span>, <span class="va">decile</span>, <span class="va">mean</span><span class="op">)</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">"Mean predicted probability"</span>, ylab <span class="op">=</span> <span class="st">"Observed proportion exposed"</span>,</span>
-<span>     xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">19</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, lty <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ipw_files/figure-html/calibration-1.png" class="r-plt" alt="" width="50%"></p>
-</div>
-<div class="section level3">
-<h3 id="covariate-balance">Covariate balance<a class="anchor" aria-label="anchor" href="#covariate-balance"></a>
-</h3>
-<p>Good weights make the confounders unrelated to the exposure, so after
-weighting their distribution should be the same in the exposure groups.
-Check this directly: it tests the exposure model where it matters, and
-it complements the plots of <a href="#ipwdiag"><code>ipwdiag()</code></a> above. The cobalt package
-(Greifer) computes balance statistics for any weights; ipw’s weights are
-passed as a plain vector, with <code>method = "weighting"</code>. The
-standardized mean difference (SMD) uses the pooled standard deviation of
-the unweighted groups (<code>s.d.denom = "pooled"</code>); absolute SMDs
-below 0.1 are a common rule of thumb.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/bal.tab.html" class="external-link">bal.tab</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">simdat</span>, weights <span class="op">=</span> <span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span>,</span>
-<span>                method <span class="op">=</span> <span class="st">"weighting"</span>, s.d.denom <span class="op">=</span> <span class="st">"pooled"</span>, un <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="text-decoration: underline;">Balance Measures</span></span></span>
-<span><span class="co">#&gt;      Type Diff.Un Diff.Adj</span></span>
-<span><span class="co">#&gt; l Contin.  2.2457   0.5901</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="text-decoration: underline;">Effective sample sizes</span></span></span>
-<span><span class="co">#&gt;            Control Treated</span></span>
-<span><span class="co">#&gt; Unadjusted  481.    519.  </span></span>
-<span><span class="co">#&gt; Adjusted     26.55  191.61</span></span></code></pre></div>
-<p>Several sets of weights can be compared at once;
-<code>love.plot()</code> draws the SMDs before and after weighting. Here
-the stabilized ATE weights and the overlap weights from section 1:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w.ato</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ipwpoint.html">ipwpoint</a></span><span class="op">(</span>exposure <span class="op">=</span> <span class="va">a</span>, family <span class="op">=</span> <span class="st">"binomial"</span>, link <span class="op">=</span> <span class="st">"logit"</span>,</span>
-<span>                  denominator <span class="op">=</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">simdat</span>, estimand <span class="op">=</span> <span class="st">"ATO"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bal</span> <span class="op">&lt;-</span> <span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/bal.tab.html" class="external-link">bal.tab</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">l</span>, data <span class="op">=</span> <span class="va">simdat</span>, method <span class="op">=</span> <span class="st">"weighting"</span>,</span>
-<span>                       weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ATE <span class="op">=</span> <span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span>, ATO <span class="op">=</span> <span class="va">w.ato</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span>,</span>
-<span>                       s.d.denom <span class="op">=</span> <span class="st">"pooled"</span>, un <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/love.plot.html" class="external-link">love.plot</a></span><span class="op">(</span><span class="va">bal</span>, thresholds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>m <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, abs <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ipw_files/figure-html/love-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>With a logistic denominator model, overlap weights balance the mean
-of every covariate in the model exactly (SMD 0). The stabilized ATE
-weights reduce the SMD of <code>l</code> from about 2.2 to about 0.6,
-which is still far above 0.1: with the poor overlap in these data, a few
-unexposed people with a high <code>l</code> carry most of the weight
-(see the effective sample sizes below), and their weighted mean of
-<code>l</code> is unstable. This is the same problem that made the ATT
-weights extreme in section 1.</p>
-<p>For time-varying weights, check balance at each time point among the
-people for whom the exposure decision is made there. With
-<code>type = "first"</code>, these are the rows with
-<code>selvar == 1</code> (not yet on HAART at the start of the
-interval), and the groups are those who start HAART in that interval and
-those who do not; the weight of each row is the cumulative weight up to
-and including that interval. The censoring weights do not depend on
-whether HAART is started, so only the HAART weights are used here.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">at.risk</span> <span class="op">&lt;-</span> <span class="va">w.haart</span><span class="op">$</span><span class="va">selvar</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">haartdat</span><span class="op">$</span><span class="va">fuptime</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">500</span><span class="op">)</span></span>
-<span><span class="va">haart.sub</span> <span class="op">&lt;-</span> <span class="va">haartdat</span><span class="op">[</span><span class="va">at.risk</span>, <span class="op">]</span></span>
-<span><span class="fu">cobalt</span><span class="fu">::</span><span class="fu"><a href="https://ngreifer.github.io/cobalt/reference/bal.tab.html" class="external-link">bal.tab</a></span><span class="op">(</span><span class="va">haartind</span> <span class="op">~</span> <span class="va">cd4.sqrt</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">haart.sub</span>,</span>
-<span>                weights <span class="op">=</span> <span class="va">w.haart</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">[</span><span class="va">at.risk</span><span class="op">]</span>, method <span class="op">=</span> <span class="st">"weighting"</span>,</span>
-<span>                s.d.denom <span class="op">=</span> <span class="st">"pooled"</span>, un <span class="op">=</span> <span class="cn">TRUE</span>, cluster <span class="op">=</span> <span class="st">"fuptime"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="text-decoration: underline;">Balance by cluster</span></span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ─── <span style="font-style: italic;">Cluster: 100</span> ────────────────</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="text-decoration: underline;">Balance Measures</span></span></span>
-<span><span class="co">#&gt;             Type Diff.Un Diff.Adj</span></span>
-<span><span class="co">#&gt; cd4.sqrt Contin.  0.2515   0.9290</span></span>
-<span><span class="co">#&gt; sex       Binary -0.1060  -0.0193</span></span>
-<span><span class="co">#&gt; age      Contin. -0.0636  -0.0650</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="text-decoration: underline;">Effective sample sizes</span></span></span>
-<span><span class="co">#&gt;                  0     1</span></span>
-<span><span class="co">#&gt; Unadjusted 1116.   47.  </span></span>
-<span><span class="co">#&gt; Adjusted   1114.52 31.46</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ─── <span style="font-style: italic;">Cluster: 500</span> ────────────────</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="text-decoration: underline;">Balance Measures</span></span></span>
-<span><span class="co">#&gt;             Type Diff.Un Diff.Adj</span></span>
-<span><span class="co">#&gt; cd4.sqrt Contin. -0.8234  -0.3827</span></span>
-<span><span class="co">#&gt; sex       Binary  0.0699   0.0632</span></span>
-<span><span class="co">#&gt; age      Contin. -0.0785  -0.0825</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="text-decoration: underline;">Effective sample sizes</span></span></span>
-<span><span class="co">#&gt;                 0     1</span></span>
-<span><span class="co">#&gt; Unadjusted 821.   31.  </span></span>
-<span><span class="co">#&gt; Adjusted   811.67 27.28</span></span></code></pre></div>
-<p>We show this example as it is, rather than picking a time point where
-the weights look good, because a balance check is only useful if it can
-fail. The result is mixed, and that is useful to know. At 500 days,
-weighting halves the imbalance in CD4 count (SMD from about -0.8 to
--0.4) but does not remove it; at 100 days, where the few people starting
-HAART happened to have a higher CD4 count, it over-corrects (SMD from
-0.25 to above 0.9). The denominator model is one Cox model with a single
-CD4 coefficient for the whole follow-up; pooled over all at-risk rows,
-weighting reduces the SMD of CD4 from about -0.47 to 0.13. Balance at
-single time points with only 30 to 50 people starting HAART is noisy,
-but a pattern like this suggests checking whether the effect of CD4 on
-starting HAART changes over follow-up, for example by adding an
-interaction with a time-period indicator to the denominator model.</p>
-<p>Sex and age are in the numerator as well as the denominator model, so
-the stabilized weights deliberately leave them unbalanced: they must be
-adjusted for in the MSM
-(e.g. <code>coxph(... ~ haartind + sex + age)</code>). Unstabilized
-weights (<code>numerator = NULL</code>) would balance them too, at the
-price of more variable weights.</p>
-</div>
-<div class="section level3">
-<h3 id="effective-sample-size">Effective sample size<a class="anchor" aria-label="anchor" href="#effective-sample-size"></a>
-</h3>
-<p>Variable weights reduce the information in the data. Kish’s
-<strong>effective sample size</strong>, (sum of weights)^2 / (sum of
-squared weights), is the size of an unweighted sample with about the
-same precision. Compute it overall and by exposure group; a large drop
-in one group means a few people carry most of the weight there.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ess</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">w</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>all <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">simdat</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">simdat</span><span class="op">$</span><span class="va">a</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>      ATE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">ess</span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">ipw.weights</span>, <span class="va">simdat</span><span class="op">$</span><span class="va">a</span>, <span class="va">ess</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>      ATO <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">ess</span><span class="op">(</span><span class="va">w.ato</span><span class="op">$</span><span class="va">ipw.weights</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">w.ato</span><span class="op">$</span><span class="va">ipw.weights</span>, <span class="va">simdat</span><span class="op">$</span><span class="va">a</span>, <span class="va">ess</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            all         0        1</span></span>
-<span><span class="co">#&gt; n   1000.00000 481.00000 519.0000</span></span>
-<span><span class="co">#&gt; ATE   84.56724  26.55499 191.6117</span></span>
-<span><span class="co">#&gt; ATO  306.02035 152.98533 153.0350</span></span></code></pre></div>
-<p><code><a href="https://ngreifer.github.io/cobalt/reference/bal.tab.html" class="external-link">cobalt::bal.tab()</a></code> reports the same quantity by group
-under “Effective sample sizes”.</p>
-</div>
+<p>For point treatments, <a href="https://ngreifer.github.io/WeightIt/" class="external-link">WeightIt</a> offers many
+more weighting methods (machine learning, entropy and energy balancing,
+CBPS, …), estimands, balance diagnostics through cobalt and outcome
+models with M-estimation standard errors. <a href="https://tranhung93.github.io/ipw/">ipw</a> is designed for
+exposures that change over time in long data with each person’s own
+visit times, Cox models for the time to the first switch or to
+censoring, exposures that switch back and forth or recur, count and
+skewed continuous exposures, and analyses with few dependencies. The
+article <a href="https://tranhung93.github.io/ipw/articles/how-ipw-and-weightit-work.html">How
+ipw and WeightIt work</a> explains how each package works, and <a href="https://tranhung93.github.io/ipw/articles/ipw-and-weightit.html">ipw,
+WeightIt and PSweight side by side</a> compares them on the same
+data.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
-<li>Austin PC, Stuart EA (2015). Moving towards best practice when using
-inverse probability of treatment weighting (IPTW) using the propensity
-score to estimate causal treatment effects in observational studies.
-<em>Statistics in Medicine</em> 34, 3661-3679. <a href="doi:10.1002/sim.6607" class="uri">doi:10.1002/sim.6607</a>.</li>
-<li>Austin PC (2016). Variance estimation when using inverse probability
-of treatment weighting (IPTW) with survival analysis. <em>Statistics in
-Medicine</em> 35, 5642-5655. <a href="doi:10.1002/sim.7084" class="uri">doi:10.1002/sim.7084</a>.</li>
-<li>Cole SR, Hernán MA (2008). Constructing inverse probability weights
-for marginal structural models. <em>American Journal of
-Epidemiology</em> 168, 656-664.</li>
-<li>Graffeo N, Latouche A, Geskus RB, Chevret S (2018). Modeling
-time-varying exposure using inverse probability of treatment weights.
-<em>Biometrical Journal</em> 60, 323-332. <a href="doi:10.1002/bimj.201600223" class="uri">doi:10.1002/bimj.201600223</a>.</li>
-<li>Greifer N. cobalt: Covariate Balance Tables and Plots. R package, <a href="https://ngreifer.github.io/cobalt/" class="external-link uri">https://ngreifer.github.io/cobalt/</a>.</li>
-<li>Li F, Li F (2019). Propensity score weighting for causal inference
-with multiple treatments. <em>Annals of Applied Statistics</em> 13,
-2389-2415.</li>
-<li>Li F, Morgan KL, Zaslavsky AM (2018). Balancing covariates via
-propensity score weighting. <em>Journal of the American Statistical
-Association</em> 113, 390-400.</li>
-<li>Lunceford JK, Davidian M (2004). Stratification and weighting via
-the propensity score in estimation of causal treatment effects: a
-comparative study. <em>Statistics in Medicine</em> 23, 2937-2960. <a href="doi:10.1002/sim.1903" class="uri">doi:10.1002/sim.1903</a>.</li>
 <li>Robins JM, Hernán MA, Brumback B (2000). Marginal structural models
 and causal inference in epidemiology. <em>Epidemiology</em> 11,
 550-560.</li>
 <li>van der Wal WM, Geskus RB (2011). ipw: An R package for inverse
 probability weighting. <em>Journal of Statistical Software</em> 43(13),
 1-23. <a href="doi:10.18637/jss.v043.i13" class="uri">doi:10.18637/jss.v043.i13</a>.</li>
-<li>Wood SN (2017). <em>Generalized Additive Models: An Introduction
-with R</em>, 2nd ed. CRC Press.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
