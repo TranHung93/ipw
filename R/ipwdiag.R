@@ -116,9 +116,14 @@
 #'   id is used). Truncation at estimated quantiles is not accounted for;
 #'   for proper intervals with truncated weights use the bootstrap,
 #'   re-estimating and truncating the weights in each sample (section 5 of
-#'   \code{vignette("ipw")}). With a list of weight objects the product of
-#'   the weights is truncated, which differs from truncating each set of
-#'   weights with its own \code{trunc} argument.}
+#'   \code{vignette("ipw")}). For ATT and ATC weights from one
+#'   \code{ipwpoint()} result with a binomial exposure, the focal group keeps
+#'   its weights of 1 and only the other people's weights are truncated, at
+#'   quantiles of their own weights, as \code{ipwpoint(trunc = )} does. For
+#'   a categorical \code{"ATT"} (with \code{focal}) all weights are
+#'   truncated here, unlike in \code{ipwpoint()}. With a list of weight
+#'   objects the product of the weights is truncated, which differs from
+#'   truncating each set of weights with its own \code{trunc} argument.}
 #' }
 #'
 #' Covariate balance is checked with the cobalt package (see "Covariate
@@ -463,8 +468,20 @@ print.ipwdiag <- function(x, digits = 3, ...) {
     final <- w
     unit <- "people"
   }
+  # ATT/ATC weights of one ipwpoint() result with a binomial exposure model:
+  # the focal group (weight 1), which truncation leaves unchanged, as in
+  # ipwpoint(trunc = )
+  focal_rows <- NULL
+  if (length(objects) == 1 && inherits(object, "ipwpoint") &&
+      isTRUE(attr(object, "estimand") %in% c("ATT", "ATC"))) {
+    mod <- object$den.mod
+    if (is.list(mod) && identical(mod$family$family, "binomial") &&
+        length(mod$y) == N) {
+      focal_rows <- as.numeric(mod$y) == if (attr(object, "estimand") == "ATT") 1 else 0
+    }
+  }
   list(rows = w, final = final, id = id, first = objects[[1]], unit = unit,
-       n.objects = length(objects))
+       n.objects = length(objects), focal.rows = focal_rows)
 }
 
 # ---- Overlap -----------------------------------------------------------------
@@ -792,7 +809,7 @@ print.ipwdiag <- function(x, digits = 3, ...) {
   }
 
   rows <- lapply(trunc, function(q) {
-    wq <- .truncate_weights(wt$rows, q)
+    wq <- .truncate_weights(wt$rows, q, wt$focal.rows)
     fit <- .refit_msm(msm, c(list(weights = wq), extra), caller)
     if (is_cox) {
       v <- fit$var

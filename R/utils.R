@@ -117,10 +117,18 @@
   stats::as.formula(call("~", lhs, rhs), env = environment(rhs_formula))
 }
 
-# Truncate weights at the trunc and 1 - trunc quantiles
-.truncate_weights <- function(w, trunc) {
-  q <- stats::quantile(w, probs = c(trunc, 1 - trunc), na.rm = TRUE, names = FALSE)
-  pmin(pmax(w, q[1]), q[2])
+# Truncate weights at the trunc and 1 - trunc quantiles. With 'keep' (a
+# logical vector: the focal group of ATT/ATC weights, whose weights are 1 by
+# definition), the quantiles are taken over the other rows only, only those
+# rows are clipped, and the kept rows are returned unchanged.
+.truncate_weights <- function(w, trunc, keep = NULL) {
+  if (is.null(keep) || !any(keep)) {
+    q <- stats::quantile(w, probs = c(trunc, 1 - trunc), na.rm = TRUE, names = FALSE)
+    return(pmin(pmax(w, q[1]), q[2]))
+  }
+  out <- w
+  if (any(!keep)) out[!keep] <- .truncate_weights(w[!keep], trunc)
+  out
 }
 
 # Matrix of fitted probabilities (n rows, one column per level, named by level)

@@ -130,6 +130,14 @@ in future versions, and the methods are still being evaluated.
   covariates a non-independence working correlation can bias the exposure
   mean model (Pepe & Anderson 1994), so `corstr = "independence"` is the
   safer choice; the default is unchanged.
+* `ipwpoint(trunc = )` with `estimand = "ATT"` or `"ATC"` (and a
+  categorical `"ATT"` with `focal`): the quantiles were taken over all
+  weights, so the focal group's weights of 1 could be clipped (with a rare
+  treatment, the treated got truncated ATT weights of about 0.06). Now the
+  quantiles are computed over the non-focal rows only, only those rows are
+  truncated, and the focal group keeps weights of 1 (`weights.trunc`
+  changes; `ipw.weights` and ATE/ATO truncation are unchanged). The
+  `"trunc"` plot of `ipwdiag()` does the same for binomial ATT/ATC weights.
 * `ipwpoint()`: `denominator = ~ .` works again, as in ipw 1.2.1.1. In
   `ipwtm()` a `.` is an error, because it would include the id, time and
   exposure columns.

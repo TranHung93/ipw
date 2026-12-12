@@ -45,7 +45,14 @@ for the binomial, gaussian and poisson families; the model is then fitted with
 
 \item{data}{Data frame containing exposure and model covariates.}
 
-\item{trunc}{Optional truncation percentile between 0 and 0.5 (e.g., 0.01 for 1st/99th percentiles).}
+\item{trunc}{Optional truncation percentile between 0 and 0.5 (e.g., 0.01 for 1st/99th percentiles).
+The weights are set to the \code{trunc} quantile where they are below it
+and to the \code{1 - trunc} quantile where they are above it. For
+\code{"ATE"} and \code{"ATO"} the quantiles are those of all weights. For
+\code{"ATT"} and \code{"ATC"} (and a categorical \code{"ATT"} with
+\code{focal}) the focal group keeps its weights of 1: the quantiles are
+computed over the other people only, and only their weights are
+truncated.}
 
 \item{estimand}{Target estimand. For a binomial exposure: \code{"ATE"} (default;
 inverse probability weights), \code{"ATT"} (effect in the treated: treated

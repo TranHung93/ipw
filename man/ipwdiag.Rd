@@ -216,9 +216,14 @@ package.
   id is used). Truncation at estimated quantiles is not accounted for;
   for proper intervals with truncated weights use the bootstrap,
   re-estimating and truncating the weights in each sample (section 5 of
-  \code{vignette("ipw")}). With a list of weight objects the product of
-  the weights is truncated, which differs from truncating each set of
-  weights with its own \code{trunc} argument.}
+  \code{vignette("ipw")}). For ATT and ATC weights from one
+  \code{ipwpoint()} result with a binomial exposure, the focal group keeps
+  its weights of 1 and only the other people's weights are truncated, at
+  quantiles of their own weights, as \code{ipwpoint(trunc = )} does. For
+  a categorical \code{"ATT"} (with \code{focal}) all weights are
+  truncated here, unlike in \code{ipwpoint()}. With a list of weight
+  objects the product of the weights is truncated, which differs from
+  truncating each set of weights with its own \code{trunc} argument.}
 }
 
 Covariate balance is checked with the cobalt package (see "Covariate
